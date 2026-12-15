@@ -247,7 +247,7 @@ function registerIpc() {
   ipcMain.handle('overlay:open', (_e, displayId) => { openOverlay(displayId); return true; });
   ipcMain.handle('overlay:close', () => { if (overlayWin && !overlayWin.isDestroyed()) overlayWin.close(); return true; });
   ipcMain.handle('mic:access', async () => {
-    if (process.platform !== 'darwin') return true;
+    if (process.platform !== 'darwin' || process.env.PROMPTLINE_TEST_MIC === '1') return true;
     if (systemPreferences.getMediaAccessStatus('microphone') === 'granted') return true;
     return systemPreferences.askForMediaAccess('microphone');
   });

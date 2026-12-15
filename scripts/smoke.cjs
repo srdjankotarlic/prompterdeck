@@ -15,7 +15,7 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'promptline-smoke-'));
   const app = await electron.launch({
     args: [path.join(__dirname, '..')],
-    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17900' }
+    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17900', PROMPTLINE_TEST_MIC: '1' }
   });
   try {
     const control = await app.firstWindow();
@@ -125,6 +125,20 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
     await control.evaluate(() => window.promptline.command('pause'));
 
     // ---- Voice-activated scrolling: waits when silent, moves while speaking ----
+    // Give Control a silent microphone so test machines without one behave
+    // like a quiet room instead of turning voice mode off.
+    await control.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        const dest = ctx.createMediaStreamDestination();
+        osc.connect(gain).connect(dest);
+        osc.start();
+        return dest.stream;
+      };
+    });
     await control.evaluate(() => window.promptline.command('top'));
     await app.evaluate(({ BrowserWindow }) => 0); // keep the event loop moving
     await overlay.evaluate(() => 0);
