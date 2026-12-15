@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' mediastream:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src http://127.0.0.1:*">
+<title>PromptLine</title>
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="../assets/icon.png" alt=""><span>PromptLine</span></div>
+  <input id="title" class="title" aria-label="Script title" maxlength="200" spellcheck="false">
+  <div class="actions">
+    <select id="library" aria-label="Saved scripts"><option value="">Saved scripts…</option></select>
+    <button id="btnNew" title="Start a new script">New</button>
+    <button id="btnOpen" title="Open .txt, .md or .docx">Open file…</button>
+    <button id="btnSave" title="Save to the script library">Save</button>
+    <button id="btnExport" title="Save as a .txt file">Export</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="editor card">
+    <div class="card-head"><h2>Script</h2><span id="stats" class="muted"></span></div>
+    <textarea id="script" spellcheck="true" aria-label="Script text"></textarea>
+    <p class="hint"><code># Section</code> heading · <code>[cue]</code> note for the speaker · <code>**bold**</code> emphasis · blank line = new paragraph</p>
+  </section>
+
+  <section class="live">
+    <div class="preview card">
+      <div class="card-head"><h2>Preview</h2><span id="outState" class="pill">Prompter window closed</span></div>
+      <div class="frame"><iframe id="preview" title="Prompter preview"></iframe></div>
+      <div class="transport">
+        <button id="btnTop" title="Back to the top (Home)">⟲ Top</button>
+        <button id="btnPrev" title="Previous section (Page Up)">⤒ Prev</button>
+        <button id="btnPlay" class="primary" title="Play / pause (Space)">▶ Play</button>
+        <button id="btnNext" title="Next section (Page Down)">Next ⤓</button>
+        <button id="btnCursor" title="Jump the prompter to the paragraph at the editor cursor (Ctrl/Cmd+J)">⌖ To cursor</button>
+        <span id="eta" class="eta" title="Time left at this speed"></span>
+        <label class="speed">Speed <input id="speed" type="range" min="0" max="20" step="1"><b id="speedVal"></b></label>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><h2>Prompter screen</h2></div>
+        <label>Display <select id="display"></select></label>
+        <div class="row"><button id="btnOutput" class="primary">Show on screen</button><button id="btnCloseOutput">Close</button></div>
+        <p class="hint">Esc on the prompter screen closes it. Clickers: Page Down / Page Up jump sections, B or . plays and pauses.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Floating prompter</h2><span id="ovState" class="pill">Off</span></div>
+        <p class="hint" style="margin-top:0">A see-through window that stays on top, under your webcam, for Zoom, Teams, Meet and recordings.</p>
+        <div class="row"><button id="btnOverlay" class="primary">Show floating prompter</button><button id="btnCloseOverlay">Close</button></div>
+        <label>See-through <input id="overlayOpacity" type="range" min="0.2" max="1" step="0.05"><b data-for="overlayOpacity"></b></label>
+        <label>Text size <input id="overlayFontScale" type="range" min="0.2" max="1.5" step="0.05"><b data-for="overlayFontScale"></b></label>
+        <div class="checks">
+          <label title="Mouse clicks pass through to the app underneath"><input id="clickThrough" type="checkbox"> Click-through</label>
+          <label title="The prompter does not appear when you share your screen or record it"><input id="hideFromCapture" type="checkbox"> Hide from screen share</label>
+        </div>
+        <p class="hint">Drag the window by its text to move it, drag the edges to resize. Lock it with click-through.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Voice-activated scrolling</h2><span id="voiceState" class="pill">Off</span></div>
+        <label class="toggle"><input id="voiceMode" type="checkbox"> Scroll only while I speak</label>
+        <div class="meter"><div id="micLevel"></div><div id="micThreshold"></div></div>
+        <label>Sensitivity <input id="voiceThreshold" type="range" min="0.005" max="0.3" step="0.005"><b data-for="voiceThreshold"></b></label>
+        <label>Microphone <select id="micSelect"><option value="">Default microphone</option></select></label>
+        <p class="hint">Press Play, then speak: the text moves at your speed setting while you talk and waits when you pause. Move the yellow mark just above the room noise. Audio never leaves this computer.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Look</h2></div>
+        <label>Font <select id="font"><option value="sans">Sans (default)</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="rounded">Rounded</option><option value="condensed">Condensed</option></select></label>
+        <label>Text size <input id="fontSize" type="range" min="16" max="240" step="2"><b data-for="fontSize"></b></label>
+        <label>Side margins <input id="margin" type="range" min="0" max="40" step="1"><b data-for="margin"></b></label>
+        <label>Line spacing <input id="lineHeight" type="range" min="1" max="2.5" step="0.05"><b data-for="lineHeight"></b></label>
+        <label>Reading line <input id="marker" type="range" min="0.1" max="0.9" step="0.01"><b data-for="marker"></b></label>
+        <label>Countdown <input id="countdown" type="range" min="0" max="10" step="1"><b data-for="countdown"></b></label>
+        <div class="checks">
+          <label><input id="mirrorH" type="checkbox"> Mirror (glass)</label>
+          <label><input id="mirrorV" type="checkbox"> Flip vertical</label>
+          <label><input id="showMarker" type="checkbox"> Reading arrows</label>
+          <label><input id="uppercase" type="checkbox"> UPPERCASE</label>
+          <label><input id="alignCenter" type="checkbox"> Centre text</label>
+          <label><input id="dimRead" type="checkbox"> Dim text already read</label>
+        </div>
+        <div class="colors">
+          <label>Text <input id="textColor" type="color"></label>
+          <label>Background <input id="background" type="color"></label>
+          <label>Cues <input id="cueColor" type="color"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Phone remote</h2></div>
+        <div class="remote">
+          <img id="qr" alt="QR code for the phone remote">
+          <div>
+            <p class="hint">Scan with a phone on the same Wi-Fi.</p>
+            <code id="remoteUrl" class="url"></code>
+            <button id="copyRemote">Copy link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>OBS &amp; Stream Deck</h2></div>
+        <p class="hint">OBS: <em>Docks → Custom Browser Docks</em> or a Browser Source.</p>
+        <code id="obsUrl" class="url"></code>
+        <div class="row"><button id="copyObs">Copy OBS link</button><button id="copyOverlay">Copy transparent overlay</button></div>
+        <p class="hint">Global shortcuts (work in any app):</p>
+        <ul id="shortcuts" class="shortcuts"></ul>
+        <p class="hint">Companion / Stream Deck HTTP: <code id="apiUrl"></code> — also <code>play</code>, <code>pause</code>, <code>faster</code>, <code>slower</code>, <code>nextSection</code>, <code>prevSection</code>, <code>top</code>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="script-format.js"></script>
+<script src="control.js"></script>
+</body>
+</html>

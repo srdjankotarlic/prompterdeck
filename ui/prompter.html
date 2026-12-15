@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>PromptLine</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg, #000); }
+  body { color: var(--fg, #fff); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; cursor: none; -webkit-font-smoothing: antialiased; }
+  body.transparent { background: transparent; }
+  body.preview, body.obs { cursor: default; }
+  #stage { position: fixed; inset: 0; transform-origin: 50% 50%; }
+  #content { position: absolute; left: 0; right: 0; top: 0; will-change: transform; box-sizing: border-box; }
+  #content p, #content h2 { margin: 0 0 0.75em; overflow-wrap: anywhere; }
+  #content h2 { font-size: 0.62em; letter-spacing: .04em; text-transform: uppercase; color: var(--cue, #ffd84d); padding-top: .4em; border-top: 2px solid color-mix(in srgb, var(--cue, #ffd84d) 45%, transparent); }
+  #content .cue { font-size: 0.6em; color: var(--cue, #ffd84d); font-weight: 600; }
+  #content strong { color: var(--cue, #ffd84d); }
+  #content .end { opacity: .45; font-size: .5em; text-align: center; }
+  #marker { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; z-index: 2; }
+  #marker::before, #marker::after { content: ""; position: absolute; top: -0.55em; border: 0.55em solid transparent; font-size: var(--marker-size, 40px); }
+  #marker::before { left: 0.2em; border-left-color: var(--cue, #ffd84d); }
+  #marker::after { right: 0.2em; border-right-color: var(--cue, #ffd84d); }
+  #marker .band { position: absolute; left: 0; right: 0; top: calc(var(--line, 80px) * -0.5); height: var(--line, 80px); background: color-mix(in srgb, var(--fg, #fff) 7%, transparent); }
+  #countdown { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 30vh; font-weight: 800; color: var(--cue, #ffd84d); background: color-mix(in srgb, var(--bg, #000) 70%, transparent); z-index: 5; }
+  #status { position: fixed; right: 10px; bottom: 8px; font: 600 12px/1.2 system-ui, sans-serif; color: #9aa4b2; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 6px; z-index: 6; display: none; }
+  body.preview #status, body.obs #status { display: block; }
+  body.overlay #status { display: none; }
+  #fade { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; z-index: 1; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg, #000) 78%, transparent), color-mix(in srgb, var(--bg, #000) 35%, transparent)); }
+  body.transparent #fade { display: none !important; }
+  /* Floating overlay window: rounded, see-through, draggable until locked. */
+  html:has(body.overlay) { background: transparent; }
+  body.overlay { background: transparent; cursor: default; -webkit-app-region: drag; }
+  body.overlay #stage { inset: 0; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--bg, #000) calc(var(--overlay-alpha, .85) * 100%), transparent); }
+  body.overlay.locked { -webkit-app-region: no-drag; }
+  body.overlay #grip { position: fixed; top: 4px; left: 50%; transform: translateX(-50%); width: 46px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.35); z-index: 7; }
+  body.overlay.locked #grip { display: none; }
+  #grip { display: none; }
+  body.overlay #grip { display: block; }
+  #offline { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font: 600 20px system-ui, sans-serif; color: #9aa4b2; background: #000; z-index: 9; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="content"></div>
+  <div id="fade"></div>
+  <div id="marker"><div class="band"></div></div>
+  <div id="countdown"></div>
+</div>
+<div id="status"></div>
+<div id="grip" title="Drag to move"></div>
+<div id="offline">PromptLine is not running or this device lost the connection.<br>Reconnecting…</div>
+<script src="/ui/script-format.js"></script>
+<script src="/ui/prompter.js"></script>
+</body>
+</html>

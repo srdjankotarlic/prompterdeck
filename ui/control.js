@@ -1,0 +1,285 @@
+/* global ScriptFormat */
+(function () {
+  'use strict';
+  const api = window.promptline;
+  const $ = (id) => document.getElementById(id);
+  const port = new URLSearchParams(location.search).get('port');
+
+  let state = null;
+  let typingTimer = null;
+  let localEdit = false;   // true while the editor has changes not yet sent
+  let urls = null;
+
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // ---------- Script editing ----------
+  function updateStats(text) {
+    const s = ScriptFormat.stats(text);
+    const min = s.minutesAt130wpm;
+    $('stats').textContent = `${s.words} words · about ${min < 1 ? '<1' : Math.round(min)} min spoken`;
+  }
+
+  $('script').addEventListener('input', () => {
+    localEdit = true;
+    updateStats($('script').value);
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      api.command('script', { text: $('script').value });
+      localEdit = false;
+    }, 250);
+  });
+  $('title').addEventListener('change', () => api.command('script', { title: $('title').value.trim() || 'Untitled script' }));
+
+  // ---------- Library and files ----------
+  async function refreshLibrary(selected) {
+    const list = await api.listScripts();
+    const sel = $('library');
+    sel.innerHTML = '<option value="">Saved scripts…</option>' +
+      list.map((s) => `<option value="${ScriptFormat.escapeHtml(s.name)}">${ScriptFormat.escapeHtml(s.name)}</option>`).join('');
+    if (selected) sel.value = selected;
+  }
+  $('library').addEventListener('change', async (e) => {
+    if (!e.target.value) return;
+    await api.loadScript(e.target.value);
+    toast(`Opened “${e.target.value}”`);
+  });
+  $('btnNew').addEventListener('click', () => {
+    api.command('top');
+    api.command('script', { title: 'Untitled script', text: '' });
+    $('library').value = '';
+    $('script').focus();
+  });
+  $('btnOpen').addEventListener('click', async () => {
+    const r = await api.importScript();
+    if (r.ok) toast('Script opened');
+    else if (r.error) toast(r.error);
+  });
+  $('btnSave').addEventListener('click', async () => {
+    if (localEdit) { clearTimeout(typingTimer); await api.command('script', { text: $('script').value }); localEdit = false; }
+    const r = await api.saveScript();
+    await refreshLibrary(r.name);
+    toast(`Saved “${r.name}”`);
+  });
+  $('btnExport').addEventListener('click', async () => { if (await api.exportScript()) toast('Exported'); });
+
+  // ---------- Transport ----------
+  $('btnPlay').addEventListener('click', () => api.command('toggle'));
+  $('btnTop').addEventListener('click', () => api.command('top'));
+  $('btnPrev').addEventListener('click', () => api.command('prevSection'));
+  $('btnNext').addEventListener('click', () => api.command('nextSection'));
+  $('speed').addEventListener('input', (e) => api.command('speed', Number(e.target.value)));
+
+  // Shortcuts work in Control too, except while typing in the editor or a field.
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (['TEXTAREA', 'INPUT', 'SELECT'].includes(tag) && !(e.key === 'Escape')) return;
+    const map = { ' ': 'toggle', ArrowUp: 'faster', ArrowDown: 'slower', PageDown: 'nextSection', PageUp: 'prevSection', Home: 'top' };
+    if (e.key === 'Escape' && tag === 'TEXTAREA') { e.target.blur(); return; }
+    if (map[e.key]) { e.preventDefault(); api.command(map[e.key]); }
+  });
+
+  // ---------- Look ----------
+  const ranges = ['fontSize', 'margin', 'lineHeight', 'marker', 'countdown', 'overlayOpacity', 'overlayFontScale', 'voiceThreshold'];
+  const format = {
+    fontSize: (v) => `${v}px`, margin: (v) => `${v}%`, lineHeight: (v) => Number(v).toFixed(2),
+    marker: (v) => `${Math.round(v * 100)}%`, countdown: (v) => (Number(v) ? `${v}s` : 'off'),
+    overlayOpacity: (v) => `${Math.round((1 - v) * 100)}%`, overlayFontScale: (v) => `${Math.round(v * 100)}%`,
+    voiceThreshold: (v) => `${Math.round((0.3 - v) / 0.3 * 100)}%`
+  };
+  for (const key of ranges) {
+    $(key).addEventListener('input', (e) => api.command('settings', { [key]: Number(e.target.value) }));
+  }
+  const checks = ['mirrorH', 'mirrorV', 'showMarker', 'uppercase', 'dimRead', 'clickThrough', 'hideFromCapture'];
+  $('font').addEventListener('change', (e) => api.command('settings', { font: e.target.value }));
+  for (const key of checks) {
+    $(key).addEventListener('change', (e) => api.command('settings', { [key]: e.target.checked }));
+  }
+  $('alignCenter').addEventListener('change', (e) => api.command('settings', { align: e.target.checked ? 'center' : 'left' }));
+  for (const key of ['textColor', 'background', 'cueColor']) {
+    $(key).addEventListener('input', (e) => api.command('settings', { [key]: e.target.value }));
+  }
+
+  // ---------- Output ----------
+  function fillDisplays(list) {
+    const sel = $('display');
+    const prev = sel.value;
+    sel.innerHTML = list.map((d) => `<option value="${d.id}">${ScriptFormat.escapeHtml(d.label)}</option>`).join('');
+    const external = list.find((d) => !d.primary);
+    sel.value = list.some((d) => String(d.id) === prev) ? prev : String((external || list[0] || {}).id || '');
+  }
+  function setOutput(open) {
+    $('outState').textContent = open ? 'Prompter on screen' : 'Prompter window closed';
+    $('outState').classList.toggle('on', open);
+  }
+  $('btnOutput').addEventListener('click', () => api.openOutput(Number($('display').value)));
+  $('btnCloseOutput').addEventListener('click', () => api.closeOutput());
+  api.onOutput((o) => setOutput(o.open));
+  api.onDisplays(fillDisplays);
+
+  // ---------- Links ----------
+  $('copyRemote').addEventListener('click', () => { if (urls && urls.remote[0]) { api.copy(urls.remote[0]); toast('Remote link copied'); } });
+  $('copyObs').addEventListener('click', () => { api.copy(urls.obs); toast('OBS link copied'); });
+  $('copyOverlay').addEventListener('click', () => { api.copy(urls.obsOverlay); toast('Transparent overlay link copied'); });
+
+  // ---------- Floating prompter ----------
+  function setOverlay(open) {
+    $('ovState').textContent = open ? 'On top' : 'Off';
+    $('ovState').classList.toggle('on', open);
+  }
+  $('btnOverlay').addEventListener('click', () => api.openOverlay(Number($('display').value)));
+  $('btnCloseOverlay').addEventListener('click', () => api.closeOverlay());
+  api.onOverlay((o) => setOverlay(o.open));
+
+  // ---------- Jump to the editor cursor ----------
+  function jumpToCursor() {
+    const text = $('script').value;
+    const before = text.slice(0, $('script').selectionStart);
+    // The block that contains the cursor: count blocks in the text up to the
+    // end of the cursor's line, so a cursor at a line start still counts it.
+    const lineEnd = text.indexOf('\n', before.length);
+    const upto = text.slice(0, lineEnd === -1 ? text.length : lineEnd);
+    const n = ScriptFormat.parse(upto).length;
+    if (localEdit) { clearTimeout(typingTimer); api.command('script', { text }); localEdit = false; }
+    api.command('block', Math.max(0, n - 1));
+  }
+  $('btnCursor').addEventListener('click', jumpToCursor);
+  $('script').addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); jumpToCursor(); }
+  });
+
+  // ---------- Time left ----------
+  function showEta(seconds) {
+    const sec = Math.max(0, Math.round(Number(seconds) || 0));
+    const m = Math.floor(sec / 60);
+    $('eta').textContent = state && state.settings.speed === 0 ? 'speed 0' : `${m}:${String(sec % 60).padStart(2, '0')} left`;
+  }
+  api.onHub((msg) => {
+    if (msg.type === 'eta') showEta(msg.seconds);
+    else if (msg.type === 'voice') showVoice(msg.speaking);
+  });
+
+  // ---------- Voice-activated scrolling ----------
+  // Measures the microphone level only; nothing is recorded or sent anywhere.
+  const voice = { on: false, threshold: 0.04, stream: null, ctx: null, timer: null, speaking: false, lastLoud: 0 };
+  function showVoice(speaking) {
+    $('voiceState').textContent = !voice.on ? 'Off' : speaking ? 'Speaking' : 'Listening';
+    $('voiceState').classList.toggle('on', voice.on && speaking);
+    $('voiceState').classList.toggle('listen', voice.on && !speaking);
+    $('micLevel').classList.toggle('speaking', speaking);
+  }
+  async function listMics() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const sel = $('micSelect');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">Default microphone</option>' + devices.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default')
+        .map((d, i) => `<option value="${ScriptFormat.escapeHtml(d.deviceId)}">${ScriptFormat.escapeHtml(d.label || `Microphone ${i + 1}`)}</option>`).join('');
+      sel.value = prev;
+    } catch { /* no devices */ }
+  }
+  async function startMic() {
+    stopMic();
+    const ok = await api.micAccess();
+    if (!ok) { toast('Allow PromptLine to use the microphone in System Settings → Privacy'); api.command('settings', { voiceMode: false }); return; }
+    try {
+      const deviceId = $('micSelect').value;
+      voice.stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
+    } catch (err) {
+      toast(`Microphone not available: ${err.message}`);
+      api.command('settings', { voiceMode: false });
+      return;
+    }
+    listMics();
+    voice.ctx = new AudioContext();
+    const src = voice.ctx.createMediaStreamSource(voice.stream);
+    const analyser = voice.ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    voice.timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      $('micLevel').style.width = `${Math.min(100, rms / 0.3 * 100)}%`;
+      const now = Date.now();
+      if (rms > voice.threshold) voice.lastLoud = now;
+      // Keep moving through short gaps between words.
+      const speaking = now - voice.lastLoud < 700;
+      if (speaking !== voice.speaking) {
+        voice.speaking = speaking;
+        api.command('voice', speaking);
+        showVoice(speaking);
+      }
+    }, 40);
+  }
+  function stopMic() {
+    clearInterval(voice.timer);
+    if (voice.stream) voice.stream.getTracks().forEach((t) => t.stop());
+    if (voice.ctx) voice.ctx.close().catch(() => {});
+    voice.stream = voice.ctx = voice.timer = null;
+    $('micLevel').style.width = '0';
+    if (voice.speaking) { voice.speaking = false; api.command('voice', false); }
+  }
+  function setVoice(on) {
+    voice.on = on;
+    if (on) startMic(); else stopMic();
+    showVoice(false);
+  }
+  $('voiceMode').addEventListener('change', (e) => api.command('settings', { voiceMode: e.target.checked }));
+  $('micSelect').addEventListener('change', () => { if (voice.on) startMic(); });
+
+  // ---------- State from the hub ----------
+  function applyState(s) {
+    state = s;
+    if (document.activeElement !== $('title')) $('title').value = s.script.title;
+    if (!localEdit && $('script').value !== s.script.text) {
+      $('script').value = s.script.text;
+      updateStats(s.script.text);
+    }
+    const st = s.settings;
+    $('speed').value = st.speed;
+    $('speedVal').textContent = st.speed;
+    for (const key of ranges) {
+      if (document.activeElement !== $(key)) $(key).value = st[key];
+      const label = document.querySelector(`b[data-for="${key}"]`);
+      if (label) label.textContent = format[key](st[key]);
+    }
+    for (const key of checks) $(key).checked = Boolean(st[key]);
+    $('voiceMode').checked = st.voiceMode;
+    if (document.activeElement !== $('font')) $('font').value = st.font;
+    $('micThreshold').style.left = `${Math.min(100, st.voiceThreshold / 0.3 * 100)}%`;
+    voice.threshold = st.voiceThreshold;
+    if (st.voiceMode !== voice.on) setVoice(st.voiceMode);
+    showEta(s.transport.eta);
+    $('alignCenter').checked = st.align === 'center';
+    for (const key of ['textColor', 'background', 'cueColor']) if (document.activeElement !== $(key)) $(key).value = st[key];
+    const playing = s.transport.playing;
+    $('btnPlay').textContent = playing ? '❚❚ Pause' : '▶ Play';
+    $('btnPlay').classList.toggle('playing', playing);
+  }
+  api.onState(applyState);
+
+  (async function init() {
+    const info = await api.info();
+    urls = info.urls;
+    $('preview').src = `http://127.0.0.1:${info.port || port}/prompter?role=preview`;
+    fillDisplays(info.displays);
+    setOutput(info.outputOpen);
+    setOverlay(info.overlayOpen);
+    $('shortcuts').innerHTML = info.shortcuts.map((k) => `<li><kbd>${ScriptFormat.escapeHtml(k.accel)}</kbd> ${ScriptFormat.escapeHtml(k.label)}</li>`).join('');
+    if (info.qr) $('qr').src = info.qr; else $('qr').alt = 'Connect this computer to a network to use the phone remote';
+    $('remoteUrl').textContent = urls.remote[0] || 'No network connection';
+    $('obsUrl').textContent = urls.obs;
+    $('apiUrl').textContent = urls.api;
+    document.title = `PromptLine ${info.version}`;
+    applyState(await api.state());
+    await refreshLibrary();
+  })();
+})();

@@ -1,0 +1,107 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { Hub, cleanSettings } = require('../src/hub.cjs');
+
+function client(role) {
+  const c = { role, inbox: [], send(m) { c.inbox.push(m); } };
+  return c;
+}
+
+test('settings are clamped and validated', () => {
+  const s = cleanSettings({ fontSize: 9999, speed: -5, textColor: 'red', align: 'right', mirrorH: 1 });
+  assert.strictEqual(s.fontSize, 240);
+  assert.strictEqual(s.speed, 0);
+  assert.strictEqual(s.textColor, '#ffffff');
+  assert.strictEqual(s.align, 'left');
+  assert.strictEqual(s.mirrorH, true);
+});
+
+test('output window is master over preview and OBS', () => {
+  const hub = new Hub();
+  const obs = client('obs'); const preview = client('preview'); const out = client('output');
+  hub.join(obs); hub.join(preview);
+  assert.strictEqual(hub.master(), preview);
+  hub.join(out);
+  assert.strictEqual(hub.master(), out);
+  assert.deepStrictEqual(out.inbox.at(-1), { type: 'role', master: true });
+  hub.leave(out);
+  assert.strictEqual(hub.master(), preview);
+});
+
+test('only the master reports position', () => {
+  const hub = new Hub();
+  const out = client('output'); const obs = client('obs');
+  hub.join(out); hub.join(obs);
+  hub.command('pos', 0.5, obs);
+  assert.strictEqual(hub.transport.fraction, 0);
+  hub.command('pos', 0.5, out);
+  assert.strictEqual(hub.transport.fraction, 0.5);
+  assert.deepStrictEqual(obs.inbox.at(-1), { type: 'pos', fraction: 0.5 });
+});
+
+test('countdown only when starting from the top', () => {
+  let t = 1000;
+  const hub = new Hub({ settings: { countdown: 3 }, now: () => t });
+  hub.command('play');
+  assert.strictEqual(hub.snapshot().transport.countdownMs, 3000);
+  hub.command('pause');
+  hub.transport.fraction = 0.4;
+  hub.command('play');
+  assert.strictEqual(hub.snapshot().transport.countdownMs, 0);
+});
+
+test('commands change speed, size and mirror; unknown commands are refused', () => {
+  const hub = new Hub({ settings: { speed: 5, fontSize: 64 } });
+  hub.command('faster'); hub.command('bigger'); hub.command('mirror');
+  assert.strictEqual(hub.settings.speed, 6);
+  assert.strictEqual(hub.settings.fontSize, 70);
+  assert.strictEqual(hub.settings.mirrorH, true);
+  assert.strictEqual(hub.command('rm -rf'), false);
+});
+
+test('top stops playback and seeks every view to the start', () => {
+  const hub = new Hub();
+  const obs = client('obs');
+  hub.join(obs);
+  hub.command('play');
+  hub.transport.fraction = 0.7;
+  hub.command('top');
+  assert.strictEqual(hub.transport.playing, false);
+  assert.strictEqual(hub.transport.fraction, 0);
+  assert.ok(obs.inbox.some((m) => m.type === 'seek' && m.value === 0));
+});
+
+test('new settings are validated', () => {
+  const s = cleanSettings({ font: 'comic', overlayOpacity: 5, voiceThreshold: 0, clickThrough: 'yes', dimRead: 0 });
+  assert.strictEqual(s.font, 'sans');
+  assert.strictEqual(s.overlayOpacity, 1);
+  assert.strictEqual(s.voiceThreshold, 0.005);
+  assert.strictEqual(s.clickThrough, true);
+  assert.strictEqual(s.dimRead, false);
+  assert.strictEqual(cleanSettings({ font: 'serif' }).font, 'serif');
+});
+
+test('overlay outranks preview but not the output window', () => {
+  const hub = new Hub();
+  const preview = client('preview'); const overlay = client('overlay'); const out = client('output');
+  hub.join(preview); hub.join(overlay);
+  assert.strictEqual(hub.master(), overlay);
+  hub.join(out);
+  assert.strictEqual(hub.master(), out);
+});
+
+test('voice gate is broadcast once per change; eta only from master', () => {
+  const hub = new Hub();
+  const out = client('output'); const obs = client('obs');
+  hub.join(out); hub.join(obs);
+  hub.command('voice', true); hub.command('voice', true);
+  assert.strictEqual(obs.inbox.filter((m) => m.type === 'voice').length, 1);
+  hub.command('eta', 99, obs);
+  assert.strictEqual(hub.transport.eta, 0);
+  hub.command('eta', 99, out);
+  assert.strictEqual(hub.transport.eta, 99);
+  assert.ok(obs.inbox.some((m) => m.type === 'eta' && m.seconds === 99));
+  hub.command('block', 4);
+  assert.ok(obs.inbox.some((m) => m.type === 'seek' && m.kind === 'block' && m.value === 4));
+});

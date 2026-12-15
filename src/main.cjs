@@ -1,0 +1,358 @@
+'use strict';
+const { app, BrowserWindow, ipcMain, dialog, screen, Menu, shell, clipboard, globalShortcut, session, systemPreferences } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const QRCode = require('qrcode');
+const { Hub } = require('./hub.cjs');
+const { createServer, lanAddresses } = require('./server.cjs');
+const { importFile } = require('./importers.cjs');
+const { SAMPLE_SCRIPT } = require('./sample.cjs');
+
+const smokeDir = process.env.PROMPTLINE_USER_DATA;
+if (smokeDir) app.setPath('userData', smokeDir);
+if (!app.requestSingleInstanceLock()) app.quit();
+
+const dataDir = () => app.getPath('userData');
+const scriptsDir = () => path.join(dataDir(), 'Scripts');
+const settingsFile = () => path.join(dataDir(), 'settings.json');
+const currentFile = () => path.join(dataDir(), 'current-script.json');
+
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+function writeJson(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(value, null, 2));
+  fs.renameSync(tmp, file);
+}
+function safeName(title) {
+  return (String(title || 'Untitled script').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) || 'Untitled script');
+}
+
+let hub;
+let server;
+let port;
+let token;
+let controlWin = null;
+let outputWin = null;
+let overlayWin = null;
+const overlayFile = () => path.join(dataDir(), 'overlay.json');
+let saveTimer = null;
+
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      writeJson(settingsFile(), hub.settings);
+      writeJson(currentFile(), hub.script);
+    } catch (err) { console.error('Could not save PromptLine state', err); }
+  }, 400);
+}
+
+function displays() {
+  const primary = screen.getPrimaryDisplay().id;
+  return screen.getAllDisplays().map((d, i) => ({
+    id: d.id,
+    label: `${d.label || `Display ${i + 1}`} · ${d.size.width}×${d.size.height}${d.id === primary ? ' · main' : ''}`,
+    primary: d.id === primary
+  }));
+}
+
+function remoteUrls() {
+  const ips = lanAddresses();
+  return {
+    local: `http://127.0.0.1:${port}`,
+    remote: ips.map((ip) => `http://${ip}:${port}/remote?t=${token}`),
+    obs: `http://127.0.0.1:${port}/prompter?role=obs`,
+    obsOverlay: `http://127.0.0.1:${port}/prompter?role=obs&transparent=1`,
+    api: `http://127.0.0.1:${port}/api/toggle`
+  };
+}
+
+async function info() {
+  const urls = remoteUrls();
+  const qr = urls.remote[0] ? await QRCode.toDataURL(urls.remote[0], { margin: 1, width: 220 }) : null;
+  return {
+    version: app.getVersion(),
+    port,
+    urls,
+    qr,
+    displays: displays(),
+    outputOpen: Boolean(outputWin && !outputWin.isDestroyed()),
+    overlayOpen: Boolean(overlayWin && !overlayWin.isDestroyed()),
+    shortcuts: SHORTCUTS.map(([accel, cmd, label]) => ({ accel: accel.replace('CommandOrControl', process.platform === 'darwin' ? 'Cmd' : 'Ctrl').replace('Alt', process.platform === 'darwin' ? 'Option' : 'Alt'), cmd, label })),
+    dataDir: dataDir()
+  };
+}
+
+function notifyControl(channel, payload) {
+  if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(channel, payload);
+}
+
+function openOutput(displayId) {
+  const all = screen.getAllDisplays();
+  const display = all.find((d) => d.id === Number(displayId)) ||
+    all.find((d) => d.id !== screen.getPrimaryDisplay().id) || screen.getPrimaryDisplay();
+  if (outputWin && !outputWin.isDestroyed()) outputWin.close();
+  const b = display.bounds;
+  outputWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    frame: false,
+    backgroundColor: '#000000',
+    show: false,
+    title: 'PromptLine Prompter',
+    autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
+  });
+  outputWin.loadURL(`http://127.0.0.1:${port}/prompter?role=output`);
+  outputWin.once('ready-to-show', () => {
+    outputWin.setBounds(b);
+    // A separate display gets true fullscreen; on the only display a plain
+    // borderless window keeps Control reachable with Cmd/Alt+Tab.
+    if (all.length > 1 && display.id !== screen.getPrimaryDisplay().id) outputWin.setFullScreen(true);
+    outputWin.show();
+  });
+  outputWin.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'Escape') {
+      event.preventDefault();
+      outputWin.close();
+    }
+  });
+  outputWin.on('closed', () => {
+    outputWin = null;
+    notifyControl('output', { open: false });
+  });
+  notifyControl('output', { open: true, displayId: display.id });
+}
+
+// Works while another app (Zoom, OBS, a browser) has focus.
+const SHORTCUTS = [
+  ['CommandOrControl+Alt+Space', 'toggle', 'Play / pause'],
+  ['CommandOrControl+Alt+Up', 'faster', 'Faster'],
+  ['CommandOrControl+Alt+Down', 'slower', 'Slower'],
+  ['CommandOrControl+Alt+Right', 'nextSection', 'Next section'],
+  ['CommandOrControl+Alt+Left', 'prevSection', 'Previous section'],
+  ['CommandOrControl+Alt+Home', 'top', 'Back to top'],
+  ['CommandOrControl+Alt+L', 'lockOverlay', 'Lock / unlock the floating prompter']
+];
+
+function registerShortcuts() {
+  for (const [accel, cmd] of SHORTCUTS) {
+    try {
+      globalShortcut.register(accel, () => {
+        if (cmd === 'lockOverlay') hub.command('settings', { clickThrough: !hub.settings.clickThrough });
+        else hub.command(cmd);
+      });
+    } catch (err) { console.error('Shortcut not available', accel, err.message); }
+  }
+}
+
+function applyOverlaySettings() {
+  if (!overlayWin || overlayWin.isDestroyed()) return;
+  overlayWin.setIgnoreMouseEvents(hub.settings.clickThrough, { forward: true });
+  overlayWin.setContentProtection(hub.settings.hideFromCapture);
+}
+
+function openOverlay(displayId) {
+  if (overlayWin && !overlayWin.isDestroyed()) { overlayWin.focus(); return; }
+  const all = screen.getAllDisplays();
+  const display = all.find((d) => d.id === Number(displayId)) || screen.getPrimaryDisplay();
+  const wa = display.workArea;
+  const saved = readJson(overlayFile(), null);
+  const width = Math.min(900, Math.round(wa.width * 0.6));
+  const height = Math.min(260, Math.round(wa.height * 0.3));
+  // Just below the webcam: top centre of the screen.
+  let bounds = { x: Math.round(wa.x + (wa.width - width) / 2), y: wa.y + 8, width, height };
+  if (saved && all.some((d) => saved.x >= d.bounds.x && saved.x < d.bounds.x + d.bounds.width && saved.y >= d.bounds.y && saved.y < d.bounds.y + d.bounds.height)) bounds = saved;
+  overlayWin = new BrowserWindow({
+    ...bounds,
+    minWidth: 240,
+    minHeight: 90,
+    frame: false,
+    transparent: true,
+    hasShadow: false,
+    resizable: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    fullscreenable: false,
+    show: false,
+    title: 'PromptLine Floating Prompter',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
+  });
+  overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  overlayWin.loadURL(`http://127.0.0.1:${port}/prompter?role=overlay`);
+  overlayWin.once('ready-to-show', () => { applyOverlaySettings(); overlayWin.showInactive(); });
+  const remember = () => { if (overlayWin && !overlayWin.isDestroyed()) writeJson(overlayFile(), overlayWin.getBounds()); };
+  overlayWin.on('moved', remember);
+  overlayWin.on('resized', remember);
+  overlayWin.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'Escape') { event.preventDefault(); overlayWin.close(); }
+  });
+  overlayWin.on('closed', () => { overlayWin = null; notifyControl('overlay', { open: false }); });
+  notifyControl('overlay', { open: true });
+}
+
+function createControl() {
+  controlWin = new BrowserWindow({
+    width: 1380,
+    height: 880,
+    minWidth: 1020,
+    minHeight: 640,
+    title: 'PromptLine',
+    backgroundColor: '#0b0f17',
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  controlWin.loadFile(path.join(__dirname, '..', 'ui', 'control.html'), { query: { port: String(port) } });
+  controlWin.once('ready-to-show', () => controlWin.show());
+  controlWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  controlWin.on('closed', () => {
+    controlWin = null;
+    if (outputWin && !outputWin.isDestroyed()) outputWin.close();
+    if (overlayWin && !overlayWin.isDestroyed()) overlayWin.close();
+  });
+}
+
+function listScripts() {
+  fs.mkdirSync(scriptsDir(), { recursive: true });
+  return fs.readdirSync(scriptsDir())
+    .filter((f) => f.endsWith('.txt'))
+    .map((f) => ({ name: f.slice(0, -4), modified: fs.statSync(path.join(scriptsDir(), f)).mtimeMs }))
+    .sort((a, b) => b.modified - a.modified);
+}
+
+function registerIpc() {
+  ipcMain.handle('info', () => info());
+  ipcMain.handle('state', () => hub.snapshot());
+  ipcMain.handle('command', (_e, cmd, value) => hub.command(String(cmd), value));
+  ipcMain.handle('output:open', (_e, displayId) => { openOutput(displayId); return true; });
+  ipcMain.handle('output:close', () => { if (outputWin && !outputWin.isDestroyed()) outputWin.close(); return true; });
+  ipcMain.handle('overlay:open', (_e, displayId) => { openOverlay(displayId); return true; });
+  ipcMain.handle('overlay:close', () => { if (overlayWin && !overlayWin.isDestroyed()) overlayWin.close(); return true; });
+  ipcMain.handle('mic:access', async () => {
+    if (process.platform !== 'darwin') return true;
+    if (systemPreferences.getMediaAccessStatus('microphone') === 'granted') return true;
+    return systemPreferences.askForMediaAccess('microphone');
+  });
+  ipcMain.handle('scripts:list', () => listScripts());
+  ipcMain.handle('scripts:save', () => {
+    const name = safeName(hub.script.title);
+    fs.mkdirSync(scriptsDir(), { recursive: true });
+    fs.writeFileSync(path.join(scriptsDir(), `${name}.txt`), hub.script.text);
+    return { name, list: listScripts() };
+  });
+  ipcMain.handle('scripts:load', (_e, name) => {
+    const file = path.join(scriptsDir(), `${safeName(name)}.txt`);
+    if (!file.startsWith(scriptsDir()) || !fs.existsSync(file)) return false;
+    hub.command('top');
+    hub.command('script', { title: safeName(name), text: fs.readFileSync(file, 'utf8') });
+    return true;
+  });
+  ipcMain.handle('scripts:delete', (_e, name) => {
+    const file = path.join(scriptsDir(), `${safeName(name)}.txt`);
+    if (file.startsWith(scriptsDir()) && fs.existsSync(file)) shell.trashItem(file).catch(() => fs.unlinkSync(file));
+    return listScripts();
+  });
+  ipcMain.handle('scripts:import', async () => {
+    const result = await dialog.showOpenDialog(controlWin, {
+      title: 'Open a script',
+      properties: ['openFile'],
+      filters: [{ name: 'Scripts', extensions: ['txt', 'md', 'docx'] }]
+    });
+    if (result.canceled || !result.filePaths[0]) return { ok: false };
+    try {
+      const file = result.filePaths[0];
+      const text = importFile(file);
+      hub.command('top');
+      hub.command('script', { title: path.basename(file, path.extname(file)), text });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+  ipcMain.handle('scripts:export', async () => {
+    const result = await dialog.showSaveDialog(controlWin, {
+      title: 'Save script as text',
+      defaultPath: `${safeName(hub.script.title)}.txt`,
+      filters: [{ name: 'Text', extensions: ['txt'] }]
+    });
+    if (result.canceled || !result.filePath) return false;
+    fs.writeFileSync(result.filePath, hub.script.text);
+    return true;
+  });
+  ipcMain.handle('clipboard', (_e, text) => { clipboard.writeText(String(text)); return true; });
+  ipcMain.handle('open-external', (_e, url) => {
+    if (/^https:\/\/(srdjankotarlic\.github\.io|github\.com|srdjankotarlic\.itch\.io)\//.test(url)) shell.openExternal(url);
+    return true;
+  });
+}
+
+function buildMenu() {
+  const isMac = process.platform === 'darwin';
+  const template = [
+    ...(isMac ? [{ role: 'appMenu' }] : []),
+    { label: 'File', submenu: [isMac ? { role: 'close' } : { role: 'quit' }] },
+    { role: 'editMenu' },
+    { label: 'View', submenu: [{ role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
+    { role: 'windowMenu' },
+    { role: 'help', submenu: [{ label: 'PromptLine guide', click: () => shell.openExternal('https://srdjankotarlic.github.io/promptline/') }] }
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+app.whenReady().then(async () => {
+  token = crypto.randomBytes(4).toString('hex');
+  const saved = readJson(currentFile(), null);
+  hub = new Hub({
+    settings: readJson(settingsFile(), null),
+    script: saved || { title: 'Welcome to PromptLine', text: SAMPLE_SCRIPT },
+    onChange: (what) => {
+      if (what !== 'transport') persist();
+      if (what === 'settings') applyOverlaySettings();
+    }
+  });
+  hub.join({ role: 'control', send: (msg) => notifyControl(msg.type === 'state' ? 'state' : 'hub', msg) });
+  server = createServer(hub, { token });
+  port = await server.listen(Number(process.env.PROMPTLINE_PORT) || 7788);
+  // The microphone is used only for voice-activated scrolling, in Control.
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
+    const fromControl = controlWin && wc === controlWin.webContents;
+    callback(fromControl && (permission === 'media') && (!details.mediaTypes || details.mediaTypes.every((t) => t === 'audio')));
+  });
+  session.defaultSession.setPermissionCheckHandler((wc, permission) => Boolean(controlWin && wc === controlWin.webContents && permission === 'media'));
+  registerIpc();
+  registerShortcuts();
+  buildMenu();
+  createControl();
+  const refreshDisplays = () => notifyControl('displays', displays());
+  screen.on('display-added', refreshDisplays);
+  screen.on('display-removed', () => {
+    refreshDisplays();
+    if (outputWin && !outputWin.isDestroyed()) {
+      const b = outputWin.getBounds();
+      const stillThere = screen.getAllDisplays().some((d) => b.x >= d.bounds.x && b.x < d.bounds.x + d.bounds.width);
+      if (!stillThere) outputWin.close();
+    }
+  });
+});
+
+app.on('second-instance', () => {
+  if (controlWin) { if (controlWin.isMinimized()) controlWin.restore(); controlWin.focus(); }
+});
+app.on('window-all-closed', () => app.quit());
+app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('before-quit', () => {
+  clearTimeout(saveTimer);
+  try { writeJson(settingsFile(), hub.settings); writeJson(currentFile(), hub.script); } catch { /* best effort */ }
+  if (server) server.close();
+});

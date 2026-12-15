@@ -1,0 +1,41 @@
+name: Verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Tests and packaged app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Smoke test the running app
+        run: npx playwright install chromium && npm run smoke && npm run stress
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
+        run: npm run build:win
+      - name: Build the Mac installer
+        if: runner.os == 'macOS'
+        run: npm run build:mac
+      - name: Packaged app starts and serves the prompter
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then BIN="release/win-unpacked/PromptLine.exe"; else BIN="release/mac-arm64/PromptLine.app/Contents/MacOS/PromptLine"; fi
+          export PROMPTLINE_USER_DATA="$RUNNER_TEMP/pl" PROMPTLINE_PORT=17950
+          "$BIN" & PID=$!
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:17950/api/state && break; sleep 1; done
+          curl -sf "http://127.0.0.1:17950/prompter?role=obs" > /dev/null
+          kill $PID || true

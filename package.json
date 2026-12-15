@@ -1,0 +1,67 @@
+{
+  "name": "promptline",
+  "productName": "PromptLine",
+  "version": "1.0.0",
+  "description": "Teleprompter app for Windows and Mac: mirrored prompter on any screen, phone remote, OBS dock and clicker control.",
+  "main": "src/main.cjs",
+  "author": "Srdjan Kotarlic",
+  "license": "MIT",
+  "homepage": "https://srdjankotarlic.github.io/promptline/",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "smoke": "node scripts/smoke.cjs",
+    "icon": "python3 scripts/make-icon.py",
+    "build:mac": "electron-builder --mac dmg zip --arm64 --publish never",
+    "build:win": "electron-builder --win nsis --x64 --config.win.signAndEditExecutable=false --publish never",
+    "stress": "node scripts/stress.cjs",
+    "site": "python3 scripts/gen-site.py"
+  },
+  "build": {
+    "appId": "io.github.srdjankotarlic.promptline",
+    "productName": "PromptLine",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "ui/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "minimumSystemVersion": "12.0",
+      "artifactName": "PromptLine-${version}-mac-arm64.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "PromptLine listens to your voice level only to scroll while you speak (voice-activated scrolling). Nothing is recorded or sent anywhere."
+      }
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": "nsis",
+      "artifactName": "PromptLine-${version}-Windows-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "PromptLine"
+    }
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.22.1"
+  },
+  "devDependencies": {
+    "electron": "45.2.3",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.65.0"
+  }
+}

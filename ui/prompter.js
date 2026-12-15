@@ -1,0 +1,276 @@
+/* global ScriptFormat */
+// The prompter view. The same page runs as the app's prompter window
+// (role=output), the preview inside Control (role=preview) and an OBS
+// browser source or dock (role=obs).
+(function () {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const role = ['output', 'overlay', 'preview', 'obs'].includes(params.get('role')) ? params.get('role') : 'obs';
+  const token = params.get('t') || '';
+  const transparent = params.get('transparent') === '1';
+  document.body.classList.add(role);
+  if (transparent) document.body.classList.add('transparent');
+
+  const stage = document.getElementById('stage');
+  const content = document.getElementById('content');
+  const marker = document.getElementById('marker');
+  const countdownEl = document.getElementById('countdown');
+  const statusEl = document.getElementById('status');
+  const offlineEl = document.getElementById('offline');
+  const fade = document.getElementById('fade');
+
+  let settings = null;
+  let scriptText = null;
+  let playing = false;
+  let countdownUntil = 0;
+  let isMaster = false;
+  let pos = 0;          // pixels scrolled; 0 = first line at the reading marker
+  let target = 0;       // followers ease towards this
+  let lastReport = 0;
+  let lastReported = -1;
+  let ws = null;
+  let endedSent = false;
+  let speaking = false;
+  let lastEta = -1;
+  let lastEtaAt = 0;
+  const FONT_STACKS = {
+    sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    serif: 'Georgia, "Times New Roman", Cambria, serif',
+    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    rounded: 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif',
+    condensed: '"Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif'
+  };
+  // The overlay and the preview draw smaller copies of a 1920-pixel prompter.
+  function scaleFactor() {
+    if (role === 'preview') return window.innerWidth / 1920;
+    if (role === 'overlay' && settings) return settings.overlayFontScale;
+    return 1;
+  }
+
+  function send(cmd, value) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ cmd, value }));
+  }
+
+  function viewport() { return window.innerHeight; }
+  function markerY() { return viewport() * (settings ? settings.marker : 0.33); }
+  function maxPos() { return Math.max(1, content.scrollHeight - viewport()); }
+
+  function applySettings() {
+    const s = settings;
+    const root = document.documentElement.style;
+    root.setProperty('--bg', s.background);
+    root.setProperty('--fg', s.textColor);
+    root.setProperty('--cue', s.cueColor);
+    // In the Control preview the text is scaled to the preview's width so the
+    // line breaks match a 1920-pixel-wide prompter screen.
+    const scale = scaleFactor();
+    root.setProperty('--line', `${s.fontSize * s.lineHeight * scale}px`);
+    root.setProperty('--marker-size', `${Math.max(role === 'preview' ? 10 : 18, s.fontSize * 0.6 * scale)}px`);
+    content.style.fontSize = `${s.fontSize * scale}px`;
+    content.style.lineHeight = String(s.lineHeight);
+    content.style.paddingLeft = content.style.paddingRight = `${s.margin}vw`;
+    content.style.paddingTop = `${markerY()}px`;
+    content.style.paddingBottom = `${viewport() - markerY()}px`;
+    content.style.textAlign = s.align;
+    content.style.textTransform = s.uppercase ? 'uppercase' : 'none';
+    content.style.fontWeight = '600';
+    content.style.fontFamily = FONT_STACKS[s.font] || FONT_STACKS.sans;
+    fade.style.display = s.dimRead ? 'block' : 'none';
+    fade.style.height = `${Math.max(0, markerY() - s.fontSize * scale * s.lineHeight * 0.6)}px`;
+    if (role === 'overlay') {
+      root.setProperty('--overlay-alpha', String(s.overlayOpacity));
+      document.body.classList.toggle('locked', s.clickThrough);
+    }
+    marker.style.top = `${markerY()}px`;
+    marker.style.display = s.showMarker ? 'block' : 'none';
+    const sx = s.mirrorH ? -1 : 1;
+    const sy = s.mirrorV ? -1 : 1;
+    stage.style.transform = `scale(${sx}, ${sy})`;
+  }
+
+  function render() {
+    const blocks = ScriptFormat.parse(scriptText);
+    const html = ScriptFormat.toHtml(blocks);
+    content.innerHTML = (html || '<p class="end">Type or open a script in PromptLine.</p>') +
+      (blocks.length ? '<p class="end">— END —</p>' : '');
+  }
+
+  function sectionPositions() {
+    const top = markerY();
+    return [...content.querySelectorAll('h2.section')].map((h) => h.offsetTop - top);
+  }
+
+  function lineHeightPx() {
+    return parseFloat(getComputedStyle(content).fontSize) * (settings ? settings.lineHeight : 1.35);
+  }
+
+  function seek(msg) {
+    if (!isMaster) return;
+    if (msg.kind === 'fraction') pos = msg.value * maxPos();
+    else if (msg.kind === 'lines') pos += msg.delta * lineHeightPx();
+    else if (msg.kind === 'block') {
+      const el = content.children[msg.value];
+      if (el) pos = el.offsetTop - markerY();
+    } else if (msg.kind === 'section') {
+      const list = sectionPositions();
+      if (!list.length) pos += msg.delta * viewport() * 0.5;
+      else if (msg.delta > 0) {
+        const next = list.find((p) => p > pos + 4);
+        pos = next === undefined ? maxPos() : next;
+      } else {
+        const prev = list.filter((p) => p < pos - 4).pop();
+        pos = prev === undefined ? 0 : prev;
+      }
+    }
+    pos = Math.min(maxPos(), Math.max(0, pos));
+    target = pos;
+    endedSent = false;
+    report(true);
+    reportEta(true);
+  }
+
+  function report(force) {
+    if (!isMaster) return;
+    const fraction = pos / maxPos();
+    const now = performance.now();
+    if (force || (now - lastReport > 100 && Math.abs(fraction - lastReported) > 0.00005)) {
+      lastReport = now;
+      lastReported = fraction;
+      send('pos', fraction);
+    }
+  }
+
+  function etaSeconds() {
+    if (!settings) return 0;
+    const pps = ScriptFormat.pixelsPerSecond(settings.speed, settings.fontSize) * scaleFactor();
+    return pps > 0 ? (maxPos() - pos) / pps : 0;
+  }
+
+  function reportEta(force) {
+    if (!isMaster) return;
+    const now = performance.now();
+    if (!force && now - lastEtaAt < 1000) return;
+    const eta = Math.round(etaSeconds());
+    lastEtaAt = now;
+    if (eta !== lastEta || force) { lastEta = eta; send('eta', eta); }
+  }
+
+  function showStatus() {
+    if (!settings) return;
+    const state = countdownUntil > Date.now() ? 'Starting' : playing ? (settings.voiceMode && !speaking ? 'Listening' : 'Playing') : 'Paused';
+    statusEl.textContent = `${state} · speed ${settings.speed}${isMaster ? '' : ' · following'}`;
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (settings) {
+      const remaining = countdownUntil - Date.now();
+      if (remaining > 0) {
+        countdownEl.style.display = 'flex';
+        countdownEl.textContent = String(Math.ceil(remaining / 1000));
+      } else {
+        countdownEl.style.display = 'none';
+      }
+      if (isMaster) {
+        if (playing && remaining <= 0 && (!settings.voiceMode || speaking)) {
+          const scale = scaleFactor();
+          pos += ScriptFormat.pixelsPerSecond(settings.speed, settings.fontSize) * scale * dt;
+          if (pos >= maxPos()) {
+            pos = maxPos();
+            if (!endedSent) { endedSent = true; send('ended'); }
+          }
+          report(false);
+        }
+        reportEta(false);
+      } else {
+        // Follow the master smoothly; jump if it is far away (a seek).
+        const diff = target - pos;
+        pos = Math.abs(diff) > viewport() ? target : pos + diff * Math.min(1, dt * 10);
+      }
+      content.style.transform = `translate3d(0, ${-pos}px, 0)`;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function onMessage(msg) {
+    if (msg.type === 'state') {
+      const textChanged = msg.script.text !== scriptText;
+      const fraction = pos / maxPos();
+      settings = msg.settings;
+      playing = msg.transport.playing;
+      speaking = Boolean(msg.transport.speaking);
+      countdownUntil = msg.transport.countdownMs > 0 ? Date.now() + msg.transport.countdownMs : 0;
+      if (playing) endedSent = false;
+      if (textChanged) { scriptText = msg.script.text; render(); }
+      applySettings();
+      // Keep the same place in the script after a font or layout change.
+      if (scriptText !== null) {
+        const f = isMaster ? fraction : msg.transport.fraction;
+        pos = target = Math.min(maxPos(), Math.max(0, (Number.isFinite(f) ? f : 0) * maxPos()));
+      }
+      showStatus();
+      reportEta(true);
+    } else if (msg.type === 'role') {
+      isMaster = msg.master;
+      showStatus();
+      reportEta(true);
+    } else if (msg.type === 'pos') {
+      if (!isMaster) target = msg.fraction * maxPos();
+    } else if (msg.type === 'seek') {
+      seek(msg);
+    } else if (msg.type === 'voice') {
+      speaking = msg.speaking;
+      showStatus();
+    }
+  }
+
+  function connect() {
+    const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=${role}${token ? `&t=${encodeURIComponent(token)}` : ''}`;
+    ws = new WebSocket(url);
+    ws.onopen = () => { offlineEl.style.display = 'none'; };
+    ws.onmessage = (e) => { try { onMessage(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+    ws.onclose = () => {
+      if (role !== 'preview') offlineEl.style.display = 'flex';
+      isMaster = false;
+      setTimeout(connect, 1000);
+    };
+  }
+  connect();
+
+  window.addEventListener('resize', () => {
+    if (!settings) return;
+    const fraction = pos / maxPos();
+    applySettings();
+    pos = target = fraction * maxPos();
+  });
+
+  // Keyboard, presentation clickers (PageUp/PageDown, B, period) and the mouse wheel.
+  window.addEventListener('keydown', (e) => {
+    if (role === 'obs' && !e.isTrusted) return;
+    const map = {
+      ' ': 'toggle', b: 'toggle', B: 'toggle', '.': 'toggle', Enter: 'toggle',
+      ArrowUp: 'faster', ArrowDown: 'slower',
+      PageDown: 'nextSection', ArrowRight: 'nextSection',
+      PageUp: 'prevSection', ArrowLeft: 'prevSection',
+      Home: 'top', '+': 'bigger', '=': 'bigger', '-': 'smaller', m: 'mirror', M: 'mirror'
+    };
+    if (e.key === 'Escape' && (role === 'output' || role === 'overlay')) { window.close(); return; }
+    const cmd = map[e.key];
+    if (!cmd) return;
+    e.preventDefault();
+    send(cmd);
+  });
+  window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (!settings) return;
+    const delta = (settings.mirrorV ? -1 : 1) * e.deltaY;
+    if (isMaster) { pos = Math.min(maxPos(), Math.max(0, pos + delta)); target = pos; report(true); reportEta(true); }
+    else send('seek', Math.min(1, Math.max(0, (pos + delta) / maxPos())));
+  }, { passive: false });
+  if (role === 'preview') {
+    document.addEventListener('dblclick', () => send('toggle'));
+  }
+})();

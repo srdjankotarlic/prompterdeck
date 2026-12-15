@@ -1,0 +1,222 @@
+'use strict';
+// The hub owns the script, the settings and the transport. Every view (the
+// prompter window, the preview in Control, OBS docks, phones) connects to it
+// over WebSocket and receives the same state.
+//
+// One connected prompter view is the "master": it runs the scroll animation
+// and reports its position; the others follow that position. An app output
+// window wins over the Control preview, which wins over a browser view, so the
+// screen the speaker reads is always the one that sets the pace.
+
+const DEFAULT_SETTINGS = Object.freeze({
+  fontSize: 64,
+  speed: 5,
+  mirrorH: false,
+  mirrorV: false,
+  margin: 10,
+  lineHeight: 1.35,
+  marker: 0.33,
+  showMarker: true,
+  textColor: '#ffffff',
+  background: '#000000',
+  cueColor: '#ffd84d',
+  countdown: 3,
+  align: 'left',
+  uppercase: false,
+  font: 'sans',
+  dimRead: true,
+  voiceMode: false,
+  voiceThreshold: 0.04,
+  overlayOpacity: 0.85,
+  overlayFontScale: 0.5,
+  clickThrough: false,
+  hideFromCapture: true
+});
+
+const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];
+
+const LIMITS = {
+  fontSize: [16, 240],
+  speed: [0, 20],
+  margin: [0, 40],
+  lineHeight: [1, 2.5],
+  marker: [0.1, 0.9],
+  countdown: [0, 10],
+  voiceThreshold: [0.005, 0.3],
+  overlayOpacity: [0.2, 1],
+  overlayFontScale: [0.2, 1.5]
+};
+
+const ROLE_PRIORITY = { output: 0, overlay: 1, preview: 2, obs: 3 };
+
+function clamp(value, [min, max]) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+function cleanSettings(input, base = DEFAULT_SETTINGS) {
+  const out = { ...base };
+  if (!input || typeof input !== 'object') return out;
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    if (!(key in input)) continue;
+    const def = DEFAULT_SETTINGS[key];
+    if (LIMITS[key]) out[key] = clamp(input[key], LIMITS[key]);
+    else if (typeof def === 'boolean') out[key] = Boolean(input[key]);
+    else if (key === 'align') out[key] = ['left', 'center'].includes(input[key]) ? input[key] : def;
+    else if (key === 'font') out[key] = FONTS.includes(input[key]) ? input[key] : def;
+    else if (/^#[0-9a-f]{6}$/i.test(String(input[key]))) out[key] = String(input[key]);
+  }
+  return out;
+}
+
+class Hub {
+  constructor({ settings, script, onChange, now = () => Date.now() } = {}) {
+    this.settings = cleanSettings(settings);
+    this.script = {
+      title: (script && script.title) || 'Untitled script',
+      text: (script && typeof script.text === 'string') ? script.text : ''
+    };
+    this.transport = { playing: false, fraction: 0, countdownUntil: 0, speaking: false, eta: 0 };
+    this.clients = new Set();
+    this.onChange = onChange || (() => {});
+    this.now = now;
+  }
+
+  snapshot() {
+    return {
+      type: 'state',
+      settings: this.settings,
+      script: this.script,
+      transport: {
+        playing: this.transport.playing,
+        fraction: this.transport.fraction,
+        countdownMs: Math.max(0, this.transport.countdownUntil - this.now()),
+        speaking: this.transport.speaking,
+        eta: this.transport.eta
+      }
+    };
+  }
+
+  master() {
+    let best = null;
+    for (const c of this.clients) {
+      if (!(c.role in ROLE_PRIORITY)) continue;
+      if (!best || ROLE_PRIORITY[c.role] < ROLE_PRIORITY[best.role] ||
+          (ROLE_PRIORITY[c.role] === ROLE_PRIORITY[best.role] && c.joined < best.joined)) best = c;
+    }
+    return best;
+  }
+
+  assignRoles() {
+    const master = this.master();
+    for (const c of this.clients) c.send({ type: 'role', master: c === master });
+  }
+
+  broadcast(message, except) {
+    for (const c of this.clients) if (c !== except) c.send(message);
+  }
+
+  join(client) {
+    client.joined = this.now() + this.clients.size / 1000;
+    this.clients.add(client);
+    client.send(this.snapshot());
+    this.assignRoles();
+  }
+
+  leave(client) {
+    this.clients.delete(client);
+    this.assignRoles();
+  }
+
+  changed(what) {
+    this.onChange(what, this);
+    this.broadcast(this.snapshot());
+  }
+
+  // Applies one command. Returns false for an unknown command.
+  command(name, value, from) {
+    const s = this.settings;
+    switch (name) {
+      case 'play': return this.setPlaying(true);
+      case 'pause': return this.setPlaying(false);
+      case 'toggle': return this.setPlaying(!this.transport.playing);
+      case 'faster': return this.setSettings({ speed: s.speed + 1 });
+      case 'slower': return this.setSettings({ speed: s.speed - 1 });
+      case 'speed': return this.setSettings({ speed: value });
+      case 'bigger': return this.setSettings({ fontSize: s.fontSize + 6 });
+      case 'smaller': return this.setSettings({ fontSize: s.fontSize - 6 });
+      case 'mirror': return this.setSettings({ mirrorH: !s.mirrorH });
+      case 'flip': return this.setSettings({ mirrorV: !s.mirrorV });
+      case 'settings': return this.setSettings(value);
+      case 'script': return this.setScript(value);
+      case 'top':
+        this.transport.playing = false;
+        this.transport.countdownUntil = 0;
+        this.transport.fraction = 0;
+        this.broadcast({ type: 'seek', kind: 'fraction', value: 0 });
+        this.changed('transport');
+        return true;
+      case 'nextSection': return this.seek({ kind: 'section', delta: 1 });
+      case 'prevSection': return this.seek({ kind: 'section', delta: -1 });
+      case 'forward': return this.seek({ kind: 'lines', delta: Number(value) || 3 });
+      case 'back': return this.seek({ kind: 'lines', delta: -(Number(value) || 3) });
+      case 'seek': return this.seek({ kind: 'fraction', value: clamp(value, [0, 1]) });
+      case 'pos': {
+        // Only the master reports the position everyone follows.
+        if (from && from !== this.master()) return true;
+        this.transport.fraction = clamp(value, [0, 1]);
+        this.broadcast({ type: 'pos', fraction: this.transport.fraction }, from);
+        return true;
+      }
+      case 'block': return this.seek({ kind: 'block', value: Math.max(0, Math.floor(Number(value) || 0)) });
+      case 'voice': {
+        const speaking = Boolean(value);
+        if (speaking === this.transport.speaking) return true;
+        this.transport.speaking = speaking;
+        this.broadcast({ type: 'voice', speaking });
+        return true;
+      }
+      case 'eta': {
+        if (from && from !== this.master()) return true;
+        this.transport.eta = Math.max(0, Math.round(Number(value) || 0));
+        this.broadcast({ type: 'eta', seconds: this.transport.eta }, from);
+        return true;
+      }
+      case 'ended':
+        if (from && from !== this.master()) return true;
+        return this.setPlaying(false);
+      default: return false;
+    }
+  }
+
+  setPlaying(playing) {
+    const starting = playing && !this.transport.playing;
+    this.transport.playing = Boolean(playing);
+    this.transport.countdownUntil = starting && this.transport.fraction === 0
+      ? this.now() + this.settings.countdown * 1000 : 0;
+    this.changed('transport');
+    return true;
+  }
+
+  setSettings(patch) {
+    this.settings = cleanSettings(patch, this.settings);
+    this.changed('settings');
+    return true;
+  }
+
+  setScript(script) {
+    if (!script || typeof script !== 'object') return false;
+    if (typeof script.text === 'string') this.script.text = script.text.slice(0, 2_000_000);
+    if (typeof script.title === 'string') this.script.title = script.title.slice(0, 200) || 'Untitled script';
+    this.changed('script');
+    return true;
+  }
+
+  seek(target) {
+    this.broadcast({ type: 'seek', ...target });
+    return true;
+  }
+}
+
+module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS };
