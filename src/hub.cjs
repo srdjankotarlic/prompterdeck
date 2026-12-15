@@ -30,7 +30,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   overlayOpacity: 0.85,
   overlayFontScale: 0.5,
   clickThrough: false,
-  hideFromCapture: true
+  hideFromCapture: true,
+  globalShortcuts: true
 });
 
 const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];

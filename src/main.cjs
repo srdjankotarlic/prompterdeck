@@ -82,7 +82,7 @@ async function info() {
     displays: displays(),
     outputOpen: Boolean(outputWin && !outputWin.isDestroyed()),
     overlayOpen: Boolean(overlayWin && !overlayWin.isDestroyed()),
-    shortcuts: SHORTCUTS.map(([accel, cmd, label]) => ({ accel: accel.replace('CommandOrControl', process.platform === 'darwin' ? 'Cmd' : 'Ctrl').replace('Alt', process.platform === 'darwin' ? 'Option' : 'Alt'), cmd, label })),
+    shortcuts: SHORTCUTS.map(([accel, cmd, label]) => ({ accel: accel.replace('Control', 'Ctrl').replace('Alt', process.platform === 'darwin' ? 'Option' : 'Alt'), cmd, label })),
     dataDir: dataDir()
   };
 }
@@ -129,16 +129,21 @@ function openOutput(displayId) {
 
 // Works while another app (Zoom, OBS, a browser) has focus.
 const SHORTCUTS = [
-  ['CommandOrControl+Alt+Space', 'toggle', 'Play / pause'],
-  ['CommandOrControl+Alt+Up', 'faster', 'Faster'],
-  ['CommandOrControl+Alt+Down', 'slower', 'Slower'],
-  ['CommandOrControl+Alt+Right', 'nextSection', 'Next section'],
-  ['CommandOrControl+Alt+Left', 'prevSection', 'Previous section'],
-  ['CommandOrControl+Alt+Home', 'top', 'Back to top'],
-  ['CommandOrControl+Alt+L', 'lockOverlay', 'Lock / unlock the floating prompter']
+  ['Control+Alt+Shift+Space', 'toggle', 'Play / pause'],
+  ['Control+Alt+Shift+Up', 'faster', 'Faster'],
+  ['Control+Alt+Shift+Down', 'slower', 'Slower'],
+  ['Control+Alt+Shift+Right', 'nextSection', 'Next section'],
+  ['Control+Alt+Shift+Left', 'prevSection', 'Previous section'],
+  ['Control+Alt+Shift+Home', 'top', 'Back to top'],
+  ['Control+Alt+Shift+L', 'lockOverlay', 'Lock / unlock the floating prompter']
 ];
 
+let shortcutsOn = false;
 function registerShortcuts() {
+  const want = hub.settings.globalShortcuts;
+  if (want === shortcutsOn) return;
+  shortcutsOn = want;
+  if (!want) { for (const [accel] of SHORTCUTS) globalShortcut.unregister(accel); return; }
   for (const [accel, cmd] of SHORTCUTS) {
     try {
       globalShortcut.register(accel, () => {
@@ -158,7 +163,9 @@ function applyOverlaySettings() {
 function openOverlay(displayId) {
   if (overlayWin && !overlayWin.isDestroyed()) { overlayWin.focus(); return; }
   const all = screen.getAllDisplays();
-  const display = all.find((d) => d.id === Number(displayId)) || screen.getPrimaryDisplay();
+  // The webcam is usually on the screen the operator works on: the one with Control.
+  const display = (controlWin && !controlWin.isDestroyed() && screen.getDisplayMatching(controlWin.getBounds())) ||
+    all.find((d) => d.id === Number(displayId)) || screen.getPrimaryDisplay();
   const wa = display.workArea;
   const saved = readJson(overlayFile(), null);
   const width = Math.min(900, Math.round(wa.width * 0.6));
@@ -318,7 +325,7 @@ app.whenReady().then(async () => {
     script: saved || { title: 'Welcome to PromptLine', text: SAMPLE_SCRIPT },
     onChange: (what) => {
       if (what !== 'transport') persist();
-      if (what === 'settings') applyOverlaySettings();
+      if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); }
     }
   });
   hub.join({ role: 'control', send: (msg) => notifyControl(msg.type === 'state' ? 'state' : 'hub', msg) });

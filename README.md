@@ -4,7 +4,7 @@ A teleprompter for Windows and Mac, built for live events, churches, studios and
 
 - **Floating prompter for video calls**: a see-through window that stays on top under your webcam, with click-through and **hidden from screen sharing** (Zoom, Teams, Meet, OBS window capture).
 - **Voice-activated scrolling**: the text moves while you speak and waits when you pause. Offline; audio never leaves the computer.
-- **Global shortcuts** that work while Zoom or OBS has focus: Ctrl/Cmd+Alt+Space play/pause, +Up/Down speed, +Left/Right sections, +L lock the floating prompter.
+- **Global shortcuts** that work while Zoom or OBS has focus: Ctrl+Alt/Option+Shift+Space play/pause, +Up/Down speed, +Left/Right sections, +L lock the floating prompter.
 - **Prompter on any screen**: send the script fullscreen to a second monitor or the screen under your teleprompter glass.
 - **Mirror and flip** for beam-splitter glass.
 - **Live preview**: Control shows exactly what the prompter shows. Edits appear instantly, even while it scrolls.

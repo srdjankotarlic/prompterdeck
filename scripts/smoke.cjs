@@ -175,8 +175,14 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
     check(/Georgia/.test(fam), 'font choice reaches the prompter');
 
     // ---- Global shortcuts ----
-    const shortcut = await app.evaluate(({ globalShortcut }) => globalShortcut.isRegistered('CommandOrControl+Alt+Space'));
+    const shortcut = await app.evaluate(({ globalShortcut }) => globalShortcut.isRegistered('Control+Alt+Shift+Space'));
     check(shortcut, 'global play/pause shortcut is registered');
+    const browserTabKey = await app.evaluate(({ globalShortcut }) => globalShortcut.isRegistered('CommandOrControl+Alt+Right'));
+    check(!browserTabKey, 'browser tab-switch shortcut is left alone');
+    await control.click('#globalShortcuts');
+    await wait(200);
+    check(!(await app.evaluate(({ globalShortcut }) => globalShortcut.isRegistered('Control+Alt+Shift+Space'))), 'global shortcuts can be turned off');
+    await control.click('#globalShortcuts');
     check(await control.locator('#shortcuts li').count() >= 6, 'Control lists the global shortcuts');
     await control.screenshot({ path: path.join(out, 'control-full.png'), fullPage: true });
 

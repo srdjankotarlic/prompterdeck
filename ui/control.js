@@ -95,7 +95,7 @@
   for (const key of ranges) {
     $(key).addEventListener('input', (e) => api.command('settings', { [key]: Number(e.target.value) }));
   }
-  const checks = ['mirrorH', 'mirrorV', 'showMarker', 'uppercase', 'dimRead', 'clickThrough', 'hideFromCapture'];
+  const checks = ['mirrorH', 'mirrorV', 'showMarker', 'uppercase', 'dimRead', 'clickThrough', 'hideFromCapture', 'globalShortcuts'];
   $('font').addEventListener('change', (e) => api.command('settings', { font: e.target.value }));
   for (const key of checks) {
     $(key).addEventListener('change', (e) => api.command('settings', { [key]: e.target.checked }));

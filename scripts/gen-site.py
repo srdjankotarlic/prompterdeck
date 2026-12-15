@@ -216,14 +216,14 @@ pages["teleprompter-for-zoom.html"] = page("teleprompter-for-zoom.html",
 <li>Under <b>Floating prompter</b> click <b>Show floating prompter</b>. It appears at the top of the screen, just under the webcam.</li>
 <li>Drag it into place, adjust <b>See-through</b> and <b>Text size</b>, then tick <b>Click-through</b> to lock it.</li>
 <li>Keep <b>Hide from screen share</b> on. Start Zoom, Teams or Meet as usual.</li>
-<li>Press <b>Ctrl/Cmd + Alt + Space</b> to start, or turn on <b>voice-activated scrolling</b>.</li></ol>
+<li>Press <b>Ctrl + Alt/Option + Shift + Space</b> to start, or turn on <b>voice-activated scrolling</b>.</li></ol>
 <h2>Why it looks natural</h2><ul>
 <li>The text sits a few centimetres from the lens, so your eyes barely move.</li>
 <li>A narrow strip with a reading line keeps your eyes on one spot instead of scanning a whole page.</li>
 <li>Voice-activated scrolling waits when you pause or answer a question.</li></ul>
 <h2>Shortcuts during a call</h2><table><tr><th>Shortcut</th><th>Action</th></tr>
-<tr><td>Ctrl/Cmd + Alt + Space</td><td>Play / pause</td></tr><tr><td>Ctrl/Cmd + Alt + ↑ / ↓</td><td>Faster / slower</td></tr>
-<tr><td>Ctrl/Cmd + Alt + → / ←</td><td>Next / previous section</td></tr><tr><td>Ctrl/Cmd + Alt + L</td><td>Lock / unlock the floating prompter</td></tr></table>
+<tr><td>Ctrl + Alt/Option + Shift + Space</td><td>Play / pause</td></tr><tr><td>Ctrl + Alt/Option + Shift + ↑ / ↓</td><td>Faster / slower</td></tr>
+<tr><td>Ctrl + Alt/Option + Shift + → / ←</td><td>Next / previous section</td></tr><tr><td>Ctrl + Alt/Option + Shift + L</td><td>Lock / unlock the floating prompter</td></tr></table>
 <h2>Features</h2>{FEATURES}""",
     [("Will people on the call see my script?", "No. With Hide from screen share on, the floating prompter is excluded from screen sharing and screen recording on Windows 10 (2004) and newer and on macOS."),
      ("Does it work with Microsoft Teams and Google Meet?", "Yes. The floating prompter is a normal window on your computer, so it works with any video-call or recording app."),
