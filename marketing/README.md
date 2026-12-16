@@ -53,7 +53,7 @@ Description (HTML):
 <h3>Requirements</h3>
 <p>Windows 10 or 11 (64-bit), or a Mac with Apple silicon (M1 or newer) and macOS 12 or newer.</p>
 <h3>Install</h3>
-<p><strong>Windows:</strong> run PromptLine-Windows-Setup.exe. The installer is not code-signed yet, so if SmartScreen appears, choose <em>More info → Run anyway</em>.<br>
+<p><strong>Windows:</strong> run the PromptLine Windows Setup .exe. The installer is not code-signed yet, so if SmartScreen appears, choose <em>More info → Run anyway</em>.<br>
 <strong>Mac:</strong> open the DMG and drag PromptLine to Applications. If macOS says it can't verify the app, open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>. On macOS 14 and older you can also right-click PromptLine and choose <em>Open</em>.</p>
 <p>Guides: <a href="https://srdjankotarlic.github.io/promptline/">srdjankotarlic.github.io/promptline</a> · Source code (MIT): <a href="https://github.com/srdjankotarlic/promptline">github.com/srdjankotarlic/promptline</a></p>
 <p>Also by me: <a href="https://srdjankotarlic.itch.io/protimer">ProTimer</a> stage timer, <a href="https://srdjankotarlic.itch.io/stagedeck">StageDeck</a> presentation player and <a href="https://srdjankotarlic.itch.io/pptbridge-sk">PPTBridge SK</a> for PowerPoint in OBS.</p>
@@ -61,7 +61,9 @@ Description (HTML):
 
 Screenshots, in this order: prompter, floating, phone, control, mirror.
 
-Theme colours: background `#0b0f17`, text `#eef2f7`, links and buttons `#ffd84d`.
+Theme colours: BG `#0b0f17`, BG 2 `#121826`, text `#eef2f7`, headers `#ffffff`, links and buttons `#ffd84d`.
+
+Collection: also listed in [Live Production & Stream Deck Tools](https://itch.io/c/8628453/live-production-stream-deck-tools).
 
 Profile list entry: `PromptLine – teleprompter for Mac and Windows: second screen, under your webcam or in OBS, with a phone remote.`
 
