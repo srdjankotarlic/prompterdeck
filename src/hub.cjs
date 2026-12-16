@@ -45,12 +45,16 @@ const DEFAULT_SETTINGS = Object.freeze({
   outputDisplay: 0,
   // Part of the chosen screen the prompter covers: 'right' sits over the notes
   // in PowerPoint's Presenter View and leaves the slide previews visible.
-  outputArea: 'full'
+  outputArea: 'full',
+  // Follow the speaker word by word (Whisper on this computer).
+  wordFollow: false,
+  speechLanguage: 'sr'
 });
 
 const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];
 const SHOW_OPENS = ['none', 'output', 'overlay'];
 const OUTPUT_AREAS = ['full', 'right', 'left', 'top', 'bottom'];
+const SPEECH_LANGUAGES = ['auto', 'sr', 'hr', 'bs', 'sl', 'mk', 'en', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'cs', 'sk', 'hu', 'ro', 'bg', 'ru', 'uk', 'el', 'tr', 'sv', 'no', 'da', 'fi'];
 
 const LIMITS = {
   fontSize: [16, 240],
@@ -82,6 +86,7 @@ function cleanSettings(input, base = DEFAULT_SETTINGS) {
     else if (typeof def === 'boolean') out[key] = Boolean(input[key]);
     else if (key === 'align') out[key] = ['left', 'center'].includes(input[key]) ? input[key] : def;
     else if (key === 'font') out[key] = FONTS.includes(input[key]) ? input[key] : def;
+    else if (key === 'speechLanguage') out[key] = SPEECH_LANGUAGES.includes(input[key]) ? input[key] : def;
     else if (key === 'outputArea') out[key] = OUTPUT_AREAS.includes(input[key]) ? input[key] : def;
     else if (key === 'showOpens') out[key] = SHOW_OPENS.includes(input[key]) ? input[key] : def;
     else if (key === 'outputDisplay') out[key] = Number.isSafeInteger(Number(input[key])) && Number(input[key]) >= 0 ? Number(input[key]) : def;
@@ -101,6 +106,8 @@ class Hub {
       text: (script && typeof script.text === 'string') ? script.text : ''
     };
     this.transport = { playing: false, fraction: 0, countdownUntil: 0, speaking: false, eta: 0 };
+    // The speech recognizer: off, loading (with download progress), ready, error.
+    this.speech = { state: 'off', progress: 0, message: '' };
     this.presentation = { linked: null, following: false, watcher: 'off', showing: null, message: '', canUndo: false };
     this.clients = new Set();
     this.currentMaster = null;
@@ -120,7 +127,8 @@ class Hub {
         speaking: this.transport.speaking,
         eta: this.transport.eta
       },
-      presentation: this.presentation
+      presentation: this.presentation,
+      speech: this.speech
     };
   }
 
@@ -210,6 +218,9 @@ class Hub {
       case 'follow': return this.setSettings({ followSlides: !s.followSlides });
       case 'followOn': return this.setSettings({ followSlides: true });
       case 'followOff': return this.setSettings({ followSlides: false });
+      case 'words': return this.setSettings(s.wordFollow ? { wordFollow: false } : { wordFollow: true, voiceMode: false });
+      case 'wordsOn': return this.setSettings({ wordFollow: true, voiceMode: false });
+      case 'wordsOff': return this.setSettings({ wordFollow: false });
       case 'slide': {
         // Jump to the notes of slide N (a heading that starts with N).
         const index = sectionIndexForSlide(this.script.text, Math.floor(Number(value) || 0));
@@ -221,6 +232,22 @@ class Hub {
         if (speaking === this.transport.speaking) return true;
         this.transport.speaking = speaking;
         this.broadcast({ type: 'voice', speaking });
+        return true;
+      }
+      // From the speech page on this computer (see server.cjs).
+      case 'heard': {
+        const text = String(value || '').slice(0, 2000);
+        if (text.trim()) this.broadcast({ type: 'heard', text });
+        return true;
+      }
+      case 'speech': {
+        const v = value && typeof value === 'object' ? value : {};
+        this.speech = {
+          state: ['off', 'loading', 'ready', 'error'].includes(v.state) ? v.state : 'off',
+          progress: Math.min(1, Math.max(0, Number(v.progress) || 0)),
+          message: String(v.message || '').slice(0, 300)
+        };
+        this.broadcast({ type: 'speech', speech: this.speech });
         return true;
       }
       case 'eta': {
@@ -265,4 +292,4 @@ class Hub {
   }
 }
 
-module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS, OUTPUT_AREAS };
+module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS, OUTPUT_AREAS, SPEECH_LANGUAGES };

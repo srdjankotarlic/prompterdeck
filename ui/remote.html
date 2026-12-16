@@ -28,7 +28,8 @@
   .meta { display: flex; justify-content: space-between; color: #9aa4b2; font-size: 13px; margin-top: -6px; font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: #ffd84d; }
   #follow { font-size: 16px; padding: 14px 8px; }
-  #follow.on { background: #14532d; border-color: #16a34a; }
+  #follow.on, #words.on { background: #14532d; border-color: #16a34a; }
+  #words { font-size: 16px; padding: 14px 8px; }
 </style>
 </head>
 <body>
@@ -37,6 +38,7 @@
 <div class="meta"><span id="eta"></span><span id="slide"></span><span id="voice"></span></div>
 <button id="play" data-cmd="toggle">▶ Play</button>
 <button id="follow" data-cmd="follow" title="Follow the PowerPoint slide show">Follow slides: off</button>
+<button id="words" data-cmd="words" title="Scroll with what the speaker says">Follow my words: off</button>
 <div class="row">
   <button data-cmd="slower">− Slower</button>
   <div class="speed"><b id="speed">5</b><small>speed</small></div>
@@ -96,6 +98,8 @@
         $('progress').style.width = `${Math.round(msg.transport.fraction * 1000) / 10}%`;
         showEta(msg.transport.eta);
         voiceMode = msg.settings.voiceMode;
+        $('words').textContent = `Follow my words: ${msg.settings.wordFollow ? 'on' : 'off'}`;
+        $('words').classList.toggle('on', Boolean(msg.settings.wordFollow));
         $('voice').textContent = voiceMode ? (msg.transport.speaking ? '🎙 speaking' : '🎙 listening') : '';
         showPresentation(msg.presentation);
       } else if (msg.type === 'presentation') {

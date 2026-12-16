@@ -4,3 +4,4 @@ release/
 marketing/shots/
 marketing/render/
 .DS_Store
+vendor/

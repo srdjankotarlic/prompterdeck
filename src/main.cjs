@@ -14,6 +14,12 @@ const { SlideShowWatcher } = require('./slideshow.cjs');
 
 const smokeDir = process.env.PROMPTLINE_USER_DATA;
 if (smokeDir) app.setPath('userData', smokeDir);
+// Tests feed a recording to the speech page instead of the microphone.
+if (process.env.PROMPTLINE_FAKE_MIC) {
+  app.commandLine.appendSwitch('use-fake-device-for-media-stream');
+  app.commandLine.appendSwitch('use-file-for-fake-audio-capture', process.env.PROMPTLINE_FAKE_MIC);
+  app.commandLine.appendSwitch('no-sandbox');  // the audio service may then read the file
+}
 // PrompterDeck was called PromptLine: bring its scripts, settings and
 // remembered PowerPoint edits over on the first start under the new name.
 else {
@@ -109,6 +115,39 @@ function notifyControl(channel, payload) {
 // screen chosen for it: never on another screen, where it could cover the
 // slides the audience sees.
 let outputPlace = null;
+let speechWin = null;
+
+// Following the speaker word by word: a hidden page runs Whisper on the
+// microphone while the setting is on (see ui/speech.html).
+async function applySpeech() {
+  const want = hub.settings.wordFollow;
+  if (!want) {
+    if (speechWin && !speechWin.isDestroyed()) speechWin.close();
+    return;
+  }
+  if (speechWin && !speechWin.isDestroyed()) return;
+  if (process.platform === 'darwin' && process.env.PROMPTLINE_TEST_MIC !== '1' &&
+      systemPreferences.getMediaAccessStatus('microphone') !== 'granted' &&
+      !(await systemPreferences.askForMediaAccess('microphone'))) {
+    hub.command('speech', { state: 'error', message: 'PrompterDeck cannot use the microphone. Allow it in System Settings → Privacy & Security → Microphone.' });
+    return;
+  }
+  if (!hub.settings.wordFollow || (speechWin && !speechWin.isDestroyed())) return;
+  speechWin = new BrowserWindow({
+    show: false,
+    width: 200,
+    height: 100,
+    skipTaskbar: true,
+    title: 'PrompterDeck Speech',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
+  });
+  const win = speechWin;
+  win.loadURL(`http://127.0.0.1:${port}/speech`);
+  win.on('closed', () => {
+    if (speechWin === win) speechWin = null;
+    hub.command('speech', { state: 'off' });
+  });
+}
 
 // A new area for an open prompter: it opens again in the new place, keeping
 // how it was opened (by a show it stays without focus).
@@ -293,6 +332,7 @@ function createControl() {
     controlWin = null;
     if (outputWin && !outputWin.isDestroyed()) outputWin.close();
     if (overlayWin && !overlayWin.isDestroyed()) overlayWin.close();
+    if (speechWin && !speechWin.isDestroyed()) speechWin.close();
   });
 }
 
@@ -415,7 +455,7 @@ app.whenReady().then(async () => {
     script: saved || { title: 'Welcome to PrompterDeck', text: SAMPLE_SCRIPT },
     onChange: (what) => {
       if (what !== 'transport' && what !== 'master') persist();
-      if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); applyOutputArea(); }
+      if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); applyOutputArea(); applySpeech(); }
       if (!presentations) return;
       if (what === 'script') presentations.scriptChanged();
       else if (what === 'settings') presentations.settingsChanged();
@@ -423,14 +463,15 @@ app.whenReady().then(async () => {
     }
   });
   hub.join({ role: 'control', send: (msg) => notifyControl(msg.type === 'state' ? 'state' : 'hub', msg) });
-  server = createServer(hub, { token });
+  server = createServer(hub, { token, modelsDir: process.env.PROMPTLINE_MODELS_DIR || path.join(dataDir(), 'Speech') });
   port = await server.listen(Number(process.env.PROMPTLINE_PORT) || 7788);
-  // The microphone is used only for voice-activated scrolling, in Control.
+  // The microphone is used only for voice-activated scrolling (Control) and
+  // for following the speaker's words (the hidden speech page).
+  const mayListen = (wc) => Boolean((controlWin && wc === controlWin.webContents) || (speechWin && !speechWin.isDestroyed() && wc === speechWin.webContents));
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
-    const fromControl = controlWin && wc === controlWin.webContents;
-    callback(fromControl && (permission === 'media') && (!details.mediaTypes || details.mediaTypes.every((t) => t === 'audio')));
+    callback(mayListen(wc) && (permission === 'media') && (!details.mediaTypes || details.mediaTypes.every((t) => t === 'audio')));
   });
-  session.defaultSession.setPermissionCheckHandler((wc, permission) => Boolean(controlWin && wc === controlWin.webContents && permission === 'media'));
+  session.defaultSession.setPermissionCheckHandler((wc, permission) => mayListen(wc) && permission === 'media');
   presentations = new Presentations({
     hub,
     dataDir: dataDir(),
@@ -447,6 +488,7 @@ app.whenReady().then(async () => {
   presentations.restore();
   registerIpc();
   registerShortcuts();
+  applySpeech();
   buildMenu();
   createControl();
   const refreshDisplays = () => notifyControl('displays', displays());

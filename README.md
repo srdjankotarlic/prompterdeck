@@ -51,6 +51,11 @@ Options: skip hidden slides, skip slides without notes, slide titles in the head
 
 PowerPoint must run on the same computer. PrompterDeck reads `.pptx` files (save older `.ppt` files as `.pptx`). Files in a personal OneDrive are read from the OneDrive folder on the computer; for a presentation opened from SharePoint or the web, open a copy saved on the computer. Password-protected presentations cannot be read.
 
+
+## Follow my words
+
+Turn on **Follow my words**, pick the language and press Play. PrompterDeck listens to the microphone, recognizes what you say with Whisper on this computer, and keeps the next words on the reading line. When you stop, ad-lib or skip a sentence, it waits or catches up; it looks only a little ahead, so a sentence that appears twice never throws it to another part of the script. Serbian, Croatian, English and about twenty more languages work. The first time, it downloads its speech model once (about 80 MB); after that it works without the internet. The phone remote and the HTTP API (`/api/words`, `/api/wordsOn`, `/api/wordsOff`) can turn it on and off.
+
 ## Script format
 
 ```

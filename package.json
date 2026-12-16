@@ -12,12 +12,14 @@
     "test": "node --test test/*.test.cjs",
     "smoke": "node scripts/smoke.cjs",
     "icon": "python3 scripts/make-icon.py",
-    "build:mac": "electron-builder --mac dmg zip --arm64 --publish never",
-    "build:win": "electron-builder --win nsis --x64 --config.win.signAndEditExecutable=false --publish never",
+    "build:mac": "node scripts/vendor-speech.cjs && electron-builder --mac dmg zip --arm64 --publish never",
+    "build:win": "node scripts/vendor-speech.cjs && electron-builder --win nsis --x64 --config.win.signAndEditExecutable=false --publish never",
     "stress": "node scripts/stress.cjs",
     "site": "python3 scripts/gen-site.py",
     "screenshots": "node scripts/screenshots.cjs",
-    "graphics": "node scripts/marketing-graphics.cjs"
+    "graphics": "node scripts/marketing-graphics.cjs",
+    "vendor": "node scripts/vendor-speech.cjs",
+    "voice-check": "node scripts/voice-check.cjs"
   },
   "build": {
     "appId": "io.github.srdjankotarlic.promptline",
@@ -30,6 +32,7 @@
       "src/**/*",
       "ui/**/*",
       "assets/**/*",
+      "vendor/**/*",
       "package.json"
     ],
     "mac": {
@@ -63,6 +66,7 @@
     "ws": "^8.22.1"
   },
   "devDependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "electron": "45.2.3",
     "electron-builder": "^26.18.0",
     "playwright": "^1.65.0"

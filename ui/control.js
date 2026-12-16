@@ -232,7 +232,25 @@
     if (msg.type === 'eta') showEta(msg.seconds);
     else if (msg.type === 'voice') showVoice(msg.speaking);
     else if (msg.type === 'presentation') showPresentation(msg.presentation);
+    else if (msg.type === 'speech') showSpeech(msg.speech);
   });
+
+  // ---------- Following the speaker's words ----------
+  function showSpeech(sp) {
+    const on = Boolean(state && state.settings.wordFollow);
+    const st = sp || { state: 'off' };
+    const label = !on ? 'Off' : st.state === 'loading' ? (st.progress > 0 ? `Downloading ${Math.round(st.progress * 100)}%` : 'Starting') :
+      st.state === 'ready' ? 'Ready' : st.state === 'error' ? 'Problem' : 'Starting';
+    $('speechState').textContent = label;
+    $('speechState').classList.toggle('on', on && st.state === 'ready');
+    $('speechProgressBox').hidden = !(on && st.state === 'loading' && st.progress > 0 && st.progress < 1);
+    $('speechProgress').style.width = `${Math.round((st.progress || 0) * 100)}%`;
+    $('speechMessage').hidden = !(on && st.state === 'error' && st.message);
+    $('speechMessage').textContent = st.message || '';
+  }
+  // The two voice modes exclude each other.
+  $('wordFollow').addEventListener('change', (e) => api.command('settings', e.target.checked ? { wordFollow: true, voiceMode: false } : { wordFollow: false }));
+  $('speechLanguage').addEventListener('change', (e) => api.command('settings', { speechLanguage: e.target.value }));
 
   // ---------- Voice-activated scrolling ----------
   // Measures the microphone level only; nothing is recorded or sent anywhere.
@@ -302,7 +320,7 @@
     if (on) startMic(); else stopMic();
     showVoice(false);
   }
-  $('voiceMode').addEventListener('change', (e) => api.command('settings', { voiceMode: e.target.checked }));
+  $('voiceMode').addEventListener('change', (e) => api.command('settings', e.target.checked ? { voiceMode: true, wordFollow: false } : { voiceMode: false }));
   $('micSelect').addEventListener('change', () => { if (voice.on) startMic(); });
 
   // ---------- State from the hub ----------
@@ -323,6 +341,9 @@
     }
     for (const key of checks) $(key).checked = Boolean(st[key]);
     $('voiceMode').checked = st.voiceMode;
+    $('wordFollow').checked = st.wordFollow;
+    if (document.activeElement !== $('speechLanguage')) $('speechLanguage').value = st.speechLanguage;
+    showSpeech(s.speech);
     if (document.activeElement !== $('font')) $('font').value = st.font;
     $('micThreshold').style.left = `${Math.min(100, st.voiceThreshold / 0.3 * 100)}%`;
     voice.threshold = st.voiceThreshold;

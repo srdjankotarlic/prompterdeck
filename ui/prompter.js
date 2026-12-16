@@ -1,4 +1,4 @@
-/* global ScriptFormat */
+/* global ScriptFormat, VoiceTrack */
 // The prompter view. The same page runs as the app's prompter window
 // (role=output), the preview inside Control (role=preview) and an OBS
 // browser source or dock (role=obs).
@@ -36,6 +36,8 @@
   let presentation = null;  // PowerPoint link and slide show, from the hub
   let sectionCache = null;  // section positions; reset when the layout changes
   let atSlideEnd = false;
+  let wordCache = null;     // spoken words of the script and where they are
+  let voiceTarget = null;   // where following the speaker's words is heading
   const FONT_STACKS = {
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     serif: 'Georgia, "Times New Roman", Cambria, serif',
@@ -92,6 +94,8 @@
     const sy = s.mirrorV ? -1 : 1;
     stage.style.transform = `scale(${sx}, ${sy})`;
     sectionCache = null;
+    wordCache = null;
+    voiceTarget = null;
   }
 
   function render() {
@@ -100,6 +104,8 @@
     content.innerHTML = (html || '<p class="end">Type or open a script in PrompterDeck.</p>') +
       (blocks.length ? '<p class="end">— END —</p>' : '');
     sectionCache = null;
+    wordCache = null;
+    voiceTarget = null;
   }
 
   // Scroll position that puts the middle of an element's first line on the
@@ -126,6 +132,64 @@
     if (!settings || !settings.pauseAtSlideEnd || !followingShow()) return Infinity;
     const next = sectionPositions().find((p) => p > pos + 4);
     return next === undefined ? Infinity : next - lineHeightPx();
+  }
+
+  // ---------- Following the speaker word by word ----------
+  // The words the speaker says: the script text without cues, slide headings
+  // and the end mark.
+  function words() {
+    if (wordCache) return wordCache;
+    const list = [];
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest('.cue, h2.section, .end') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+    });
+    const re = /[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      for (const m of n.data.matchAll(re)) {
+        const norm = VoiceTrack.normalize(m[0]);
+        if (norm) list.push({ node: n, start: m.index, end: m.index + m[0].length, norm, y: null });
+      }
+    }
+    wordCache = { list, tokens: list.map((w) => w.norm) };
+    return wordCache;
+  }
+
+  // Scroll position that puts word i on the reading line.
+  function wordPos(i) {
+    const w = words().list[i];
+    if (!w) return maxPos();
+    if (w.y === null) {
+      const range = document.createRange();
+      range.setStart(w.node, w.start);
+      range.setEnd(w.node, w.end);
+      const r = range.getBoundingClientRect();
+      w.y = r.top + r.height / 2 - content.getBoundingClientRect().top;
+    }
+    return w.y - markerY();
+  }
+
+  // The first word on or after the reading line.
+  function wordAtReadingLine() {
+    const n = words().list.length;
+    let lo = 0;
+    let hi = n;
+    const limit = pos - lineHeightPx() / 2;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (wordPos(mid) < limit) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+  }
+
+  function heard(text) {
+    if (!isMaster || !settings || !settings.wordFollow || !playing) return;
+    const w = words();
+    if (!w.tokens.length) return;
+    const found = VoiceTrack.locate(w.tokens, wordAtReadingLine(), VoiceTrack.tokenize(text));
+    if (!found) return;
+    // The next word to say goes on the reading line.
+    const next = Math.min(found.next, w.tokens.length - 1);
+    voiceTarget = Math.min(maxPos(), Math.max(0, found.next >= w.tokens.length ? maxPos() : wordPos(next)));
   }
 
   function lineHeightPx() {
@@ -155,6 +219,7 @@
     }
     pos = Math.min(maxPos(), Math.max(0, pos));
     target = pos;
+    voiceTarget = null;
     endedSent = false;
     report(true);
     reportEta(true);
@@ -188,7 +253,7 @@
 
   function showStatus() {
     if (!settings) return;
-    let state = countdownUntil > Date.now() ? 'Starting' : playing ? (settings.voiceMode && !speaking ? 'Listening' : 'Playing') : 'Paused';
+    let state = countdownUntil > Date.now() ? 'Starting' : playing ? (settings.wordFollow ? 'Following your voice' : settings.voiceMode && !speaking ? 'Listening' : 'Playing') : 'Paused';
     if (playing && atSlideEnd) state = 'Next slide';
     const slide = followingShow() ? ` · slide ${presentation.showing.number}/${presentation.showing.total}` : '';
     statusEl.textContent = `${state} · speed ${settings.speed}${slide}${isMaster ? '' : ' · following'}`;
@@ -208,7 +273,15 @@
       }
       if (isMaster) {
         let waiting = false;
-        if (playing && remaining <= 0 && (!settings.voiceMode || speaking)) {
+        if (settings.wordFollow) {
+          // Glide to the line of the next word to say; stay put between words.
+          if (playing && voiceTarget !== null) {
+            const diff = voiceTarget - pos;
+            pos = Math.abs(diff) < 0.5 ? voiceTarget : pos + diff * Math.min(1, dt * 5);
+            if (pos >= maxPos() - 0.5 && !endedSent) { endedSent = true; send('ended'); }
+            report(false);
+          }
+        } else if (playing && remaining <= 0 && (!settings.voiceMode || speaking)) {
           const scale = scaleFactor();
           let step = ScriptFormat.pixelsPerSecond(settings.speed, settings.fontSize) * scale * dt;
           const limit = slideEndLimit();
@@ -260,6 +333,8 @@
       if (!isMaster) target = msg.fraction * maxPos();
     } else if (msg.type === 'seek') {
       seek(msg);
+    } else if (msg.type === 'heard') {
+      heard(msg.text);
     } else if (msg.type === 'voice') {
       speaking = msg.speaking;
       showStatus();
@@ -309,7 +384,7 @@
     e.preventDefault();
     if (!settings) return;
     const delta = (settings.mirrorV ? -1 : 1) * e.deltaY;
-    if (isMaster) { pos = Math.min(maxPos(), Math.max(0, pos + delta)); target = pos; report(true); reportEta(true); }
+    if (isMaster) { pos = Math.min(maxPos(), Math.max(0, pos + delta)); target = pos; voiceTarget = null; report(true); reportEta(true); }
     else send('seek', Math.min(1, Math.max(0, (pos + delta) / maxPos())));
   }, { passive: false });
   if (role === 'preview') {
