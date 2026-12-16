@@ -135,13 +135,13 @@
   }
 
   // ---------- Following the speaker word by word ----------
-  // The words the speaker says: the script text without cues, slide headings
-  // and the end mark.
+  // The words the speaker says: the script text and headings (a slide title
+  // is often what the speaker reads), without cues and the end mark.
   function words() {
     if (wordCache) return wordCache;
     const list = [];
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement.closest('.cue, h2.section, .end') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+      acceptNode: (n) => (n.parentElement.closest('.cue, .end') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
     });
     const re = /[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu;
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {

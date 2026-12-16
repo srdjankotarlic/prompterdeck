@@ -55,7 +55,7 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
       const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
       let i = 0;
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        if (n.parentElement.closest('.cue, h2.section, .end')) continue;
+        if (n.parentElement.closest('.cue, .end')) continue;
         for (const m of n.data.matchAll(/[\p{L}\p{N}]+/gu)) {
           const r = document.createRange();
           r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
@@ -67,13 +67,13 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
       return i;
     });
     const seen = [];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 40; i++) {
       await wait(1000);
       seen.push(await where());
     }
     listener.close();
     console.log('heard:', heardTexts.length ? heardTexts.join(' | ') : '(nothing)');
-    const words = SCRIPT.replace(/\[[^\]]*\]|#.*$/gm, ' ').match(/[\p{L}\p{N}]+/gu);
+    const words = SCRIPT.replace(/\[[^\]]*\]|^#/gm, ' ').match(/[\p{L}\p{N}]+/gu);
     console.log('reading line over time:', seen.map((i) => words[i]).join(' · '));
     const target = words.map((w) => w.toLowerCase()).indexOf(lastWord.toLowerCase());
     const final = seen[seen.length - 1];
