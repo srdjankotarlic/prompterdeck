@@ -146,6 +146,7 @@
     $('outState').textContent = open ? 'Prompter on screen' : 'Prompter window closed';
     $('outState').classList.toggle('on', open);
   }
+  $('outputArea').addEventListener('change', (e) => api.command('settings', { outputArea: e.target.value }));
   $('btnOutput').addEventListener('click', () => api.openOutput(Number($('display').value)));
   $('btnCloseOutput').addEventListener('click', () => api.closeOutput());
   api.onOutput((o) => setOutput(o.open));
@@ -330,6 +331,7 @@
     $('alignCenter').checked = st.align === 'center';
     for (const key of ['textColor', 'background', 'cueColor']) if (document.activeElement !== $(key)) $(key).value = st[key];
     if (document.activeElement !== $('showOpens')) $('showOpens').value = st.showOpens;
+    if (document.activeElement !== $('outputArea')) $('outputArea').value = st.outputArea;
     showPresentation(s.presentation);
     const playing = s.transport.playing;
     $('btnPlay').textContent = playing ? '❚❚ Pause' : '▶ Play';

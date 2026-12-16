@@ -22,7 +22,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   textColor: '#ffffff',
   background: '#000000',
   cueColor: '#ffd84d',
-  countdown: 3,
+  countdown: 0,
   align: 'left',
   uppercase: false,
   font: 'sans',
@@ -42,11 +42,15 @@ const DEFAULT_SETTINGS = Object.freeze({
   skipEmpty: false,
   slideTitles: true,
   showOpens: 'none',
-  outputDisplay: 0
+  outputDisplay: 0,
+  // Part of the chosen screen the prompter covers: 'right' sits over the notes
+  // in PowerPoint's Presenter View and leaves the slide previews visible.
+  outputArea: 'full'
 });
 
 const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];
 const SHOW_OPENS = ['none', 'output', 'overlay'];
+const OUTPUT_AREAS = ['full', 'right', 'left', 'top', 'bottom'];
 
 const LIMITS = {
   fontSize: [16, 240],
@@ -78,6 +82,7 @@ function cleanSettings(input, base = DEFAULT_SETTINGS) {
     else if (typeof def === 'boolean') out[key] = Boolean(input[key]);
     else if (key === 'align') out[key] = ['left', 'center'].includes(input[key]) ? input[key] : def;
     else if (key === 'font') out[key] = FONTS.includes(input[key]) ? input[key] : def;
+    else if (key === 'outputArea') out[key] = OUTPUT_AREAS.includes(input[key]) ? input[key] : def;
     else if (key === 'showOpens') out[key] = SHOW_OPENS.includes(input[key]) ? input[key] : def;
     else if (key === 'outputDisplay') out[key] = Number.isSafeInteger(Number(input[key])) && Number(input[key]) >= 0 ? Number(input[key]) : def;
     else if (/^#[0-9a-f]{6}$/i.test(String(input[key]))) out[key] = String(input[key]);
@@ -87,7 +92,10 @@ function cleanSettings(input, base = DEFAULT_SETTINGS) {
 
 class Hub {
   constructor({ settings, script, onChange, now = () => Date.now() } = {}) {
-    this.settings = cleanSettings(settings);
+    // Play starts at once: settings saved before 1.2 had a 3-second
+    // countdown by default, so it is turned off once for them.
+    const saved = settings && settings.countdownDefaultOff ? settings : settings && { ...settings, countdown: 0 };
+    this.settings = { ...cleanSettings(saved), countdownDefaultOff: true };
     this.script = {
       title: (script && script.title) || 'Untitled script',
       text: (script && typeof script.text === 'string') ? script.text : ''
@@ -238,7 +246,7 @@ class Hub {
   }
 
   setSettings(patch) {
-    this.settings = cleanSettings(patch, this.settings);
+    this.settings = { ...cleanSettings(patch, this.settings), countdownDefaultOff: true };
     this.changed('settings');
     return true;
   }
@@ -257,4 +265,4 @@ class Hub {
   }
 }
 
-module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS };
+module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS, OUTPUT_AREAS };

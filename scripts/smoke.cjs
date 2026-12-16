@@ -300,6 +300,34 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
     await control.waitForFunction(() => !document.querySelector('#ovState').classList.contains('on'), null, { timeout: 10000 });
     check(true, 'the floating prompter closes after the show');
 
+    // The prompter over Presenter View: the right half of the chosen screen,
+    // above everything and without taking the keyboard from PowerPoint.
+    await control.selectOption('#outputArea', 'right');
+    const halfPromise = app.waitForEvent('window');
+    await control.click('#btnOutput');
+    const half = await halfPromise;
+    await half.waitForSelector('#content p');
+    await wait(500);
+    const halfInfo = await app.evaluate(({ BrowserWindow, screen }) => {
+      const w = BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().includes('role=output'));
+      const d = screen.getDisplayMatching(w.getBounds()).bounds;
+      return { b: w.getBounds(), d, top: w.isAlwaysOnTop(), focused: w.isFocused() };
+    });
+    const wantX = halfInfo.d.x + Math.round(halfInfo.d.width / 2);
+    check(halfInfo.b.x === wantX && halfInfo.b.x + halfInfo.b.width === halfInfo.d.x + halfInfo.d.width && halfInfo.b.height === halfInfo.d.height,
+      `Right half covers the right half of the screen (${JSON.stringify(halfInfo.b)})`);
+    check(halfInfo.top && !halfInfo.focused, 'the half-screen prompter floats on top without taking focus');
+    const movedPromise = app.waitForEvent('window');
+    await control.selectOption('#outputArea', 'bottom');
+    const moved = await movedPromise;
+    await moved.waitForSelector('#content p');
+    await wait(400);
+    const bottom = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().includes('role=output')).getBounds());
+    check(bottom.y > halfInfo.d.y && bottom.width === halfInfo.d.width, `changing the area moves the open prompter (${JSON.stringify(bottom)})`);
+    await control.click('#btnCloseOutput');
+    await control.selectOption('#outputArea', 'full');
+    check(await control.textContent('b[data-for="countdown"]') === 'off', 'Play starts without a countdown');
+
     // Stream Deck / Companion can turn following off.
     const off = await (await fetch(`http://127.0.0.1:${port}/api/followOff`)).json();
     await control.waitForFunction(() => !document.querySelector('#followSlides').checked);

@@ -108,6 +108,28 @@ function notifyControl(channel, payload) {
 // (the presenter's clicker keeps driving PowerPoint), and it opens only on the
 // screen chosen for it: never on another screen, where it could cover the
 // slides the audience sees.
+let outputPlace = null;
+
+// A new area for an open prompter: it opens again in the new place, keeping
+// how it was opened (by a show it stays without focus).
+function applyOutputArea() {
+  if (!outputWin || outputWin.isDestroyed() || !outputPlace) return;
+  if (outputPlace.area === hub.settings.outputArea) return;
+  openOutput(outputPlace.displayId, { inactive: outputPlace.inactive });
+}
+
+// The part of a screen the prompter covers (see the outputArea setting).
+function areaBounds(b, area) {
+  const half = (n) => Math.round(n / 2);
+  switch (area) {
+    case 'right': return { x: b.x + half(b.width), y: b.y, width: b.width - half(b.width), height: b.height };
+    case 'left': return { x: b.x, y: b.y, width: half(b.width), height: b.height };
+    case 'top': return { x: b.x, y: b.y, width: b.width, height: half(b.height) };
+    case 'bottom': return { x: b.x, y: b.y + half(b.height), width: b.width, height: b.height - half(b.height) };
+    default: return { ...b };
+  }
+}
+
 function openOutput(displayId, { inactive = false } = {}) {
   const all = screen.getAllDisplays();
   const chosen = all.find((d) => d.id === Number(displayId));
@@ -115,7 +137,12 @@ function openOutput(displayId, { inactive = false } = {}) {
   const display = chosen ||
     all.find((d) => d.id !== screen.getPrimaryDisplay().id) || screen.getPrimaryDisplay();
   if (outputWin && !outputWin.isDestroyed()) outputWin.close();
-  const b = display.bounds;
+  const area = hub.settings.outputArea;
+  const b = areaBounds(display.bounds, area);
+  // Part of a screen, or the screen with the menu bar: the prompter floats
+  // above PowerPoint (its Presenter View is a fullscreen window) and leaves
+  // PowerPoint the keyboard focus, so the clicker keeps changing slides.
+  const floating = inactive || area !== 'full' || (all.length > 1 && display.id === screen.getPrimaryDisplay().id);
   outputWin = new BrowserWindow({
     x: b.x, y: b.y, width: b.width, height: b.height,
     frame: false,
@@ -123,6 +150,8 @@ function openOutput(displayId, { inactive = false } = {}) {
     show: false,
     focusable: !inactive,
     skipTaskbar: inactive,
+    fullscreenable: !floating,
+    enableLargerThanScreen: floating,
     title: 'PrompterDeck Prompter',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
@@ -130,13 +159,18 @@ function openOutput(displayId, { inactive = false } = {}) {
   outputWin.loadURL(`http://127.0.0.1:${port}/prompter?role=output`);
   const win = outputWin;
   win.once('ready-to-show', () => {
-    win.setBounds(b);
-    if (inactive) {
-      // Above the menu bar and the taskbar, without a fullscreen space change.
+    if (floating) {
+      // Above the menu bar, the taskbar and a fullscreen Presenter View,
+      // without a fullscreen space change. The level is set first: macOS
+      // keeps ordinary windows below the menu bar.
       win.setAlwaysOnTop(true, 'screen-saver');
+      win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+      win.setBounds(b);
       win.showInactive();
+      win.setBounds(b);
       return;
     }
+    win.setBounds(b);
     // A separate display gets true fullscreen; on the only display a plain
     // borderless window keeps Control reachable with Cmd/Alt+Tab.
     if (all.length > 1 && display.id !== screen.getPrimaryDisplay().id) win.setFullScreen(true);
@@ -154,6 +188,7 @@ function openOutput(displayId, { inactive = false } = {}) {
     if (presentations) presentations.windowClosed('output');
     notifyControl('output', { open: false });
   });
+  outputPlace = { displayId: display.id, area, inactive };
   notifyControl('output', { open: true, displayId: display.id });
   return true;
 }
@@ -380,7 +415,7 @@ app.whenReady().then(async () => {
     script: saved || { title: 'Welcome to PrompterDeck', text: SAMPLE_SCRIPT },
     onChange: (what) => {
       if (what !== 'transport' && what !== 'master') persist();
-      if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); }
+      if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); applyOutputArea(); }
       if (!presentations) return;
       if (what === 'script') presentations.scriptChanged();
       else if (what === 'settings') presentations.settingsChanged();

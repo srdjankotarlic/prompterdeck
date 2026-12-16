@@ -42,7 +42,7 @@ test('only the master reports position', () => {
 
 test('countdown only when starting from the top', () => {
   let t = 1000;
-  const hub = new Hub({ settings: { countdown: 3 }, now: () => t });
+  const hub = new Hub({ settings: { countdown: 3, countdownDefaultOff: true }, now: () => t });
   hub.command('play');
   assert.strictEqual(hub.snapshot().transport.countdownMs, 3000);
   hub.command('pause');
@@ -104,4 +104,17 @@ test('voice gate is broadcast once per change; eta only from master', () => {
   assert.ok(obs.inbox.some((m) => m.type === 'eta' && m.seconds === 99));
   hub.command('block', 4);
   assert.ok(obs.inbox.some((m) => m.type === 'seek' && m.kind === 'block' && m.value === 4));
+});
+
+test('Play starts at once by default, also for settings saved with the old 3-second countdown', () => {
+  assert.strictEqual(new Hub().settings.countdown, 0);
+  const upgraded = new Hub({ settings: { countdown: 3, speed: 7 } });
+  assert.strictEqual(upgraded.settings.countdown, 0);
+  assert.strictEqual(upgraded.settings.speed, 7);
+  upgraded.command('play');
+  assert.strictEqual(upgraded.snapshot().transport.countdownMs, 0);
+  // A countdown chosen after the upgrade is kept.
+  upgraded.command('settings', { countdown: 5 });
+  const restarted = new Hub({ settings: upgraded.settings });
+  assert.strictEqual(restarted.settings.countdown, 5);
 });
