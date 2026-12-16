@@ -118,5 +118,79 @@
     return { next: best.next, matched: best.matched, score: best.score };
   }
 
-  return { normalize, tokenize, similarity, locate };
+  // Sounds that come back spelled differently: a dropped h ("vala"),
+  // ijekavian and ekavian forms, doubled letters.
+  function fold(word) {
+    return word.replace(/ije/g, 'e').replace(/h/g, '').replace(/(.)\1+/g, '$1');
+  }
+
+  const CHAR_DEFAULTS = { behind: 12, ahead: 60, tailChars: 36, minScore: 14, quality: 0.45, farQuality: 0.75, far: 20 };
+
+  // Letter by letter: the newest heard letters (spaces removed, so split or
+  // joined words do not matter) are aligned against the script window. A
+  // swallowed or misheard letter costs a little; a run of matching letters
+  // earns more. Returns the same shape as locate().
+  function locateLetters(script, current, heard, options) {
+    const o = Object.assign({}, CHAR_DEFAULTS, options);
+    if (heard.length < 2 || !script.length) return null;
+    const cur = Math.min(Math.max(0, current | 0), script.length);
+    const lo = Math.max(0, cur - o.behind);
+    const hi = Math.min(script.length, cur + o.ahead);
+    let text = '';
+    const owner = [];
+    for (let w = lo; w < hi; w++) {
+      const f = fold(script[w]);
+      text += f;
+      for (let k = 0; k < f.length; k++) owner.push(w);
+    }
+    let said = heard.map(fold).join('');
+    if (said.length > o.tailChars) said = said.slice(-o.tailChars);
+    const H = said.length;
+    const C = text.length;
+    if (H < 4 || !C) return null;
+    let prev = new Float64Array(C + 1);
+    let best = null;
+    for (let i = 1; i <= H; i++) {
+      const row = new Float64Array(C + 1);
+      const ch = said.charCodeAt(i - 1);
+      for (let j = 1; j <= C; j++) {
+        const m = prev[j - 1] + (ch === text.charCodeAt(j - 1) ? 2 : -1);
+        const v = Math.max(0, m, prev[j] - 1, row[j - 1] - 1);
+        row[j] = v;
+        // Only alignments that reach the newest letters tell where the
+        // speaker is now, and they end on a matching letter.
+        if (i >= H - 2 && v > 0 && ch === text.charCodeAt(j - 1)) {
+          const end = owner[j - 1];
+          const jump = end + 1 - cur;
+          const quality = v / (2 * H);
+          const need = jump > o.far ? o.farQuality : o.quality;
+          if (v >= o.minScore && quality >= need) {
+            const ranked = v - Math.abs(jump) * 0.25 - (H - i);
+            if (!best || ranked > best.ranked) best = { next: end + 1, matched: Math.round(v / 2), score: v, ranked };
+          }
+        }
+      }
+      prev = row;
+    }
+    if (!best) return null;
+    return { next: best.next, matched: best.matched, score: best.score };
+  }
+
+  // Words first (exact and close words), letters when the words are too
+  // mangled; the more certain answer wins when both find a place.
+  function follow(script, current, heard, options) {
+    const byWords = locate(script, current, heard, options);
+    const byLetters = locateLetters(script, current, heard, options);
+    if (byWords && byLetters) {
+      if (Math.abs(byWords.next - byLetters.next) <= 2) return byWords;
+      // They disagree: the place nearer the speaker wins unless the other is
+      // clearly better supported.
+      const cur = current | 0;
+      const [near, far] = Math.abs(byWords.next - cur) <= Math.abs(byLetters.next - cur) ? [byWords, byLetters] : [byLetters, byWords];
+      return far.matched >= near.matched * 2 && far.matched >= 5 ? far : near;
+    }
+    return byWords || byLetters;
+  }
+
+  return { normalize, tokenize, similarity, locate, locateLetters, follow, fold };
 });

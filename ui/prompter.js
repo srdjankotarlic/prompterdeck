@@ -38,6 +38,9 @@
   let atSlideEnd = false;
   let wordCache = null;     // spoken words of the script and where they are
   let voiceTarget = null;   // where following the speaker's words is heading
+  let voiceAnchor = null;   // the last place confirmed by recognized words
+  let voiceAnchorAt = 0;
+  let voicePace = 0;        // the speaker's pace in pixels per second
   const FONT_STACKS = {
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     serif: 'Georgia, "Times New Roman", Cambria, serif',
@@ -96,6 +99,7 @@
     sectionCache = null;
     wordCache = null;
     voiceTarget = null;
+    voiceAnchor = null;
   }
 
   function render() {
@@ -106,6 +110,7 @@
     sectionCache = null;
     wordCache = null;
     voiceTarget = null;
+    voiceAnchor = null;
   }
 
   // Scroll position that puts the middle of an element's first line on the
@@ -185,11 +190,34 @@
     if (!isMaster || !settings || !settings.wordFollow || !playing) return;
     const w = words();
     if (!w.tokens.length) return;
-    const found = VoiceTrack.locate(w.tokens, wordAtReadingLine(), VoiceTrack.tokenize(text));
+    // The place is searched around the last confirmed place, not around
+    // where gliding has taken the text since.
+    const from = voiceAnchor === null ? wordAtReadingLine() : wordAtPosition(voiceAnchor);
+    const found = VoiceTrack.follow(w.tokens, from, VoiceTrack.tokenize(text));
     if (!found) return;
     // The next word to say goes on the reading line.
     const next = Math.min(found.next, w.tokens.length - 1);
-    voiceTarget = Math.min(maxPos(), Math.max(0, found.next >= w.tokens.length ? maxPos() : wordPos(next)));
+    const place = Math.min(maxPos(), Math.max(0, found.next >= w.tokens.length ? maxPos() : wordPos(next)));
+    const now = performance.now();
+    // Learn the speaker's pace from how far confirmed places move over time.
+    if (voiceAnchor !== null && place > voiceAnchor && now - voiceAnchorAt < 8000) {
+      const sample = (place - voiceAnchor) / Math.max(0.3, (now - voiceAnchorAt) / 1000);
+      voicePace = voicePace ? voicePace * 0.6 + sample * 0.4 : sample;
+    }
+    if (voiceAnchor === null || place !== voiceAnchor) { voiceAnchor = place; voiceAnchorAt = now; }
+    voiceTarget = place;
+  }
+
+  function wordAtPosition(p) {
+    const n = words().list.length;
+    let lo = 0;
+    let hi = n;
+    const limit = p - lineHeightPx() / 2;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (wordPos(mid) < limit) lo = mid + 1; else hi = mid;
+    }
+    return lo;
   }
 
   function lineHeightPx() {
@@ -220,6 +248,7 @@
     pos = Math.min(maxPos(), Math.max(0, pos));
     target = pos;
     voiceTarget = null;
+    voiceAnchor = null;
     endedSent = false;
     report(true);
     reportEta(true);
@@ -274,12 +303,21 @@
       if (isMaster) {
         let waiting = false;
         if (settings.wordFollow) {
-          // Glide to the line of the next word to say; stay put between words.
-          if (playing && voiceTarget !== null) {
-            const diff = voiceTarget - pos;
-            pos = Math.abs(diff) < 0.5 ? voiceTarget : pos + diff * Math.min(1, dt * 5);
+          // Recognized words set the place; while the speaker talks the text
+          // also glides on at their pace, but never more than about a line
+          // past the last confirmed place, and it stops when they pause.
+          if (playing) {
+            const line = lineHeightPx();
+            const before = pos;
+            if (voiceTarget !== null && (voiceTarget > pos + 1 || voiceTarget < pos - line * 1.5)) {
+              pos += (voiceTarget - pos) * Math.min(1, dt * 4);
+            } else if (speaking && voiceAnchor !== null) {
+              const pace = voicePace || ScriptFormat.pixelsPerSecond(settings.speed, settings.fontSize) * scaleFactor();
+              pos = Math.min(pos + pace * dt, voiceAnchor + line * 1.2);
+            }
+            pos = Math.min(maxPos(), Math.max(0, pos));
+            if (pos !== before) report(false);
             if (pos >= maxPos() - 0.5 && !endedSent) { endedSent = true; send('ended'); }
-            report(false);
           }
         } else if (playing && remaining <= 0 && (!settings.voiceMode || speaking)) {
           const scale = scaleFactor();

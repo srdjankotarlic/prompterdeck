@@ -64,3 +64,29 @@ test('extra words from the speaker or noise at the end do not break it', () => {
   assert.ok(r);
   assert.strictEqual(r.next, at('dosli') + 1);
 });
+
+test('letters: swallowed letters, split and joined words still find the place', () => {
+  const heard = VT.tokenize('dobro vee i vala vam sto ste dosli danas cemo pricat o tom kako crkva moze bolje da sluzi za jednic');
+  const r = VT.locateLetters(SCRIPT, 0, heard);
+  assert.ok(r, 'found');
+  assert.ok(Math.abs(r.next - (at('zajednici') + 1)) <= 1, `next ${r.next}`);
+});
+
+test('letters: unrelated speech and a lone word do not move the prompter', () => {
+  assert.strictEqual(VT.locateLetters(SCRIPT, 0, VT.tokenize('hvala')), null);
+  assert.strictEqual(VT.follow(SCRIPT, 0, VT.tokenize('juče sam bio na pijaci i kupio paradajz')), null);
+  assert.strictEqual(VT.follow(SCRIPT, 0, VT.tokenize('mladima uključimo'), { ahead: 200 }), null);
+});
+
+test('follow: a repeated phrase stays near the speaker', () => {
+  const r = VT.follow(SCRIPT, at('danas'), VT.tokenize('danas ćemo pričati'));
+  assert.strictEqual(r.next, at('pricati') + 1);
+});
+
+test('follow: real whisper output from a medical talk', () => {
+  const med = VT.tokenize('U cilju urgentnog zbrinjavanja pacijenta sa hemotoraksom mora se pratiti trauma protokol radi što bržeg I efikasnijeg lečenja. Uzroci hemotaksa su najčešće povrede nastale prelomom rebara, penetracija tupih ili oštrih predmeta u plućni parenhim ili pucanjem krvnog suda');
+  const r = VT.follow(med, 0, VT.tokenize('cilju urgentnog zbrinjavanja pacijenta sa hemotorak som mora'));
+  assert.ok(r && Math.abs(r.next - (med.indexOf('mora') + 1)) <= 1, JSON.stringify(r));
+  const r2 = VT.follow(med, med.indexOf('lecenja'), VT.tokenize('uzroci i hemotorak sa su najčešće povrede nastale prelomom rebara'));
+  assert.ok(r2 && Math.abs(r2.next - (med.indexOf('rebara') + 1)) <= 1, JSON.stringify(r2));
+});

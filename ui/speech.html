@@ -98,13 +98,24 @@ const node = new AudioWorkletNode(ctx, 'tap');
 const rate = ctx.sampleRate;
 const ring = new Float32Array(rate * 8);
 let written = 0;
+// Whether the speaker is talking right now: the prompter glides at the
+// speaker's pace while they talk and stops when they pause.
+let lastLoud = 0;
+let talking = false;
 node.port.onmessage = (e) => {
   const input = e.data;
+  let sum = 0;
+  for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+  if (Math.sqrt(sum / input.length) > SILENCE * 1.5) lastLoud = performance.now();
   for (let i = 0; i < input.length; i++) ring[(written + i) % ring.length] = input[i];
   written += input.length;
 };
 source.connect(node);
 status('ready');
+setInterval(() => {
+  const now = settings && settings.wordFollow && performance.now() - lastLoud < 600;
+  if (now !== talking) { talking = now; send('voice', talking); }
+}, 100);
 
 function lastSeconds(seconds) {
   const n = Math.min(written, Math.round(seconds * rate), ring.length);
