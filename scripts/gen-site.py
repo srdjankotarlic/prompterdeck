@@ -1,7 +1,7 @@
 # Generates the PromptLine website in docs/. Edit the text here, not the HTML.
 import json, html, os
 BASE = "https://srdjankotarlic.github.io/promptline/"
-PRICE = "$3"
+PRICE = "$4"
 ITCH = "https://srdjankotarlic.itch.io/promptline"
 SPONSORS = "https://github.com/sponsors/srdjankotarlic"
 REPO = "https://github.com/srdjankotarlic/promptline"
