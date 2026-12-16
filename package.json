@@ -1,7 +1,7 @@
 {
   "name": "promptline",
   "productName": "PromptLine",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Teleprompter app for Windows and Mac: mirrored prompter on any screen, phone remote, OBS dock and clicker control.",
   "main": "src/main.cjs",
   "author": "Srdjan Kotarlic",
