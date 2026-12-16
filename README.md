@@ -30,7 +30,7 @@ One payment, no subscription, no account. Works offline. Windows 10/11 (64-bit) 
 
 The installers are not code-signed yet, so the first start shows a warning.
 
-- **Windows**: run `PromptLine-Windows-Setup.exe`. If SmartScreen appears, choose **More info → Run anyway**.
+- **Windows**: run the `PromptLine-…-Windows-Setup.exe` you downloaded. If SmartScreen appears, choose **More info → Run anyway**.
 - **Mac**: open the DMG and drag PromptLine to Applications. If macOS says it can't verify the app, open **System Settings → Privacy & Security** and click **Open Anyway**. On macOS 14 and older you can also right-click PromptLine and choose **Open**.
 
 ## Script format
