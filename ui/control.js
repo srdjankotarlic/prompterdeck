@@ -100,6 +100,12 @@
   for (const key of checks) {
     $(key).addEventListener('change', (e) => api.command('settings', { [key]: e.target.checked }));
   }
+  // Newer macOS versions let screen-sharing apps capture a window that asks to
+  // be left out, so on a Mac say that instead of promising it.
+  if (/Mac/i.test(navigator.platform)) {
+    $('hideFromCaptureLabel').title = 'Newer macOS versions let screen-sharing apps capture the floating prompter anyway. Share one window instead of your whole screen.';
+    $('macShareHint').hidden = false;
+  }
   $('alignCenter').addEventListener('change', (e) => api.command('settings', { align: e.target.checked ? 'center' : 'left' }));
   for (const key of ['textColor', 'background', 'cueColor']) {
     $(key).addEventListener('input', (e) => api.command('settings', { [key]: e.target.value }));

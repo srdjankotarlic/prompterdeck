@@ -57,9 +57,10 @@
         <label>Text size <input id="overlayFontScale" type="range" min="0.2" max="1.5" step="0.05"><b data-for="overlayFontScale"></b></label>
         <div class="checks">
           <label title="Mouse clicks pass through to the app underneath"><input id="clickThrough" type="checkbox"> Click-through</label>
-          <label title="The prompter does not appear when you share your screen or record it"><input id="hideFromCapture" type="checkbox"> Hide from screen share</label>
+          <label id="hideFromCaptureLabel" title="Screen sharing and screen recording do not show the floating prompter (Windows 10 version 2004 or newer, and Windows 11)"><input id="hideFromCapture" type="checkbox"> Hide from screen share</label>
         </div>
         <p class="hint">Drag the window by its text to move it, drag the edges to resize. Lock it with click-through.</p>
+        <p class="hint" id="macShareHint" hidden>On a Mac, share one window instead of your whole screen: newer macOS versions let screen-sharing apps see the floating prompter.</p>
       </div>
 
       <div class="card">
