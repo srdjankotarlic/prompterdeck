@@ -16,6 +16,8 @@
   #content .cue { font-size: 0.6em; color: var(--cue, #ffd84d); font-weight: 600; }
   #content strong { color: var(--cue, #ffd84d); }
   #content .end { opacity: .45; font-size: .5em; text-align: center; }
+  #content .landing { position: absolute; pointer-events: none; border-radius: .25em; background: color-mix(in srgb, var(--cue, #ffd84d) 38%, transparent); opacity: 0; transition: opacity .35s ease; }
+  #content .landing.on { opacity: 1; }
   #marker { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; z-index: 2; }
   #marker::before, #marker::after { content: ""; position: absolute; top: -0.55em; border: 0.55em solid transparent; font-size: var(--marker-size, 40px); }
   #marker::before { left: 0.2em; border-left-color: var(--cue, #ffd84d); }

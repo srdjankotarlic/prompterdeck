@@ -40,7 +40,12 @@
   let voiceTarget = null;   // where following the speaker's words is heading
   let voiceAnchor = null;   // the last place confirmed by recognized words
   let voiceAnchorAt = 0;
+  let voiceSeenAt = 0;       // when recognized words last confirmed a place
+  let voiceLimit = 0;        // gliding at the speaker's pace stops here
   let voicePace = 0;        // the speaker's pace in pixels per second
+  let tracker = null;       // follows the speaker, also when they skip ahead or back
+  let glide = null;         // a smooth move to a far place: { from, to, start, dur }
+  let voiceQuietUntil = 0;  // after the operator moves the text, older speech is ignored
   const FONT_STACKS = {
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     serif: 'Georgia, "Times New Roman", Cambria, serif',
@@ -99,6 +104,7 @@
     sectionCache = null;
     wordCache = null;
     voiceTarget = null;
+    glide = null;
     voiceAnchor = null;
   }
 
@@ -110,6 +116,7 @@
     sectionCache = null;
     wordCache = null;
     voiceTarget = null;
+    glide = null;
     voiceAnchor = null;
   }
 
@@ -144,6 +151,7 @@
   // is often what the speaker reads), without cues and the end mark.
   function words() {
     if (wordCache) return wordCache;
+    VoiceTrack.setLanguage(settings ? settings.speechLanguage : 'sr');
     const list = [];
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.parentElement.closest('.cue, .end') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
@@ -156,6 +164,7 @@
       }
     }
     wordCache = { list, tokens: list.map((w) => w.norm) };
+    tracker = new VoiceTrack.Tracker(wordCache.tokens);
     return wordCache;
   }
 
@@ -188,24 +197,93 @@
 
   function heard(text) {
     if (!isMaster || !settings || !settings.wordFollow || !playing) return;
+    // Right after the operator moved the text, the recognizer still holds
+    // words said before: they must not pull the text back.
+    if (performance.now() < voiceQuietUntil) return;
     const w = words();
     if (!w.tokens.length) return;
     // The place is searched around the last confirmed place, not around
     // where gliding has taken the text since.
-    const from = voiceAnchor === null ? wordAtReadingLine() : wordAtPosition(voiceAnchor);
-    const found = VoiceTrack.follow(w.tokens, from, VoiceTrack.tokenize(text));
+    const from = glide ? wordAtPosition(glide.to) : voiceAnchor === null ? wordAtReadingLine() : wordAtPosition(voiceAnchor);
+    const found = tracker.hear(text, from);
     if (!found) return;
     // The next word to say goes on the reading line.
     const next = Math.min(found.next, w.tokens.length - 1);
     const place = Math.min(maxPos(), Math.max(0, found.next >= w.tokens.length ? maxPos() : wordPos(next)));
     const now = performance.now();
+    voiceSeenAt = now;
     // Learn the speaker's pace from how far confirmed places move over time.
     if (voiceAnchor !== null && place > voiceAnchor && now - voiceAnchorAt < 8000) {
       const sample = (place - voiceAnchor) / Math.max(0.3, (now - voiceAnchorAt) / 1000);
       voicePace = voicePace ? voicePace * 0.6 + sample * 0.4 : sample;
     }
+    if (found.jump || Math.abs(place - pos) > lineHeightPx() * 3) {
+      // The speaker skipped ahead or back: a smooth move there, and the
+      // words to say next light up so the eye finds them.
+      voicePace = 0;
+      startGlide(place);
+      send('landing', next);
+      voiceAnchor = place;
+      voiceAnchorAt = now;
+      voiceTarget = place;
+      voiceLimit = glideLimit(next, place);
+      return;
+    }
     if (voiceAnchor === null || place !== voiceAnchor) { voiceAnchor = place; voiceAnchorAt = now; }
     voiceTarget = place;
+    voiceLimit = glideLimit(next, place);
+    if (glide) glide.to = place;
+  }
+
+  // Gliding at the speaker's pace goes at most most of a line past the
+  // confirmed place and never past the end of its paragraph.
+  function glideLimit(i, place) {
+    const list = words().list;
+    const block = list[i] && list[i].node.parentElement.closest('p, h2, li, div');
+    let last = i;
+    while (list[last + 1] && list[last + 1].node.parentElement.closest('p, h2, li, div') === block) last += 1;
+    return Math.min(place + lineHeightPx() * 0.8, Math.max(place, wordPos(last)));
+  }
+
+  function startGlide(to) {
+    const distance = Math.abs(to - pos);
+    const dur = Math.min(1600, 700 + (distance / Math.max(1, viewport())) * 250);
+    glide = { from: pos, to, start: performance.now(), dur };
+  }
+
+  // Lights up the words from index i on, then fades them out.
+  function showLanding(i) {
+    const list = words().list;
+    if (!list[i]) return;
+    content.querySelectorAll('.landing').forEach((el) => el.remove());
+    const last = list[Math.min(list.length - 1, i + 3)];
+    const range = document.createRange();
+    range.setStart(list[i].node, list[i].start);
+    range.setEnd(last.node, last.end);
+    const box = content.getBoundingClientRect();
+    for (const r of range.getClientRects()) {
+      if (r.width < 2) continue;
+      const el = document.createElement('div');
+      el.className = 'landing';
+      el.style.cssText = `left:${r.left - box.left - 6}px;top:${r.top - box.top - 2}px;width:${r.width + 12}px;height:${r.height + 4}px`;
+      content.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('on'));
+      setTimeout(() => el.classList.remove('on'), 1800);
+      setTimeout(() => el.remove(), 3000);
+    }
+  }
+
+  // The operator moved the text while it follows the speaker: following
+  // goes on from the new place.
+  function operatorMoved() {
+    glide = null;
+    voiceTarget = null;
+    glide = null;
+    voiceAnchor = settings && settings.wordFollow ? pos : null;
+    voiceLimit = pos;
+    voiceAnchorAt = voiceSeenAt = performance.now();
+    voiceQuietUntil = performance.now() + 3000;
+    if (tracker) tracker.candidate = null;
   }
 
   function wordAtPosition(p) {
@@ -231,6 +309,8 @@
     else if (msg.kind === 'block') {
       const el = content.children[msg.value];
       if (el) pos = linePos(el);
+    } else if (msg.kind === 'word') {
+      if (words().list[msg.value]) pos = wordPos(msg.value);
     } else if (msg.kind === 'section' && Number.isInteger(msg.index)) {
       const list = sectionPositions();
       if (list[msg.index] !== undefined) pos = list[msg.index];
@@ -247,8 +327,7 @@
     }
     pos = Math.min(maxPos(), Math.max(0, pos));
     target = pos;
-    voiceTarget = null;
-    voiceAnchor = null;
+    operatorMoved();
     endedSent = false;
     report(true);
     reportEta(true);
@@ -309,11 +388,18 @@
           if (playing) {
             const line = lineHeightPx();
             const before = pos;
-            if (voiceTarget !== null && (voiceTarget > pos + 1 || voiceTarget < pos - line * 1.5)) {
+            if (glide) {
+              const t = Math.min(1, (performance.now() - glide.start) / glide.dur);
+              const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+              pos = glide.from + (glide.to - glide.from) * ease;
+              if (t >= 1) glide = null;
+            } else if (voiceTarget !== null && (voiceTarget > pos + 1 || voiceTarget < pos - line * 1.5)) {
               pos += (voiceTarget - pos) * Math.min(1, dt * 4);
-            } else if (speaking && voiceAnchor !== null) {
+            } else if (speaking && voiceAnchor !== null && performance.now() - voiceAnchorAt < 1500) {
+              // Only while recognized words keep confirming the place: a
+              // speaker who skipped or went off script is not run ahead of.
               const pace = voicePace || ScriptFormat.pixelsPerSecond(settings.speed, settings.fontSize) * scaleFactor();
-              pos = Math.min(pos + pace * dt, voiceAnchor + line * 1.2);
+              pos = Math.max(pos, Math.min(pos + pace * dt, voiceLimit));
             }
             pos = Math.min(maxPos(), Math.max(0, pos));
             if (pos !== before) report(false);
@@ -373,6 +459,8 @@
       seek(msg);
     } else if (msg.type === 'heard') {
       heard(msg.text);
+    } else if (msg.type === 'landing') {
+      showLanding(msg.index);
     } else if (msg.type === 'voice') {
       speaking = msg.speaking;
       showStatus();
@@ -422,10 +510,20 @@
     e.preventDefault();
     if (!settings) return;
     const delta = (settings.mirrorV ? -1 : 1) * e.deltaY;
-    if (isMaster) { pos = Math.min(maxPos(), Math.max(0, pos + delta)); target = pos; voiceTarget = null; report(true); reportEta(true); }
+    if (isMaster) { pos = Math.min(maxPos(), Math.max(0, pos + delta)); target = pos; operatorMoved(); report(true); reportEta(true); }
     else send('seek', Math.min(1, Math.max(0, (pos + delta) / maxPos())));
   }, { passive: false });
   if (role === 'preview') {
     document.addEventListener('dblclick', () => send('toggle'));
+    // Click a word in the preview: the prompter moves there, and following
+    // the speaker goes on from that word.
+    document.addEventListener('click', (e) => {
+      if (e.detail > 1) return;
+      const caret = document.caretRangeFromPoint(e.clientX, e.clientY);
+      if (!caret) return;
+      const list = words().list;
+      const i = list.findIndex((w) => w.node === caret.startContainer && caret.startOffset <= w.end);
+      if (i >= 0) send('word', i);
+    });
   }
 })();

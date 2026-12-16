@@ -233,7 +233,19 @@
     else if (msg.type === 'voice') showVoice(msg.speaking);
     else if (msg.type === 'presentation') showPresentation(msg.presentation);
     else if (msg.type === 'speech') showSpeech(msg.speech);
+    else if (msg.type === 'heard') showHeard(msg.text);
   });
+
+  // What the recognizer heard last, so the operator sees what it follows.
+  let heardTimer = 0;
+  function showHeard(text) {
+    $('speechHeardText').textContent = String(text).trim().slice(-120);
+    $('speechHeard').hidden = false;
+    clearTimeout(heardTimer);
+    heardTimer = setTimeout(() => { $('speechHeard').hidden = true; }, 6000);
+  }
+  $('btnWordBack').addEventListener('click', () => api.command('back', 1));
+  $('btnWordFwd').addEventListener('click', () => api.command('forward', 1));
 
   // ---------- Following the speaker's words ----------
   function showSpeech(sp) {

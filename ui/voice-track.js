@@ -20,7 +20,54 @@
 
   // One spelling for every way a word can come back: Latin or Cyrillic,
   // with or without č ć š ž đ, any case, no punctuation.
+  // Numbers: Whisper writes digits ("30") where the script may have words
+  // ("trideset"), and the other way round. Digits become the spoken words,
+  // joined into one token so a script word keeps one token.
+  const SR_ONES = ['nula', 'jedan', 'dva', 'tri', 'cetiri', 'pet', 'sest', 'sedam', 'osam', 'devet', 'deset',
+    'jedanaest', 'dvanaest', 'trinaest', 'cetrnaest', 'petnaest', 'sesnaest', 'sedamnaest', 'osamnaest', 'devetnaest'];
+  const SR_TENS = ['', '', 'dvadeset', 'trideset', 'cetrdeset', 'pedeset', 'sezdeset', 'sedamdeset', 'osamdeset', 'devedeset'];
+  const SR_HUNDREDS = ['', 'sto', 'dvesta', 'trista', 'cetiristo', 'petsto', 'seststo', 'sedamsto', 'osamsto', 'devetsto'];
+  const EN_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const EN_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  let numberLanguage = 'sr';
+
+  function setLanguage(lang) {
+    numberLanguage = lang === 'en' ? 'en' : ['sr', 'hr', 'bs', 'mk', 'sl', 'auto'].includes(lang) ? 'sr' : '';
+  }
+
+  function under1000(n, en) {
+    const out = [];
+    const h = Math.floor(n / 100);
+    const r = n % 100;
+    if (h) out.push(en ? `${EN_ONES[h]}hundred` : SR_HUNDREDS[h]);
+    if (r || !out.length) {
+      if (r < 20) out.push(en ? EN_ONES[r] : SR_ONES[r]);
+      else {
+        out.push(en ? EN_TENS[Math.floor(r / 10)] : SR_TENS[Math.floor(r / 10)]);
+        if (r % 10) out.push(en ? EN_ONES[r % 10] : SR_ONES[r % 10]);
+      }
+    }
+    return out.join('');
+  }
+
+  function spellNumber(digits) {
+    if (!numberLanguage || digits.length > 6) return digits;
+    const n = Number(digits);
+    const en = numberLanguage === 'en';
+    if (n < 1000) return under1000(n, en);
+    const k = Math.floor(n / 1000);
+    const rest = n % 1000;
+    let thousands;
+    if (en) thousands = `${under1000(k, true)}thousand`;
+    else if (k === 1) thousands = 'hiljadu';
+    else if (k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14)) thousands = `${under1000(k, false).replace(/dva$/, 'dve')}hiljade`;
+    else thousands = `${under1000(k, false)}hiljada`;
+    return thousands + (rest ? under1000(rest, en) : '');
+  }
+
   function normalize(word) {
+    if (/^\d+$/.test(String(word))) return spellNumber(String(word));
     let w = String(word).toLowerCase();
     w = w.replace(/[Ѐ-ӿ]/g, (ch) => (ch in CYRILLIC ? CYRILLIC[ch] : ch));
     w = w.replace(/đ/g, 'dj').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -166,7 +213,9 @@
           const need = jump > o.far ? o.farQuality : o.quality;
           if (v >= o.minScore && quality >= need) {
             const ranked = v - Math.abs(jump) * 0.25 - (H - i);
-            if (!best || ranked > best.ranked) best = { next: end + 1, matched: Math.round(v / 2), score: v, ranked };
+            // matched counts words, like locate(): matching letters over the
+            // average word length in the window.
+            if (!best || ranked > best.ranked) best = { next: end + 1, matched: Math.round(v / 2 / (C / (hi - lo))), score: v, ranked };
           }
         }
       }
@@ -192,5 +241,47 @@
     return byWords || byLetters;
   }
 
-  return { normalize, tokenize, similarity, locate, locateLetters, follow, fold };
+  // Follows a speaker who may skip around. Near the current place the
+  // ordinary rules apply. Anywhere else in the script a place is accepted
+  // only with strong evidence: many matching words at once, or the same far
+  // place heard twice in a row. A phrase that merely sounds alike somewhere
+  // else never moves the prompter.
+  class Tracker {
+    constructor(tokens, options) {
+      this.tokens = tokens;
+      this.o = Object.assign({ confirmWithin: 6000, sure: 6 }, options);
+      this.candidate = null;
+    }
+
+    // current: word at the reading line; heard: the recognized text.
+    // Returns { next, jump } or null.
+    hear(text, current, now = Date.now()) {
+      const heard = tokenize(text);
+      const n = this.tokens.length;
+      const near = follow(this.tokens, current, heard);
+      if (near) { this.candidate = null; return { next: near.next, jump: false }; }
+      const anywhere = follow(this.tokens, current, heard, {
+        behind: n, ahead: n, far: 0, farWords: 4, minWords: 4, farQuality: 0.8, minScore: 24
+      });
+      if (!anywhere) return null;
+      // The same words elsewhere in the script (a repeated title or phrase):
+      // wait for more words before choosing.
+      const hidden = this.tokens.slice();
+      for (let i = Math.max(0, anywhere.next - anywhere.matched - 4); i < Math.min(n, anywhere.next + 4); i++) hidden[i] = '\u0000';
+      const other = follow(hidden, current, heard, {
+        behind: n, ahead: n, far: 0, farWords: 3, minWords: 3, farQuality: 0.7, minScore: 18
+      });
+      if (other && other.matched >= anywhere.matched - 1) { this.candidate = null; return null; }
+      if (anywhere.matched >= this.o.sure) { this.candidate = null; return { next: anywhere.next, jump: true }; }
+      const c = this.candidate;
+      if (c && now - c.at <= this.o.confirmWithin && anywhere.next >= c.next - 3 && anywhere.next <= c.next + 12) {
+        this.candidate = null;
+        return { next: anywhere.next, jump: true };
+      }
+      this.candidate = { next: anywhere.next, at: now };
+      return null;
+    }
+  }
+
+  return { normalize, tokenize, similarity, locate, locateLetters, follow, fold, Tracker, setLanguage, spellNumber };
 });

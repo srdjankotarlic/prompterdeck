@@ -7,6 +7,9 @@
 //
 // The recording should read the start of VOICE_SCRIPT and then go silent.
 // PROMPTLINE_MODELS_DIR keeps the downloaded model between runs.
+// VOICE_SKIPPED_FROM and VOICE_SKIPPED_TO name the first and last word of
+// text the speaker skips: the reading line may pass over it (a smooth move)
+// but must not stay there, and the words to say next must light up.
 const { _electron: electron } = require('playwright');
 const fs = require('fs');
 const os = require('os');
@@ -67,9 +70,11 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
       return i;
     });
     const seen = [];
+    let lit = 0;
     for (let i = 0; i < 40; i++) {
       await wait(1000);
       seen.push(await where());
+      lit = Math.max(lit, await preview.evaluate(() => document.querySelectorAll('#content .landing').length));
     }
     listener.close();
     console.log('heard:', heardTexts.length ? heardTexts.join(' | ') : '(nothing)');
@@ -84,6 +89,22 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
     check(final >= target - 12 && final <= target + 2,
       `it stops at the last spoken word "${lastWord}" (reading line at word ${final}, "${words[final]}"; "${lastWord}" is word ${target})`);
     check(seen.slice(-8).every((w) => w === final), 'it waits once the speaker is silent');
+    if (process.env.VOICE_SKIPPED_FROM) {
+      const lower = words.map((w) => w.toLowerCase());
+      const a = lower.indexOf(process.env.VOICE_SKIPPED_FROM.toLowerCase());
+      const b = lower.indexOf(process.env.VOICE_SKIPPED_TO.toLowerCase(), a);
+      const inside = seen.filter((w) => w > a + 2 && w < b - 2).length;
+      check(inside <= 1, `it passes over the skipped text without stopping there (${inside} of ${seen.length} samples inside)`);
+      check(lit > 0, 'the words to say next light up after the skip');
+      // The operator corrects the place: it goes there and stays.
+      const back = lower.indexOf(process.env.VOICE_SKIPPED_FROM.toLowerCase());
+      await control.evaluate((i) => window.promptline.command('word', i), back);
+      await wait(2500);
+      const now = await where();
+      check(Math.abs(now - back) <= 12, `a click on a word moves the prompter there (word ${now}, "${words[now]}"; asked for ${back})`);
+      await wait(3000);
+      check(await where() === now, 'and it stays there while the speaker is silent');
+    }
     console.log('VOICE_OK');
   } finally {
     await app.close();

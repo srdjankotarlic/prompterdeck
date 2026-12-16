@@ -215,6 +215,13 @@ class Hub {
         return true;
       }
       case 'block': return this.seek({ kind: 'block', value: Math.max(0, Math.floor(Number(value) || 0)) });
+      case 'word': return this.seek({ kind: 'word', value: Math.max(0, Math.floor(Number(value) || 0)) });
+      case 'landing':
+        // The master found the speaker somewhere else: every view lights up
+        // the words to say next.
+        if (from && from !== this.master()) return true;
+        this.broadcast({ type: 'landing', index: Math.max(0, Math.floor(Number(value) || 0)) });
+        return true;
       case 'follow': return this.setSettings({ followSlides: !s.followSlides });
       case 'followOn': return this.setSettings({ followSlides: true });
       case 'followOff': return this.setSettings({ followSlides: false });

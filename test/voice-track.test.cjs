@@ -90,3 +90,63 @@ test('follow: real whisper output from a medical talk', () => {
   const r2 = VT.follow(med, med.indexOf('lecenja'), VT.tokenize('uzroci i hemotorak sa su najčešće povrede nastale prelomom rebara'));
   assert.ok(r2 && Math.abs(r2.next - (med.indexOf('rebara') + 1)) <= 1, JSON.stringify(r2));
 });
+
+// A longer talk: the speaker may skip whole paragraphs forward or back.
+const TALK = VT.tokenize(`Dobro veče i hvala vam što ste došli. Danas ćemo pričati o tome kako crkva može bolje da služi zajednici.
+Prvo želim da vam ispričam kako je sve počelo pre deset godina u jednom malom stanu na periferiji grada.
+Tada nas je bilo samo petoro, a sastajali smo se svake srede posle posla da zajedno čitamo i razgovaramo.
+Polako su dolazili komšije, pa njihovi prijatelji, i stan je postao premali za sve koji su želeli da budu deo toga.
+Onda smo iznajmili staru salu pored škole i prvi put organizovali besplatne časove engleskog za decu iz kraja.
+Danas imamo tim od trideset volontera koji svake nedelje kuvaju obrok za starije sugrađane koji žive sami.
+Na kraju želim da zahvalim svima koji su pomogli i da vas pozovem na čaj u sali pored ulaza.`);
+const tat = (word, from = 0) => TALK.indexOf(VT.normalize(word), from);
+
+test('tracker: a jump three paragraphs ahead is followed after a short confirmation', () => {
+  const t = new VT.Tracker(TALK);
+  let cur = 0;
+  let r = t.hear('dobro veče i hvala vam', cur, 0); cur = r.next;
+  // Whisper's version of a sentence far ahead, heard twice as the window slides.
+  r = t.hear('danas imamo tim od trideset', cur, 1000);
+  if (!r) r = t.hear('imamo tim od trideset volontera koji', cur, 1500);
+  assert.ok(r && r.jump, 'jumped');
+  assert.ok(Math.abs(r.next - (tat('koji', tat('volontera')) + 1)) <= 2, `next ${r.next}`);
+});
+
+test('tracker: a long clear sentence far away jumps at once', () => {
+  const t = new VT.Tracker(TALK);
+  const r = t.hear('onda smo iznajmili staru salu pored škole i prvi put organizovali', 3, 0);
+  assert.ok(r && r.jump);
+  assert.strictEqual(r.next, tat('organizovali') + 1);
+});
+
+test('tracker: going back to an earlier paragraph is followed too', () => {
+  const t = new VT.Tracker(TALK);
+  const end = tat('caj');
+  const r = t.hear('tada nas je bilo samo petoro a sastajali smo se', end, 0);
+  assert.ok(r && r.jump);
+  assert.strictEqual(r.next, tat('se', tat('sastajali')) + 1);
+});
+
+test('tracker: a few common words far away do not move it', () => {
+  const t = new VT.Tracker(TALK);
+  assert.strictEqual(t.hear('i da vas pozovem', 0, 0), null);
+  assert.strictEqual(t.hear('juče sam bio na pijaci', 0, 500), null);
+  // Two different weak far places in a row are not a confirmation.
+  t.hear('prvi put organizovali besplatne', 0, 1000);
+  assert.strictEqual(t.hear('koji žive sami', 0, 1500), null);
+});
+
+test('numbers: digits and spoken numbers are the same word', () => {
+  VT.setLanguage('sr');
+  assert.strictEqual(VT.normalize('30'), 'trideset');
+  assert.strictEqual(VT.normalize('35'), 'tridesetpet');
+  assert.strictEqual(VT.normalize('2026'), 'dvehiljadedvadesetsest');
+  assert.strictEqual(VT.normalize('1000'), 'hiljadu');
+  const t = new VT.Tracker(TALK);
+  const r = t.hear('danas imamo tim od 30 volontera koji svake nedelje', 0, 0);
+  assert.ok(r && r.jump, 'jumped on digits');
+  assert.strictEqual(r.next, tat('nedelje') + 1);
+  VT.setLanguage('en');
+  assert.strictEqual(VT.normalize('42'), 'fortytwo');
+  VT.setLanguage('sr');
+});

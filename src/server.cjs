@@ -30,7 +30,7 @@ const PAGES = { '/prompter': 'prompter.html', '/remote': 'remote.html' };
 const API_COMMANDS = new Set([
   'play', 'pause', 'toggle', 'faster', 'slower', 'speed', 'bigger', 'smaller', 'mirror', 'flip',
   'top', 'nextSection', 'prevSection', 'forward', 'back', 'seek',
-  'follow', 'followOn', 'followOff', 'slide', 'words', 'wordsOn', 'wordsOff'
+  'follow', 'followOn', 'followOff', 'slide', 'words', 'wordsOn', 'wordsOff', 'word'
 ]);
 // Commands a phone or another computer may send; script, settings and the
 // master's position reports stay on this computer.

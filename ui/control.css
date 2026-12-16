@@ -95,3 +95,7 @@ body.dropping::after {
   border: 3px dashed #ffd84d; border-radius: 16px; background: rgba(11, 15, 23, .85);
   color: #ffd84d; font-size: 22px; font-weight: 700; pointer-events: none; z-index: 50;
 }
+
+.heard { margin: 6px 0; font-size: 13px; color: var(--muted, #9aa3ad); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heard span { font-weight: 600; color: inherit; margin-right: 4px; }
+.heard q { color: var(--text, #e8edf2); quotes: '“' '”'; }
