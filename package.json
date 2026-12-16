@@ -1,12 +1,12 @@
 {
-  "name": "promptline",
-  "productName": "PromptLine",
+  "name": "prompterdeck",
+  "productName": "PrompterDeck",
   "version": "1.0.1",
   "description": "Teleprompter app for Windows and Mac: mirrored prompter on any screen, phone remote, OBS dock and clicker control.",
   "main": "src/main.cjs",
   "author": "Srdjan Kotarlic",
   "license": "MIT",
-  "homepage": "https://srdjankotarlic.github.io/promptline/",
+  "homepage": "https://srdjankotarlic.github.io/prompterdeck/",
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "io.github.srdjankotarlic.promptline",
-    "productName": "PromptLine",
+    "productName": "PrompterDeck",
     "asar": true,
     "directories": {
       "output": "release"
@@ -38,23 +38,23 @@
       "identity": "-",
       "hardenedRuntime": false,
       "minimumSystemVersion": "12.0",
-      "artifactName": "PromptLine-${version}-mac-arm64.${ext}",
+      "artifactName": "PrompterDeck-${version}-mac-arm64.${ext}",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "PromptLine listens to your voice level only to scroll while you speak (voice-activated scrolling). Nothing is recorded or sent anywhere.",
-        "NSAppleEventsUsageDescription": "PromptLine asks PowerPoint which slide is showing, so the prompter can follow your slides. It does not change your presentations."
+        "NSMicrophoneUsageDescription": "PrompterDeck listens to your voice level only to scroll while you speak (voice-activated scrolling). Nothing is recorded or sent anywhere.",
+        "NSAppleEventsUsageDescription": "PrompterDeck asks PowerPoint which slide is showing, so the prompter can follow your slides. It does not change your presentations."
       }
     },
     "win": {
       "icon": "assets/icon.png",
       "target": "nsis",
-      "artifactName": "PromptLine-${version}-Windows-Setup.${ext}"
+      "artifactName": "PrompterDeck-${version}-Windows-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "PromptLine"
+      "shortcutName": "PrompterDeck"
     }
   },
   "dependencies": {

@@ -14,6 +14,15 @@ const { SlideShowWatcher } = require('./slideshow.cjs');
 
 const smokeDir = process.env.PROMPTLINE_USER_DATA;
 if (smokeDir) app.setPath('userData', smokeDir);
+// PrompterDeck was called PromptLine: bring its scripts, settings and
+// remembered PowerPoint edits over on the first start under the new name.
+else {
+  const oldDir = path.join(app.getPath('appData'), 'PromptLine');
+  const newDir = app.getPath('userData');
+  if (oldDir !== newDir && fs.existsSync(oldDir) && !fs.existsSync(newDir)) {
+    try { fs.cpSync(oldDir, newDir, { recursive: true }); } catch (err) { console.error('Could not move the PromptLine data', err.message); }
+  }
+}
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const dataDir = () => app.getPath('userData');
@@ -51,7 +60,7 @@ function persist() {
     try {
       writeJson(settingsFile(), hub.settings);
       writeJson(currentFile(), hub.script);
-    } catch (err) { console.error('Could not save PromptLine state', err); }
+    } catch (err) { console.error('Could not save PrompterDeck state', err); }
   }, 400);
 }
 
@@ -114,7 +123,7 @@ function openOutput(displayId, { inactive = false } = {}) {
     show: false,
     focusable: !inactive,
     skipTaskbar: inactive,
-    title: 'PromptLine Prompter',
+    title: 'PrompterDeck Prompter',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   });
@@ -207,7 +216,7 @@ function openOverlay(displayId, { inactive = false } = {}) {
     skipTaskbar: true,
     fullscreenable: false,
     show: false,
-    title: 'PromptLine Floating Prompter',
+    title: 'PrompterDeck Floating Prompter',
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   });
   overlayWin.setAlwaysOnTop(true, 'screen-saver');
@@ -230,7 +239,7 @@ function createControl() {
     height: 880,
     minWidth: 1020,
     minHeight: 640,
-    title: 'PromptLine',
+    title: 'PrompterDeck',
     backgroundColor: '#0b0f17',
     show: false,
     webPreferences: {
@@ -358,7 +367,7 @@ function buildMenu() {
     { role: 'editMenu' },
     { label: 'View', submenu: [{ role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
     { role: 'windowMenu' },
-    { role: 'help', submenu: [{ label: 'PromptLine guide', click: () => shell.openExternal('https://srdjankotarlic.github.io/promptline/') }] }
+    { role: 'help', submenu: [{ label: 'PrompterDeck guide', click: () => shell.openExternal('https://srdjankotarlic.github.io/prompterdeck/') }] }
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -368,7 +377,7 @@ app.whenReady().then(async () => {
   const saved = readJson(currentFile(), null);
   hub = new Hub({
     settings: readJson(settingsFile(), null),
-    script: saved || { title: 'Welcome to PromptLine', text: SAMPLE_SCRIPT },
+    script: saved || { title: 'Welcome to PrompterDeck', text: SAMPLE_SCRIPT },
     onChange: (what) => {
       if (what !== 'transport' && what !== 'master') persist();
       if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); }

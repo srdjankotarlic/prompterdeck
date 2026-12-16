@@ -132,7 +132,7 @@ test('loads the presentation that starts showing, and opens and closes the promp
   assert.deepStrictEqual(t.calls, [['openOutput', 42], ['closeOutput']]);
 });
 
-test('a show of a file PromptLine cannot read is explained, not loaded', (tc) => {
+test('a show of a file PrompterDeck cannot read is explained, not loaded', (tc) => {
   const t = setup(tc, { followSlides: true });
   t.watcher.emit('state', { status: 'showing', number: 1, id: 1, total: 4, file: 'Presentation1' });
   assert.match(t.hub.presentation.message, /Save “Presentation1”/);
@@ -205,7 +205,7 @@ test('turning following off during a show leaves the prompter open', (tc) => {
   assert.deepStrictEqual(t.calls.map((c) => c[0]), ['openOutput']);
 });
 
-test('a show PromptLine does not follow opens nothing', (tc) => {
+test('a show PrompterDeck does not follow opens nothing', (tc) => {
   const t = setup(tc, { followSlides: true, autoLoadShow: false, showOpens: 'overlay' });
   t.presentations.open(t.deck('A.pptx', SLIDES));
   const other = t.deck('B.pptx', SLIDES);

@@ -1,7 +1,7 @@
 'use strict';
 const SAMPLE_SCRIPT = `# Welcome
 Good evening, and thank you for being here.
-This is PromptLine, a teleprompter for Windows and Mac.
+This is PrompterDeck, a teleprompter for Windows and Mac.
 
 [Smile and look into the lens]
 
@@ -12,7 +12,7 @@ Press **Space** to start and pause. The **arrow keys** change the speed.
 Page Down and Page Up jump between sections, so a presentation clicker works too.
 
 # Phone remote
-Scan the QR code in PromptLine with your phone to control the prompter from across the room.
+Scan the QR code in PrompterDeck with your phone to control the prompter from across the room.
 
 # Mirror
 Behind teleprompter glass, turn on Mirror so the reflection reads the right way round.

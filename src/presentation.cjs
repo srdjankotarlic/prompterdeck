@@ -1,5 +1,5 @@
 'use strict';
-// Links PromptLine to a PowerPoint presentation: loads its speaker notes as the
+// Links PrompterDeck to a PowerPoint presentation: loads its speaker notes as the
 // script (one section per slide), reloads them when the file is saved while
 // keeping the user's edits, remembers those edits per presentation, and follows
 // the running slide show so the prompter shows the current slide's notes.
@@ -61,7 +61,7 @@ class Presentations {
   // ---------- Linking a presentation ----------
 
   // Loads a presentation's notes as the script. Edits made earlier in
-  // PromptLine for this presentation come back, merged with the file.
+  // PrompterDeck for this presentation come back, merged with the file.
   open(file, { fromShow = false, restore = false } = {}) {
     let deck;
     try { deck = readPresentation(file); } catch (err) { return { ok: false, error: err.message }; }
@@ -95,7 +95,7 @@ class Presentations {
     return { ok: true, name: this.linked.name };
   }
 
-  // After a restart PromptLine is linked to the same presentation again and
+  // After a restart PrompterDeck is linked to the same presentation again and
   // picks up the notes saved while it was closed.
   restore() {
     let file = null;
@@ -149,7 +149,7 @@ class Presentations {
   describe(merged) {
     if (merged.replaced.length) {
       const list = merged.replaced.join(', ');
-      return `Updated from PowerPoint. Your PromptLine edits on slide ${list} were replaced by the new notes (Undo brings them back).`;
+      return `Updated from PowerPoint. Your PrompterDeck edits on slide ${list} were replaced by the new notes (Undo brings them back).`;
     }
     return '';
   }
@@ -279,7 +279,7 @@ class Presentations {
         } else if (!readable) {
           this.notice = /^https?:/i.test(state.file)
             ? `PowerPoint is showing “${this.showing.name}” from the web. Open a copy saved on this computer to follow it.`
-            : `Save “${this.showing.name}” as a .pptx file so PromptLine can read its notes.`;
+            : `Save “${this.showing.name}” as a .pptx file so PrompterDeck can read its notes.`;
         }
         if (!wasShowing && this.isFollowingShow()) this.openForShow();
       }
@@ -292,7 +292,7 @@ class Presentations {
         this.closeTimer = null;
         this.openedByShow = null;
       } else if (wasShowing) this.closeAfterShow();
-      if (state.status === 'permission') this.notice = 'Allow PromptLine to control PowerPoint: System Settings → Privacy & Security → Automation → PromptLine → Microsoft PowerPoint.';
+      if (state.status === 'permission') this.notice = 'Allow PrompterDeck to control PowerPoint: System Settings → Privacy & Security → Automation → PrompterDeck → Microsoft PowerPoint.';
       else if (state.status === 'missing') this.notice = 'PowerPoint is not installed on this computer.';
       else this.notice = '';
     }

@@ -255,7 +255,7 @@
   async function startMic() {
     stopMic();
     const ok = await api.micAccess();
-    if (!ok) { toast('Allow PromptLine to use the microphone in System Settings → Privacy'); api.command('settings', { voiceMode: false }); return; }
+    if (!ok) { toast('Allow PrompterDeck to use the microphone in System Settings → Privacy'); api.command('settings', { voiceMode: false }); return; }
     try {
       const deviceId = $('micSelect').value;
       voice.stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
@@ -350,7 +350,7 @@
     $('remoteUrl').textContent = urls.remote[0] || 'No network connection';
     $('obsUrl').textContent = urls.obs;
     $('apiUrl').textContent = urls.api;
-    document.title = `PromptLine ${info.version}`;
+    document.title = `PrompterDeck ${info.version}`;
     applyState(await api.state());
     await refreshLibrary();
   })();

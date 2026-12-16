@@ -47,7 +47,7 @@ end run
 `;
 
 // Windows PowerShell 5.1. COM references are released after every look, so
-// PowerPoint can close normally while PromptLine keeps watching.
+// PowerPoint can close normally while PrompterDeck keeps watching.
 const WINDOWS_SCRIPT = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8

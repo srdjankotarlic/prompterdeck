@@ -1,5 +1,5 @@
 'use strict';
-// Turns PowerPoint slides into a PromptLine script (one section per slide)
+// Turns PowerPoint slides into a PrompterDeck script (one section per slide)
 // and merges a new version of the presentation into a script the user has
 // edited, slide by slide.
 //
@@ -81,7 +81,7 @@ function renumber(heading, number) {
 }
 
 // Three-way merge, slide by slide.
-//   text:  the script as it is now in PromptLine (maybe edited by the user)
+//   text:  the script as it is now in PrompterDeck (maybe edited by the user)
 //   base:  the sections PowerPoint gave last time (slideSections output)
 //   fresh: the sections PowerPoint gives now
 // A slide the user did not edit takes the new notes. A slide the user edited

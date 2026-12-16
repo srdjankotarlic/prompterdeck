@@ -1,5 +1,5 @@
 'use strict';
-// Reads scripts from .txt, .md and .docx files into PromptLine's plain-text format.
+// Reads scripts from .txt, .md and .docx files into PrompterDeck's plain-text format.
 const fs = require('fs');
 const path = require('path');
 
@@ -50,7 +50,7 @@ function importFile(file) {
   if (ext === '.txt' || ext === '.md' || ext === '.text' || ext === '') {
     return fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
   }
-  throw new Error(`PromptLine can open .pptx, .docx, .txt and .md files, not ${ext}.`);
+  throw new Error(`PrompterDeck can open .pptx, .docx, .txt and .md files, not ${ext}.`);
 }
 
 module.exports = { importFile, docxXmlToText };

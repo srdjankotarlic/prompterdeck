@@ -70,7 +70,7 @@ function createServer(hub, { token }) {
     }
 
     if (!local && url.searchParams.get('t') !== token) {
-      return send(403, 'This PromptLine link needs the session key. Scan the QR code in PromptLine again.');
+      return send(403, 'This PrompterDeck link needs the session key. Scan the QR code in PrompterDeck again.');
     }
 
     if (PAGES[url.pathname]) {

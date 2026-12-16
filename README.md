@@ -1,18 +1,18 @@
-# PromptLine
+# PrompterDeck
 
-**Read your script while you look at the camera.** PromptLine is a teleprompter for Mac and Windows. It costs $4, paid once.
+**Read your script while you look at the camera.** PrompterDeck is a teleprompter for Mac and Windows. It costs $4, paid once.
 
-![PromptLine: the script editor with a live preview of the prompter, and the phone remote](docs/img/promptline-hero.png)
+![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/promptline-hero.png)
 
-PromptLine scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
+PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
-**[Get PromptLine on itch.io · $4](https://srdjankotarlic.itch.io/promptline)** · or [sponsor on GitHub](https://github.com/sponsors/srdjankotarlic) (the $4 one-time tier) · [Website and guides](https://srdjankotarlic.github.io/promptline/)
+**[Get PrompterDeck on itch.io · $4](https://srdjankotarlic.itch.io/prompterdeck)** · or [sponsor on GitHub](https://github.com/sponsors/srdjankotarlic) (the $4 one-time tier) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
 One payment, no subscription, no account. Works offline. Windows 10/11 (64-bit) and Macs with Apple silicon (macOS 12 or newer).
 
 ## What it does
 
-- **PowerPoint speaker notes, automatically**: open or drop a `.pptx` and each slide's notes become a section. Turn on **Follow the slide show** and the prompter jumps to the notes of the slide on screen, waits at the end of each slide and loads the next presentation by itself, also when StageDeck runs the show. Save in PowerPoint and the notes update, with your PromptLine edits kept slide by slide.
+- **PowerPoint speaker notes, automatically**: open or drop a `.pptx` and each slide's notes become a section. Turn on **Follow the slide show** and the prompter jumps to the notes of the slide on screen, waits at the end of each slide and loads the next presentation by itself, also when StageDeck runs the show. Save in PowerPoint and the notes update, with your PrompterDeck edits kept slide by slide.
 - **Big, clear text on any screen**: fullscreen on a second monitor, a TV or teleprompter glass, with mirror and vertical flip. Yellow arrows mark the line to read.
 - **Notes under your webcam**: a see-through floating prompter that stays on top during calls and recordings, with click-through. On Windows 10 (version 2004 or newer) and 11 it is hidden from screen sharing. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
 - **Scrolls when you speak**: voice-activated scrolling waits when you pause. It listens to your voice level only, offline, so any language works.
@@ -31,24 +31,24 @@ One payment, no subscription, no account. Works offline. Windows 10/11 (64-bit) 
 
 The installers are not code-signed yet, so the first start shows a warning.
 
-- **Windows**: run the `PromptLine-…-Windows-Setup.exe` you downloaded. If SmartScreen appears, choose **More info → Run anyway**.
-- **Mac**: open the DMG and drag PromptLine to Applications. If macOS says it can't verify the app, open **System Settings → Privacy & Security** and click **Open Anyway**. On macOS 14 and older you can also right-click PromptLine and choose **Open**.
+- **Windows**: run the `PrompterDeck-…-Windows-Setup.exe` you downloaded. If SmartScreen appears, choose **More info → Run anyway**.
+- **Mac**: open the DMG and drag PrompterDeck to Applications. If macOS says it can't verify the app, open **System Settings → Privacy & Security** and click **Open Anyway**. On macOS 14 and older you can also right-click PrompterDeck and choose **Open**.
 
 ## PowerPoint notes
 
-1. Click **Open presentation…** in the PowerPoint notes card, or drop a `.pptx` on the PromptLine window. The notes of every slide become a section named after the slide, such as `# 2 · Agenda`.
-2. Turn on **Follow the slide show**. Start the show in PowerPoint, in StageDeck or from a Stream Deck: PromptLine loads that presentation's notes and shows the notes of the slide on screen. With **Wait at the end of each slide**, scrolling stops after the last line of a slide's notes until the next slide.
+1. Click **Open presentation…** in the PowerPoint notes card, or drop a `.pptx` on the PrompterDeck window. The notes of every slide become a section named after the slide, such as `# 2 · Agenda`.
+2. Turn on **Follow the slide show**. Start the show in PowerPoint, in StageDeck or from a Stream Deck: PrompterDeck loads that presentation's notes and shows the notes of the slide on screen. With **Wait at the end of each slide**, scrolling stops after the last line of a slide's notes until the next slide.
 3. Choose what happens **when a show starts**:
    - **Open the prompter screen**: fullscreen on the screen chosen under *Prompter screen*, usually the extended monitor, instead of PowerPoint's Presenter View. In StageDeck, give that monitor the role *none*. The prompter does not take the focus, so your clicker keeps driving PowerPoint. It closes a few seconds after the show ends.
    - **Open the floating prompter**: for a single screen, on top of the slide show.
    - **Do nothing**: read on the phone remote, in OBS or in a prompter you opened yourself.
-4. On a Mac, the first time macOS asks whether PromptLine may control Microsoft PowerPoint. Click **OK**. To change it later: **System Settings → Privacy & Security → Automation**.
+4. On a Mac, the first time macOS asks whether PrompterDeck may control Microsoft PowerPoint. Click **OK**. To change it later: **System Settings → Privacy & Security → Automation**.
 
-Write your notes in PowerPoint: `[cues]` become cues and bold stays bold. When you save the presentation, PromptLine reads the notes again. Your edits in PromptLine stay on the slides you edited; when the same slide changed in PowerPoint too, PowerPoint's notes win and **Undo update** brings your version back. Edits are remembered per presentation.
+Write your notes in PowerPoint: `[cues]` become cues and bold stays bold. When you save the presentation, PrompterDeck reads the notes again. Your edits in PrompterDeck stay on the slides you edited; when the same slide changed in PowerPoint too, PowerPoint's notes win and **Undo update** brings your version back. Edits are remembered per presentation.
 
 Options: skip hidden slides, skip slides without notes, slide titles in the headings. Stream Deck and the phone remote can turn following on and off (`follow`), and `slide?value=3` jumps to the notes of slide 3.
 
-PowerPoint must run on the same computer. PromptLine reads `.pptx` files (save older `.ppt` files as `.pptx`). Files in a personal OneDrive are read from the OneDrive folder on the computer; for a presentation opened from SharePoint or the web, open a copy saved on the computer. Password-protected presentations cannot be read.
+PowerPoint must run on the same computer. PrompterDeck reads `.pptx` files (save older `.ppt` files as `.pptx`). Files in a personal OneDrive are read from the OneDrive folder on the computer; for a presentation opened from SharePoint or the web, open a copy saved on the computer. Password-protected presentations cannot be read.
 
 ## Script format
 

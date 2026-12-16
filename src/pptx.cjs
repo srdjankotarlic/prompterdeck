@@ -60,7 +60,7 @@ function cleanText(text) {
 }
 
 // One text run, wrapped in **…** when bold. Bold is marked line by line,
-// because PromptLine reads emphasis within a line.
+// because PrompterDeck reads emphasis within a line.
 function runText(xml, keepBold) {
   const t = /<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/.exec(xml);
   const text = t ? cleanText(t[1]) : '';
@@ -88,7 +88,7 @@ function shapeParagraphs(sp, keepBold) {
   return out;
 }
 
-// Speaker notes as PromptLine text. A notes line written like a heading
+// Speaker notes as PrompterDeck text. A notes line written like a heading
 // ("# Part two") becomes bold, so notes never add sections of their own.
 function notesText(paragraphs) {
   return paragraphs.join('\n')
@@ -122,7 +122,7 @@ function fail(message) {
 // PowerPoint's slide ID, which stays the same when slides are moved.
 function readPresentation(file) {
   const ext = path.extname(String(file || '')).toLowerCase();
-  if (ext === '.ppt' || ext === '.pps') throw fail('PromptLine reads .pptx files. Open this presentation in PowerPoint and save it as .pptx.');
+  if (ext === '.ppt' || ext === '.pps') throw fail('PrompterDeck reads .pptx files. Open this presentation in PowerPoint and save it as .pptx.');
   if (ext === '.key') throw fail('Export this Keynote presentation as PowerPoint (.pptx), then open the .pptx.');
   if (!fs.existsSync(file)) throw fail('The presentation file is no longer there.');
   const AdmZip = require('adm-zip');
@@ -130,7 +130,7 @@ function readPresentation(file) {
   try {
     zip = new AdmZip(file);
   } catch {
-    throw fail('PromptLine cannot read this file. If the presentation has a password, remove it in PowerPoint and save again.');
+    throw fail('PrompterDeck cannot read this file. If the presentation has a password, remove it in PowerPoint and save again.');
   }
   const presentationXml = readPart(zip, 'ppt/presentation.xml');
   if (!presentationXml) throw fail('This file is not a PowerPoint presentation.');

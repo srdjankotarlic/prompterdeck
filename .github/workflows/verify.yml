@@ -33,7 +33,7 @@ jobs:
       - name: Packaged app starts and serves the prompter
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then BIN="release/win-unpacked/PromptLine.exe"; else BIN="release/mac-arm64/PromptLine.app/Contents/MacOS/PromptLine"; fi
+          if [ "$RUNNER_OS" = "Windows" ]; then BIN="release/win-unpacked/PrompterDeck.exe"; else BIN="release/mac-arm64/PrompterDeck.app/Contents/MacOS/PrompterDeck"; fi
           export PROMPTLINE_USER_DATA="$RUNNER_TEMP/pl" PROMPTLINE_PORT=17950
           "$BIN" & PID=$!
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:17950/api/state && break; sleep 1; done

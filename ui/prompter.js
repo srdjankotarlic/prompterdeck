@@ -97,7 +97,7 @@
   function render() {
     const blocks = ScriptFormat.parse(scriptText);
     const html = ScriptFormat.toHtml(blocks);
-    content.innerHTML = (html || '<p class="end">Type or open a script in PromptLine.</p>') +
+    content.innerHTML = (html || '<p class="end">Type or open a script in PrompterDeck.</p>') +
       (blocks.length ? '<p class="end">— END —</p>' : '');
     sectionCache = null;
   }
