@@ -1,4 +1,6 @@
 node_modules/
 release/
 .test-output/
+marketing/shots/
+marketing/render/
 .DS_Store

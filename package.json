@@ -15,7 +15,9 @@
     "build:mac": "electron-builder --mac dmg zip --arm64 --publish never",
     "build:win": "electron-builder --win nsis --x64 --config.win.signAndEditExecutable=false --publish never",
     "stress": "node scripts/stress.cjs",
-    "site": "python3 scripts/gen-site.py"
+    "site": "python3 scripts/gen-site.py",
+    "screenshots": "node scripts/screenshots.cjs",
+    "graphics": "node scripts/marketing-graphics.cjs"
   },
   "build": {
     "appId": "io.github.srdjankotarlic.promptline",
