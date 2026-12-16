@@ -64,12 +64,14 @@
     // In the Control preview the text is scaled to the preview's width so the
     // line breaks match a 1920-pixel-wide prompter screen.
     const scale = scaleFactor();
-    root.setProperty('--line', `${s.fontSize * s.lineHeight * scale}px`);
+    const line = s.fontSize * s.lineHeight * scale;
+    root.setProperty('--line', `${line}px`);
     root.setProperty('--marker-size', `${Math.max(role === 'preview' ? 10 : 18, s.fontSize * 0.6 * scale)}px`);
     content.style.fontSize = `${s.fontSize * scale}px`;
     content.style.lineHeight = String(s.lineHeight);
     content.style.paddingLeft = content.style.paddingRight = `${s.margin}vw`;
-    content.style.paddingTop = `${markerY()}px`;
+    // The first line starts in the middle of the reading line.
+    content.style.paddingTop = `${Math.max(0, markerY() - line / 2)}px`;
     content.style.paddingBottom = `${viewport() - markerY()}px`;
     content.style.textAlign = s.align;
     content.style.textTransform = s.uppercase ? 'uppercase' : 'none';
@@ -95,9 +97,16 @@
       (blocks.length ? '<p class="end">— END —</p>' : '');
   }
 
+  // Scroll position that puts the middle of an element's first line on the
+  // reading line, inside the marker band.
+  function linePos(el) {
+    const cs = getComputedStyle(el);
+    const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * (settings ? settings.lineHeight : 1.35);
+    return el.offsetTop + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.paddingTop) || 0) + line / 2 - markerY();
+  }
+
   function sectionPositions() {
-    const top = markerY();
-    return [...content.querySelectorAll('h2.section')].map((h) => h.offsetTop - top);
+    return [...content.querySelectorAll('h2.section')].map(linePos);
   }
 
   function lineHeightPx() {
@@ -110,7 +119,7 @@
     else if (msg.kind === 'lines') pos += msg.delta * lineHeightPx();
     else if (msg.kind === 'block') {
       const el = content.children[msg.value];
-      if (el) pos = el.offsetTop - markerY();
+      if (el) pos = linePos(el);
     } else if (msg.kind === 'section') {
       const list = sectionPositions();
       if (!list.length) pos += msg.delta * viewport() * 0.5;

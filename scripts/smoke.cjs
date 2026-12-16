@@ -178,9 +178,12 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
     const lineAtMarker = await overlay.evaluate(() => {
       const y = window.innerHeight * 0.33;
       const p = [...document.querySelectorAll('#content p')].find((el) => { const r = el.getBoundingClientRect(); return r.top <= y + 2 && r.bottom >= y - 2; });
-      return p ? p.textContent : null;
+      if (!p) return null;
+      const middle = p.getBoundingClientRect().top + parseFloat(getComputedStyle(p).lineHeight) / 2;
+      return { text: p.textContent, off: Math.round(middle - y) };
     });
-    check(lineAtMarker && lineAtMarker.includes('Line 30 of'), `jump to cursor puts that line on the reading line (${lineAtMarker})`);
+    check(lineAtMarker && lineAtMarker.text.includes('Line 30 of') && Math.abs(lineAtMarker.off) <= 3,
+      `jump to cursor centres that line on the reading line (${lineAtMarker ? `${lineAtMarker.text}, ${lineAtMarker.off}px off` : 'none'})`);
 
     // ---- Font choice ----
     await control.selectOption('#font', 'serif');
