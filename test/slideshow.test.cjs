@@ -47,8 +47,9 @@ test('the real helper starts and reports no slide show where PowerPoint is not s
   // A cold Windows PowerShell on a CI machine can take many seconds to start.
   for (let i = 0; i < 450 && !states.length; i++) await new Promise((r) => setTimeout(r, 100));
   const alive = Boolean(watcher.child);
+  const output = watcher.lastOutput || '';
   watcher.stop();
   // PowerPoint is not installed on CI machines and is closed on a test Mac;
   // a running PowerPoint with no show also counts as idle.
-  assert.ok(['idle', 'missing', 'showing'].includes(states[0] && states[0].status), JSON.stringify({ states, alive }));
+  assert.ok(['idle', 'missing', 'showing'].includes(states[0] && states[0].status), JSON.stringify({ states, alive, output }));
 });

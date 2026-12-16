@@ -219,9 +219,10 @@ class SlideShowWatcher extends EventEmitter {
         const state = parseLine(line, this.platform);
         if (state) this.update(state);
         else errors = (errors + line).slice(-500);
+        this.lastOutput = errors;
       }
     });
-    if (this.platform === 'win32') child.stderr.on('data', (d) => { errors = (errors + d).slice(-500); });
+    if (this.platform === 'win32') child.stderr.on('data', (d) => { errors = (errors + d).slice(-500); this.lastOutput = errors; });
     child.on('error', (err) => { errors = err.message; });
     child.on('exit', () => {
       if (this.child !== child) return;
