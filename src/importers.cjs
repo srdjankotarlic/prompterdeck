@@ -50,7 +50,7 @@ function importFile(file) {
   if (ext === '.txt' || ext === '.md' || ext === '.text' || ext === '') {
     return fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
   }
-  throw new Error(`PromptLine can open .txt, .md and .docx files, not ${ext}.`);
+  throw new Error(`PromptLine can open .pptx, .docx, .txt and .md files, not ${ext}.`);
 }
 
 module.exports = { importFile, docxXmlToText };

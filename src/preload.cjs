@@ -1,5 +1,5 @@
 'use strict';
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const listen = (channel) => (callback) => {
   const handler = (_e, payload) => callback(payload);
@@ -22,6 +22,12 @@ contextBridge.exposeInMainWorld('promptline', {
   deleteScript: (name) => ipcRenderer.invoke('scripts:delete', name),
   importScript: () => ipcRenderer.invoke('scripts:import'),
   exportScript: () => ipcRenderer.invoke('scripts:export'),
+  openPath: (file) => ipcRenderer.invoke('scripts:open-path', file),
+  pathForFile: (file) => webUtils.getPathForFile(file),
+  choosePresentation: () => ipcRenderer.invoke('presentation:choose'),
+  refreshPresentation: () => ipcRenderer.invoke('presentation:refresh'),
+  undoPresentation: () => ipcRenderer.invoke('presentation:undo'),
+  unlinkPresentation: () => ipcRenderer.invoke('presentation:unlink'),
   copy: (text) => ipcRenderer.invoke('clipboard', text),
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
   onState: listen('state'),

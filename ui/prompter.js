@@ -33,6 +33,9 @@
   let speaking = false;
   let lastEta = -1;
   let lastEtaAt = 0;
+  let presentation = null;  // PowerPoint link and slide show, from the hub
+  let sectionCache = null;  // section positions; reset when the layout changes
+  let atSlideEnd = false;
   const FONT_STACKS = {
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     serif: 'Georgia, "Times New Roman", Cambria, serif',
@@ -88,6 +91,7 @@
     const sx = s.mirrorH ? -1 : 1;
     const sy = s.mirrorV ? -1 : 1;
     stage.style.transform = `scale(${sx}, ${sy})`;
+    sectionCache = null;
   }
 
   function render() {
@@ -95,6 +99,7 @@
     const html = ScriptFormat.toHtml(blocks);
     content.innerHTML = (html || '<p class="end">Type or open a script in PromptLine.</p>') +
       (blocks.length ? '<p class="end">— END —</p>' : '');
+    sectionCache = null;
   }
 
   // Scroll position that puts the middle of an element's first line on the
@@ -106,7 +111,21 @@
   }
 
   function sectionPositions() {
-    return [...content.querySelectorAll('h2.section')].map(linePos);
+    if (!sectionCache) sectionCache = [...content.querySelectorAll('h2.section')].map(linePos);
+    return sectionCache;
+  }
+
+  // Following a PowerPoint show: the prompter is on the current slide's notes.
+  function followingShow() {
+    return Boolean(presentation && presentation.following && presentation.showing && presentation.showing.matches);
+  }
+
+  // While following a show, scrolling waits with the last line of the current
+  // slide's notes on the reading line until the next slide comes up.
+  function slideEndLimit() {
+    if (!settings || !settings.pauseAtSlideEnd || !followingShow()) return Infinity;
+    const next = sectionPositions().find((p) => p > pos + 4);
+    return next === undefined ? Infinity : next - lineHeightPx();
   }
 
   function lineHeightPx() {
@@ -120,6 +139,9 @@
     else if (msg.kind === 'block') {
       const el = content.children[msg.value];
       if (el) pos = linePos(el);
+    } else if (msg.kind === 'section' && Number.isInteger(msg.index)) {
+      const list = sectionPositions();
+      if (list[msg.index] !== undefined) pos = list[msg.index];
     } else if (msg.kind === 'section') {
       const list = sectionPositions();
       if (!list.length) pos += msg.delta * viewport() * 0.5;
@@ -166,8 +188,10 @@
 
   function showStatus() {
     if (!settings) return;
-    const state = countdownUntil > Date.now() ? 'Starting' : playing ? (settings.voiceMode && !speaking ? 'Listening' : 'Playing') : 'Paused';
-    statusEl.textContent = `${state} · speed ${settings.speed}${isMaster ? '' : ' · following'}`;
+    let state = countdownUntil > Date.now() ? 'Starting' : playing ? (settings.voiceMode && !speaking ? 'Listening' : 'Playing') : 'Paused';
+    if (playing && atSlideEnd) state = 'Next slide';
+    const slide = followingShow() ? ` · slide ${presentation.showing.number}/${presentation.showing.total}` : '';
+    statusEl.textContent = `${state} · speed ${settings.speed}${slide}${isMaster ? '' : ' · following'}`;
   }
 
   let last = performance.now();
@@ -183,15 +207,20 @@
         countdownEl.style.display = 'none';
       }
       if (isMaster) {
+        let waiting = false;
         if (playing && remaining <= 0 && (!settings.voiceMode || speaking)) {
           const scale = scaleFactor();
-          pos += ScriptFormat.pixelsPerSecond(settings.speed, settings.fontSize) * scale * dt;
+          let step = ScriptFormat.pixelsPerSecond(settings.speed, settings.fontSize) * scale * dt;
+          const limit = slideEndLimit();
+          if (pos + step >= limit) { step = Math.max(0, limit - pos); waiting = true; }
+          pos += step;
           if (pos >= maxPos()) {
             pos = maxPos();
             if (!endedSent) { endedSent = true; send('ended'); }
           }
           report(false);
         }
+        if (waiting !== atSlideEnd) { atSlideEnd = waiting; showStatus(); }
         reportEta(false);
       } else {
         // Follow the master smoothly; jump if it is far away (a seek).
@@ -214,6 +243,7 @@
       countdownUntil = msg.transport.countdownMs > 0 ? Date.now() + msg.transport.countdownMs : 0;
       if (playing) endedSent = false;
       if (textChanged) { scriptText = msg.script.text; render(); }
+      if (msg.presentation) presentation = msg.presentation;
       applySettings();
       // Keep the same place in the script after a font or layout change.
       if (scriptText !== null) {
@@ -232,6 +262,9 @@
       seek(msg);
     } else if (msg.type === 'voice') {
       speaking = msg.speaking;
+      showStatus();
+    } else if (msg.type === 'presentation') {
+      presentation = msg.presentation;
       showStatus();
     }
   }

@@ -12,13 +12,14 @@ One payment, no subscription, no account. Works offline. Windows 10/11 (64-bit) 
 
 ## What it does
 
+- **PowerPoint speaker notes, automatically**: open or drop a `.pptx` and each slide's notes become a section. Turn on **Follow the slide show** and the prompter jumps to the notes of the slide on screen, waits at the end of each slide and loads the next presentation by itself, also when StageDeck runs the show. Save in PowerPoint and the notes update, with your PromptLine edits kept slide by slide.
 - **Big, clear text on any screen**: fullscreen on a second monitor, a TV or teleprompter glass, with mirror and vertical flip. Yellow arrows mark the line to read.
 - **Notes under your webcam**: a see-through floating prompter that stays on top during calls and recordings, with click-through. On Windows 10 (version 2004 or newer) and 11 it is hidden from screen sharing. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
 - **Scrolls when you speak**: voice-activated scrolling waits when you pause. It listens to your voice level only, offline, so any language works.
 - **Phone remote**: scan the QR code with a phone on the same Wi-Fi. Nothing to install.
 - **Clickers, keyboard and global shortcuts**: Page Down / Page Up jump between sections, B or . play and pause, and Ctrl+Alt/Option+Shift shortcuts work while Zoom or OBS has focus.
 - **OBS, Stream Deck and Companion**: add the prompter as a Custom Browser Dock or Browser Source (also as a transparent overlay), and send simple HTTP commands such as `http://127.0.0.1:7788/api/toggle`.
-- **Your script, your way**: paste text or open `.docx`, `.txt` or `.md`. Headings become sections, `[notes]` become cues, `**bold**` stays bold, and you can edit while it runs.
+- **Your script, your way**: paste text or open `.pptx`, `.docx`, `.txt` or `.md`. Headings become sections, `[notes]` become cues, `**bold**` stays bold, and you can edit while it runs.
 - Time left at the current speed, jump to the editor cursor (Ctrl/Cmd+J), countdown, reading line, five fonts, colours, margins, line spacing, uppercase and dimmed text already read.
 
 | | |
@@ -33,6 +34,22 @@ The installers are not code-signed yet, so the first start shows a warning.
 - **Windows**: run the `PromptLine-…-Windows-Setup.exe` you downloaded. If SmartScreen appears, choose **More info → Run anyway**.
 - **Mac**: open the DMG and drag PromptLine to Applications. If macOS says it can't verify the app, open **System Settings → Privacy & Security** and click **Open Anyway**. On macOS 14 and older you can also right-click PromptLine and choose **Open**.
 
+## PowerPoint notes
+
+1. Click **Open presentation…** in the PowerPoint notes card, or drop a `.pptx` on the PromptLine window. The notes of every slide become a section named after the slide, such as `# 2 · Agenda`.
+2. Turn on **Follow the slide show**. Start the show in PowerPoint, in StageDeck or from a Stream Deck: PromptLine loads that presentation's notes and shows the notes of the slide on screen. With **Wait at the end of each slide**, scrolling stops after the last line of a slide's notes until the next slide.
+3. Choose what happens **when a show starts**:
+   - **Open the prompter screen**: fullscreen on the screen chosen under *Prompter screen*, usually the extended monitor, instead of PowerPoint's Presenter View. In StageDeck, give that monitor the role *none*. The prompter does not take the focus, so your clicker keeps driving PowerPoint. It closes a few seconds after the show ends.
+   - **Open the floating prompter**: for a single screen, on top of the slide show.
+   - **Do nothing**: read on the phone remote, in OBS or in a prompter you opened yourself.
+4. On a Mac, the first time macOS asks whether PromptLine may control Microsoft PowerPoint. Click **OK**. To change it later: **System Settings → Privacy & Security → Automation**.
+
+Write your notes in PowerPoint: `[cues]` become cues and bold stays bold. When you save the presentation, PromptLine reads the notes again. Your edits in PromptLine stay on the slides you edited; when the same slide changed in PowerPoint too, PowerPoint's notes win and **Undo update** brings your version back. Edits are remembered per presentation.
+
+Options: skip hidden slides, skip slides without notes, slide titles in the headings. Stream Deck and the phone remote can turn following on and off (`follow`), and `slide?value=3` jumps to the notes of slide 3.
+
+PowerPoint must run on the same computer. PromptLine reads `.pptx` files (save older `.ppt` files as `.pptx`). Files in a personal OneDrive are read from the OneDrive folder on the computer; for a presentation opened from SharePoint or the web, open a copy saved on the computer. Password-protected presentations cannot be read.
+
 ## Script format
 
 ```
@@ -45,7 +62,7 @@ A blank line starts a new paragraph.
 
 ## HTTP commands
 
-`GET http://127.0.0.1:7788/api/<command>` where the command is one of `play`, `pause`, `toggle`, `faster`, `slower`, `speed?value=8`, `bigger`, `smaller`, `mirror`, `flip`, `top`, `nextSection`, `prevSection`, `forward`, `back`, `seek?value=0.5`, `state`.
+`GET http://127.0.0.1:7788/api/<command>` where the command is one of `play`, `pause`, `toggle`, `faster`, `slower`, `speed?value=8`, `bigger`, `smaller`, `mirror`, `flip`, `top`, `nextSection`, `prevSection`, `forward`, `back`, `seek?value=0.5`, `follow`, `followOn`, `followOff`, `slide?value=3`, `state`.
 
 Requests from other devices need the session key from the app's QR code (`?t=…`). Only this computer can change the script and settings.
 

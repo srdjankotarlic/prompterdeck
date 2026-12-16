@@ -49,7 +49,8 @@
     await api.loadScript(e.target.value);
     toast(`Opened “${e.target.value}”`);
   });
-  $('btnNew').addEventListener('click', () => {
+  $('btnNew').addEventListener('click', async () => {
+    await api.unlinkPresentation();
     api.command('top');
     api.command('script', { title: 'Untitled script', text: '' });
     $('library').value = '';
@@ -57,7 +58,25 @@
   });
   $('btnOpen').addEventListener('click', async () => {
     const r = await api.importScript();
-    if (r.ok) toast('Script opened');
+    if (r.ok) toast(r.presentation ? `Notes from “${r.name}”` : 'Script opened');
+    else if (r.error) toast(r.error);
+  });
+
+  // Drop a .pptx (or a .txt, .md or .docx) anywhere on the window.
+  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  let dragDepth = 0;
+  document.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; dragDepth += 1; document.body.classList.add('dropping'); });
+  document.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove('dropping'); });
+  document.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener('drop', async (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove('dropping');
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+    const r = await api.openPath(api.pathForFile(file));
+    if (r.ok) toast(r.presentation ? `Notes from “${r.name}”` : 'Script opened');
     else if (r.error) toast(r.error);
   });
   $('btnSave').addEventListener('click', async () => {
@@ -95,7 +114,8 @@
   for (const key of ranges) {
     $(key).addEventListener('input', (e) => api.command('settings', { [key]: Number(e.target.value) }));
   }
-  const checks = ['mirrorH', 'mirrorV', 'showMarker', 'uppercase', 'dimRead', 'clickThrough', 'hideFromCapture', 'globalShortcuts'];
+  const checks = ['mirrorH', 'mirrorV', 'showMarker', 'uppercase', 'dimRead', 'clickThrough', 'hideFromCapture', 'globalShortcuts',
+    'followSlides', 'autoLoadShow', 'pauseAtSlideEnd', 'skipHidden', 'skipEmpty', 'slideTitles'];
   $('font').addEventListener('change', (e) => api.command('settings', { font: e.target.value }));
   for (const key of checks) {
     $(key).addEventListener('change', (e) => api.command('settings', { [key]: e.target.checked }));
@@ -114,11 +134,14 @@
   // ---------- Output ----------
   function fillDisplays(list) {
     const sel = $('display');
-    const prev = sel.value;
+    const saved = state && state.settings.outputDisplay ? String(state.settings.outputDisplay) : '';
+    const prev = sel.value || saved;
     sel.innerHTML = list.map((d) => `<option value="${d.id}">${ScriptFormat.escapeHtml(d.label)}</option>`).join('');
     const external = list.find((d) => !d.primary);
     sel.value = list.some((d) => String(d.id) === prev) ? prev : String((external || list[0] || {}).id || '');
   }
+  // The screen chosen here is also where a starting slide show opens the prompter.
+  $('display').addEventListener('change', (e) => api.command('settings', { outputDisplay: Number(e.target.value) }));
   function setOutput(open) {
     $('outState').textContent = open ? 'Prompter on screen' : 'Prompter window closed';
     $('outState').classList.toggle('on', open);
@@ -127,6 +150,45 @@
   $('btnCloseOutput').addEventListener('click', () => api.closeOutput());
   api.onOutput((o) => setOutput(o.open));
   api.onDisplays(fillDisplays);
+
+  // ---------- PowerPoint notes ----------
+  function showPresentation(p) {
+    if (!p) return;
+    if (p.linked) $('library').value = '';
+    const pill = $('pptState');
+    let text = 'Off';
+    let cls = '';
+    if (p.following) {
+      if (p.watcher === 'permission') { text = 'Needs access'; cls = 'warn'; }
+      else if (p.watcher === 'missing') { text = 'No PowerPoint'; cls = 'warn'; }
+      else if (p.showing && p.showing.matches) { text = `Slide ${p.showing.number} of ${p.showing.total}`; cls = 'on'; }
+      else if (p.showing) { text = 'Another file is showing'; cls = 'listen'; }
+      else text = p.watcher === 'starting' ? 'Starting…' : 'Waiting for a show';
+    }
+    pill.textContent = text;
+    pill.className = `pill${cls ? ` ${cls}` : ''}`;
+    $('pptLinked').innerHTML = p.linked
+      ? `<b>${ScriptFormat.escapeHtml(p.linked.name)}</b> · ${p.linked.slides} slide${p.linked.slides === 1 ? '' : 's'} · updates when you save it`
+      : 'The speaker notes become your script, one section per slide. You can also drop a .pptx file on this window.';
+    $('btnPptRefresh').disabled = !p.linked;
+    $('btnPptUndo').hidden = !p.canUndo;
+    $('pptMessage').hidden = !p.message;
+    $('pptMessage').textContent = p.message || '';
+  }
+  $('btnPpt').addEventListener('click', async () => {
+    const r = await api.choosePresentation();
+    if (r.ok) toast(`Notes from “${r.name}”`);
+    else if (r.error) toast(r.error);
+  });
+  $('btnPptRefresh').addEventListener('click', async () => {
+    const r = await api.refreshPresentation();
+    toast(r.ok ? 'Notes read again' : r.error);
+  });
+  $('btnPptUndo').addEventListener('click', () => api.undoPresentation());
+  // Opening the prompter screen for a show uses the screen chosen in the Prompter screen card.
+  $('showOpens').addEventListener('change', (e) => api.command('settings', e.target.value === 'output' && Number($('display').value)
+    ? { showOpens: 'output', outputDisplay: Number($('display').value) }
+    : { showOpens: e.target.value }));
 
   // ---------- Links ----------
   $('copyRemote').addEventListener('click', () => { if (urls && urls.remote[0]) { api.copy(urls.remote[0]); toast('Remote link copied'); } });
@@ -168,6 +230,7 @@
   api.onHub((msg) => {
     if (msg.type === 'eta') showEta(msg.seconds);
     else if (msg.type === 'voice') showVoice(msg.speaking);
+    else if (msg.type === 'presentation') showPresentation(msg.presentation);
   });
 
   // ---------- Voice-activated scrolling ----------
@@ -266,6 +329,8 @@
     showEta(s.transport.eta);
     $('alignCenter').checked = st.align === 'center';
     for (const key of ['textColor', 'background', 'cueColor']) if (document.activeElement !== $(key)) $(key).value = st[key];
+    if (document.activeElement !== $('showOpens')) $('showOpens').value = st.showOpens;
+    showPresentation(s.presentation);
     const playing = s.transport.playing;
     $('btnPlay').textContent = playing ? '❚❚ Pause' : '▶ Play';
     $('btnPlay').classList.toggle('playing', playing);
@@ -276,6 +341,7 @@
     const info = await api.info();
     urls = info.urls;
     $('preview').src = `http://127.0.0.1:${info.port || port}/prompter?role=preview`;
+    state = await api.state();
     fillDisplays(info.displays);
     setOutput(info.outputOpen);
     setOverlay(info.overlayOpen);

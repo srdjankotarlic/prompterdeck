@@ -13,7 +13,7 @@
   <div class="actions">
     <select id="library" aria-label="Saved scripts"><option value="">Saved scripts…</option></select>
     <button id="btnNew" title="Start a new script">New</button>
-    <button id="btnOpen" title="Open .txt, .md or .docx">Open file…</button>
+    <button id="btnOpen" title="Open a PowerPoint presentation (.pptx) or a .txt, .md or .docx script">Open file…</button>
     <button id="btnSave" title="Save to the script library">Save</button>
     <button id="btnExport" title="Save as a .txt file">Export</button>
   </div>
@@ -42,6 +42,23 @@
     </div>
 
     <div class="cards">
+      <div class="card ppt">
+        <div class="card-head"><h2>PowerPoint notes</h2><span id="pptState" class="pill">Off</span></div>
+        <div class="row"><button id="btnPpt" class="primary">Open presentation…</button><button id="btnPptRefresh" title="Read the speaker notes from the file again">Update now</button><button id="btnPptUndo" title="Bring back your edits that the last update replaced" hidden>Undo update</button></div>
+        <p class="hint linked" id="pptLinked">The speaker notes become your script, one section per slide. You can also drop a .pptx file on this window.</p>
+        <label class="toggle"><input id="followSlides" type="checkbox"> Follow the slide show</label>
+        <div class="checks">
+          <label title="When another presentation starts, its notes load by themselves"><input id="autoLoadShow" type="checkbox"> Load the presentation that is showing</label>
+          <label title="Scrolling waits at the end of the current slide's notes until the next slide"><input id="pauseAtSlideEnd" type="checkbox"> Wait at the end of each slide</label>
+          <label><input id="skipHidden" type="checkbox"> Skip hidden slides</label>
+          <label><input id="skipEmpty" type="checkbox"> Skip slides without notes</label>
+          <label><input id="slideTitles" type="checkbox"> Slide titles in headings</label>
+        </div>
+        <label>When a show starts <select id="showOpens"><option value="none">Do nothing</option><option value="output">Open the prompter screen</option><option value="overlay">Open the floating prompter</option></select></label>
+        <p class="hint warn" id="pptMessage" hidden></p>
+        <p class="hint">Works with PowerPoint on this computer, also when StageDeck runs the show. Write <code>[cues]</code> in your notes; bold stays bold. Your edits here are kept slide by slide when you save the presentation again.</p>
+      </div>
+
       <div class="card">
         <div class="card-head"><h2>Prompter screen</h2></div>
         <label>Display <select id="display"></select></label>
@@ -114,7 +131,7 @@
         <div class="row"><button id="copyObs">Copy OBS link</button><button id="copyOverlay">Copy transparent overlay</button></div>
         <label class="toggle"><input id="globalShortcuts" type="checkbox"> Global shortcuts (work in any app)</label>
         <ul id="shortcuts" class="shortcuts"></ul>
-        <p class="hint">Companion / Stream Deck HTTP: <code id="apiUrl"></code> — also <code>play</code>, <code>pause</code>, <code>faster</code>, <code>slower</code>, <code>nextSection</code>, <code>prevSection</code>, <code>top</code>.</p>
+        <p class="hint">Companion / Stream Deck HTTP: <code id="apiUrl"></code> — also <code>play</code>, <code>pause</code>, <code>faster</code>, <code>slower</code>, <code>nextSection</code>, <code>prevSection</code>, <code>top</code>, <code>follow</code> (PowerPoint on/off) and <code>slide?value=3</code>.</p>
       </div>
     </div>
   </section>

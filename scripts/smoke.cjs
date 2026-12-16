@@ -13,9 +13,12 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
 
 (async () => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'promptline-smoke-'));
+  // Stands in for PowerPoint: lines written here are what the helper would print.
+  const feed = path.join(userData, 'powerpoint-feed.txt');
+  fs.writeFileSync(feed, 'none\n');
   const app = await electron.launch({
     args: [path.join(__dirname, '..')],
-    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17900', PROMPTLINE_TEST_MIC: '1' }
+    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17900', PROMPTLINE_TEST_MIC: '1', PROMPTLINE_FAKE_POWERPOINT: feed }
   });
   try {
     const control = await app.firstWindow();
@@ -206,6 +209,102 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
     await overlay.keyboard.press('Escape').catch(() => {});
     await wait(400);
     check(await control.locator('#ovState.on').count() === 0, 'Esc closes the floating prompter');
+
+    // ---- PowerPoint notes ----
+    const { makePptx } = require('../test/pptx-fixture.cjs');
+    const deckFile = path.join(userData, 'Nedelja jutro.pptx');
+    const slides = [
+      { id: 256, title: 'Dobro veče', notes: 'Pozdravi sve.\n\nKratka priča o temi večeri.' },
+      { id: 257, title: 'Agenda', notes: 'Prva tačka.\nDruga tačka.' },
+      { id: 258, title: 'Kraj', notes: 'Hvala!' }
+    ];
+    makePptx(deckFile, slides);
+    await control.evaluate(() => window.promptline.command('settings', { font: 'sans', speed: 20, countdown: 0, mirrorH: false, mirrorV: false, voiceMode: false }));
+    const opened = await control.evaluate((f) => window.promptline.openPath(f), deckFile);
+    check(opened.ok && opened.presentation, 'opening a .pptx links its speaker notes');
+    await control.waitForFunction(() => document.querySelector('#script').value.startsWith('# 1 · Dobro veče\nPozdravi sve.'));
+    check(await control.inputValue('#title') === 'Nedelja jutro', 'the script takes the presentation name');
+    check(await control.locator('#pptLinked b').textContent() === 'Nedelja jutro', 'the PowerPoint card shows the linked presentation');
+    await frame.locator('h2.section', { hasText: '2 · Agenda' }).waitFor();
+
+    const headingAtMarker = () => frame.locator('body').evaluate(() => {
+      const y = parseFloat(document.getElementById('marker').style.top);
+      const h = [...document.querySelectorAll('h2.section')].find((el) => { const r = el.getBoundingClientRect(); return r.top <= y + 2 && r.bottom >= y - 2; });
+      return h ? h.textContent : null;
+    });
+    // The section the reading line is in: the last heading at or above it.
+    const sectionAtMarker = () => frame.locator('body').evaluate(() => {
+      const y = parseFloat(document.getElementById('marker').style.top);
+      const above = [...document.querySelectorAll('h2.section')].filter((el) => el.getBoundingClientRect().top <= y + 3);
+      return above.length ? above[above.length - 1].textContent : null;
+    });
+    await control.click('#followSlides');
+    await control.waitForFunction(() => document.querySelector('#pptState').textContent === 'Waiting for a show');
+    fs.appendFileSync(feed, `show\t2\t257\t3\t${deckFile}\n`);
+    await control.waitForFunction(() => document.querySelector('#pptState').textContent === 'Slide 2 of 3');
+    await wait(300);
+    const onSlide2 = await headingAtMarker();
+    check(onSlide2 === '2 · Agenda', `the prompter jumps to the notes of the slide being shown (${onSlide2})`);
+
+    await control.evaluate(() => window.promptline.command('play'));
+    await frame.locator('#status', { hasText: 'Next slide' }).waitFor({ timeout: 6000 });
+    const waitPos = await frame.locator('#content').evaluate((el) => el.style.transform);
+    await wait(500);
+    check(waitPos === await frame.locator('#content').evaluate((el) => el.style.transform), 'scrolling waits at the end of the slide\'s notes');
+    fs.appendFileSync(feed, `show\t3\t258\t3\t${deckFile}\n`);
+    await control.waitForFunction(() => document.querySelector('#pptState').textContent === 'Slide 3 of 3');
+    await wait(400);
+    const playingIn = await sectionAtMarker();
+    check(playingIn === '3 · Kraj', `while playing, the next slide brings its notes and reading goes on (${playingIn})`);
+    await control.evaluate(() => window.promptline.command('pause'));
+    fs.appendFileSync(feed, `show\t2\t257\t3\t${deckFile}\n`);
+    await control.waitForFunction(() => document.querySelector('#pptState').textContent === 'Slide 2 of 3');
+    fs.appendFileSync(feed, `show\t3\t258\t3\t${deckFile}\n`);
+    await control.waitForFunction(() => document.querySelector('#pptState').textContent === 'Slide 3 of 3');
+    await wait(300);
+    const onSlide3 = await headingAtMarker();
+    check(onSlide3 === '3 · Kraj', `the next slide brings its notes (${onSlide3})`);
+
+    // Your edit stays when the presentation is saved with new notes.
+    await control.evaluate(() => {
+      const ta = document.querySelector('#script');
+      ta.value = ta.value.replace('Pozdravi sve.', 'Pozdravi sve. [OSMEH]');
+      ta.dispatchEvent(new Event('input'));
+    });
+    await wait(700);
+    makePptx(deckFile, slides.map((sl) => (sl.id === 258 ? { ...sl, notes: 'Hvala i doviđenja!' } : sl)));
+    await control.waitForFunction(() => document.querySelector('#script').value.includes('Hvala i doviđenja!'), null, { timeout: 10000 });
+    check((await control.inputValue('#script')).includes('Pozdravi sve. [OSMEH]'), 'saving the presentation brings the new notes and keeps your edit');
+
+    // Another presentation starts: its notes load by themselves; going back restores your edits.
+    const otherFile = path.join(userData, 'Druga.pptx');
+    makePptx(otherFile, [{ id: 300, title: 'Druga', notes: 'Druga prezentacija.' }]);
+    fs.appendFileSync(feed, `show\t1\t300\t1\t${otherFile}\n`);
+    await control.waitForFunction(() => document.querySelector('#title').value === 'Druga');
+    check(true, 'a presentation that starts showing loads its notes by itself');
+    fs.appendFileSync(feed, `show\t1\t256\t3\t${deckFile}\n`);
+    await control.waitForFunction(() => document.querySelector('#title').value === 'Nedelja jutro');
+    check((await control.inputValue('#script')).includes('[OSMEH]'), 'switching back brings back your edits');
+
+    // A starting show opens the floating prompter; it closes after the show.
+    await control.selectOption('#showOpens', 'overlay');
+    fs.appendFileSync(feed, 'none\n');
+    await control.waitForFunction(() => document.querySelector('#pptState').textContent === 'Waiting for a show');
+    const showOverlay = app.waitForEvent('window');
+    fs.appendFileSync(feed, `show\t1\t256\t3\t${deckFile}\n`);
+    const showWin = await showOverlay;
+    await showWin.waitForSelector('#content h2');
+    await control.waitForSelector('#ovState.on');
+    check(true, 'a starting show opens the floating prompter');
+    fs.appendFileSync(feed, 'none\n');
+    await control.waitForFunction(() => !document.querySelector('#ovState').classList.contains('on'), null, { timeout: 10000 });
+    check(true, 'the floating prompter closes after the show');
+
+    // Stream Deck / Companion can turn following off.
+    const off = await (await fetch(`http://127.0.0.1:${port}/api/followOff`)).json();
+    await control.waitForFunction(() => !document.querySelector('#followSlides').checked);
+    check(off.ok && await control.textContent('#pptState') === 'Off', 'the HTTP API turns following off');
+    await control.screenshot({ path: path.join(out, 'control-powerpoint.png') });
     console.log('SMOKE_OK');
   } finally {
     await app.close();

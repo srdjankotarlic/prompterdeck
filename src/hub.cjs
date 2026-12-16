@@ -8,6 +8,8 @@
 // window wins over the Control preview, which wins over a browser view, so the
 // screen the speaker reads is always the one that sets the pace.
 
+const { sectionIndexForSlide } = require('./slide-script.cjs');
+
 const DEFAULT_SETTINGS = Object.freeze({
   fontSize: 64,
   speed: 5,
@@ -31,10 +33,20 @@ const DEFAULT_SETTINGS = Object.freeze({
   overlayFontScale: 0.5,
   clickThrough: false,
   hideFromCapture: true,
-  globalShortcuts: true
+  globalShortcuts: true,
+  // PowerPoint notes
+  followSlides: false,
+  autoLoadShow: true,
+  pauseAtSlideEnd: true,
+  skipHidden: true,
+  skipEmpty: false,
+  slideTitles: true,
+  showOpens: 'none',
+  outputDisplay: 0
 });
 
 const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];
+const SHOW_OPENS = ['none', 'output', 'overlay'];
 
 const LIMITS = {
   fontSize: [16, 240],
@@ -66,6 +78,8 @@ function cleanSettings(input, base = DEFAULT_SETTINGS) {
     else if (typeof def === 'boolean') out[key] = Boolean(input[key]);
     else if (key === 'align') out[key] = ['left', 'center'].includes(input[key]) ? input[key] : def;
     else if (key === 'font') out[key] = FONTS.includes(input[key]) ? input[key] : def;
+    else if (key === 'showOpens') out[key] = SHOW_OPENS.includes(input[key]) ? input[key] : def;
+    else if (key === 'outputDisplay') out[key] = Number.isSafeInteger(Number(input[key])) && Number(input[key]) >= 0 ? Number(input[key]) : def;
     else if (/^#[0-9a-f]{6}$/i.test(String(input[key]))) out[key] = String(input[key]);
   }
   return out;
@@ -79,7 +93,9 @@ class Hub {
       text: (script && typeof script.text === 'string') ? script.text : ''
     };
     this.transport = { playing: false, fraction: 0, countdownUntil: 0, speaking: false, eta: 0 };
+    this.presentation = { linked: null, following: false, watcher: 'off', showing: null, message: '', canUndo: false };
     this.clients = new Set();
+    this.currentMaster = null;
     this.onChange = onChange || (() => {});
     this.now = now;
   }
@@ -95,7 +111,8 @@ class Hub {
         countdownMs: Math.max(0, this.transport.countdownUntil - this.now()),
         speaking: this.transport.speaking,
         eta: this.transport.eta
-      }
+      },
+      presentation: this.presentation
     };
   }
 
@@ -112,6 +129,17 @@ class Hub {
   assignRoles() {
     const master = this.master();
     for (const c of this.clients) c.send({ type: 'role', master: c === master });
+    if (master !== this.currentMaster) {
+      this.currentMaster = master;
+      if (master) this.onChange('master', this);
+    }
+  }
+
+  // PowerPoint link and slide show state, kept by the main process.
+  setPresentation(presentation) {
+    if (JSON.stringify(presentation) === JSON.stringify(this.presentation)) return;
+    this.presentation = presentation;
+    this.broadcast({ type: 'presentation', presentation });
   }
 
   broadcast(message, except) {
@@ -171,6 +199,15 @@ class Hub {
         return true;
       }
       case 'block': return this.seek({ kind: 'block', value: Math.max(0, Math.floor(Number(value) || 0)) });
+      case 'follow': return this.setSettings({ followSlides: !s.followSlides });
+      case 'followOn': return this.setSettings({ followSlides: true });
+      case 'followOff': return this.setSettings({ followSlides: false });
+      case 'slide': {
+        // Jump to the notes of slide N (a heading that starts with N).
+        const index = sectionIndexForSlide(this.script.text, Math.floor(Number(value) || 0));
+        if (index >= 0) this.seek({ kind: 'section', index });
+        return true;
+      }
       case 'voice': {
         const speaking = Boolean(value);
         if (speaking === this.transport.speaking) return true;

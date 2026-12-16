@@ -82,3 +82,15 @@ code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; 
 .shortcuts { margin: 4px 0 0; padding-left: 18px; color: var(--dim); font-size: 12px; }
 .shortcuts kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--text); background: #0a0e15; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
 .pill.listen { color: #052e16; background: #fde68a; border-color: #fde68a; }
+
+/* PowerPoint notes */
+.ppt .linked { color: var(--text); }
+.ppt .linked b { color: #ffd84d; font-weight: 600; }
+.hint.warn { color: #fde68a; }
+.pill.warn { color: #1f1300; background: #fbbf24; border-color: #fbbf24; }
+body.dropping::after {
+  content: 'Drop a PowerPoint presentation or a script';
+  position: fixed; inset: 12px; display: flex; align-items: center; justify-content: center;
+  border: 3px dashed #ffd84d; border-radius: 16px; background: rgba(11, 15, 23, .85);
+  color: #ffd84d; font-size: 22px; font-weight: 700; pointer-events: none; z-index: 50;
+}

@@ -8,6 +8,9 @@ const { Hub } = require('./hub.cjs');
 const { createServer, lanAddresses } = require('./server.cjs');
 const { importFile } = require('./importers.cjs');
 const { SAMPLE_SCRIPT } = require('./sample.cjs');
+const { isPresentationFile } = require('./pptx.cjs');
+const { Presentations } = require('./presentation.cjs');
+const { SlideShowWatcher } = require('./slideshow.cjs');
 
 const smokeDir = process.env.PROMPTLINE_USER_DATA;
 if (smokeDir) app.setPath('userData', smokeDir);
@@ -38,6 +41,7 @@ let token;
 let controlWin = null;
 let outputWin = null;
 let overlayWin = null;
+let presentations = null;
 const overlayFile = () => path.join(dataDir(), 'overlay.json');
 let saveTimer = null;
 
@@ -91,9 +95,15 @@ function notifyControl(channel, payload) {
   if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(channel, payload);
 }
 
-function openOutput(displayId) {
+// inactive: opened by a starting slide show. The window must not take focus
+// (the presenter's clicker keeps driving PowerPoint), and it opens only on the
+// screen chosen for it: never on another screen, where it could cover the
+// slides the audience sees.
+function openOutput(displayId, { inactive = false } = {}) {
   const all = screen.getAllDisplays();
-  const display = all.find((d) => d.id === Number(displayId)) ||
+  const chosen = all.find((d) => d.id === Number(displayId));
+  if (inactive && (!chosen || all.length < 2)) return false;
+  const display = chosen ||
     all.find((d) => d.id !== screen.getPrimaryDisplay().id) || screen.getPrimaryDisplay();
   if (outputWin && !outputWin.isDestroyed()) outputWin.close();
   const b = display.bounds;
@@ -102,17 +112,26 @@ function openOutput(displayId) {
     frame: false,
     backgroundColor: '#000000',
     show: false,
+    focusable: !inactive,
+    skipTaskbar: inactive,
     title: 'PromptLine Prompter',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   });
   outputWin.loadURL(`http://127.0.0.1:${port}/prompter?role=output`);
-  outputWin.once('ready-to-show', () => {
-    outputWin.setBounds(b);
+  const win = outputWin;
+  win.once('ready-to-show', () => {
+    win.setBounds(b);
+    if (inactive) {
+      // Above the menu bar and the taskbar, without a fullscreen space change.
+      win.setAlwaysOnTop(true, 'screen-saver');
+      win.showInactive();
+      return;
+    }
     // A separate display gets true fullscreen; on the only display a plain
     // borderless window keeps Control reachable with Cmd/Alt+Tab.
-    if (all.length > 1 && display.id !== screen.getPrimaryDisplay().id) outputWin.setFullScreen(true);
-    outputWin.show();
+    if (all.length > 1 && display.id !== screen.getPrimaryDisplay().id) win.setFullScreen(true);
+    win.show();
   });
   outputWin.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && input.key === 'Escape') {
@@ -120,11 +139,14 @@ function openOutput(displayId) {
       outputWin.close();
     }
   });
-  outputWin.on('closed', () => {
+  win.on('closed', () => {
+    if (outputWin !== win) return;  // replaced by a newer prompter window
     outputWin = null;
+    if (presentations) presentations.windowClosed('output');
     notifyControl('output', { open: false });
   });
   notifyControl('output', { open: true, displayId: display.id });
+  return true;
 }
 
 // Works while another app (Zoom, OBS, a browser) has focus.
@@ -160,8 +182,8 @@ function applyOverlaySettings() {
   overlayWin.setContentProtection(hub.settings.hideFromCapture);
 }
 
-function openOverlay(displayId) {
-  if (overlayWin && !overlayWin.isDestroyed()) { overlayWin.focus(); return; }
+function openOverlay(displayId, { inactive = false } = {}) {
+  if (overlayWin && !overlayWin.isDestroyed()) { if (!inactive) overlayWin.focus(); return; }
   const all = screen.getAllDisplays();
   // The webcam is usually on the screen the operator works on: the one with Control.
   const display = (controlWin && !controlWin.isDestroyed() && screen.getDisplayMatching(controlWin.getBounds())) ||
@@ -198,7 +220,7 @@ function openOverlay(displayId) {
   overlayWin.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && input.key === 'Escape') { event.preventDefault(); overlayWin.close(); }
   });
-  overlayWin.on('closed', () => { overlayWin = null; notifyControl('overlay', { open: false }); });
+  overlayWin.on('closed', () => { overlayWin = null; if (presentations) presentations.windowClosed('overlay'); notifyControl('overlay', { open: false }); });
   notifyControl('overlay', { open: true });
 }
 
@@ -242,7 +264,11 @@ function registerIpc() {
   ipcMain.handle('info', () => info());
   ipcMain.handle('state', () => hub.snapshot());
   ipcMain.handle('command', (_e, cmd, value) => hub.command(String(cmd), value));
-  ipcMain.handle('output:open', (_e, displayId) => { openOutput(displayId); return true; });
+  ipcMain.handle('output:open', (_e, displayId) => {
+    if (Number(displayId)) hub.command('settings', { outputDisplay: Number(displayId) });
+    openOutput(displayId);
+    return true;
+  });
   ipcMain.handle('output:close', () => { if (outputWin && !outputWin.isDestroyed()) outputWin.close(); return true; });
   ipcMain.handle('overlay:open', (_e, displayId) => { openOverlay(displayId); return true; });
   ipcMain.handle('overlay:close', () => { if (overlayWin && !overlayWin.isDestroyed()) overlayWin.close(); return true; });
@@ -261,6 +287,7 @@ function registerIpc() {
   ipcMain.handle('scripts:load', (_e, name) => {
     const file = path.join(scriptsDir(), `${safeName(name)}.txt`);
     if (!file.startsWith(scriptsDir()) || !fs.existsSync(file)) return false;
+    presentations.unlink();
     hub.command('top');
     hub.command('script', { title: safeName(name), text: fs.readFileSync(file, 'utf8') });
     return true;
@@ -270,23 +297,42 @@ function registerIpc() {
     if (file.startsWith(scriptsDir()) && fs.existsSync(file)) shell.trashItem(file).catch(() => fs.unlinkSync(file));
     return listScripts();
   });
-  ipcMain.handle('scripts:import', async () => {
-    const result = await dialog.showOpenDialog(controlWin, {
-      title: 'Open a script',
-      properties: ['openFile'],
-      filters: [{ name: 'Scripts', extensions: ['txt', 'md', 'docx'] }]
-    });
-    if (result.canceled || !result.filePaths[0]) return { ok: false };
+  // A presentation links its speaker notes; other files become a plain script.
+  const openPath = (file) => {
+    // Older PowerPoint and Keynote files get a message on how to save them as .pptx.
+    if (isPresentationFile(file) || /\.(ppt|pps|key)$/i.test(file)) return { ...presentations.open(file), presentation: true };
     try {
-      const file = result.filePaths[0];
       const text = importFile(file);
+      presentations.unlink();
       hub.command('top');
       hub.command('script', { title: path.basename(file, path.extname(file)), text });
       return { ok: true };
     } catch (err) {
       return { ok: false, error: err.message };
     }
+  };
+  ipcMain.handle('scripts:import', async () => {
+    const result = await dialog.showOpenDialog(controlWin, {
+      title: 'Open a presentation or a script',
+      properties: ['openFile'],
+      filters: [{ name: 'Presentations and scripts', extensions: ['pptx', 'ppsx', 'pptm', 'ppsm', 'txt', 'md', 'docx'] }]
+    });
+    if (result.canceled || !result.filePaths[0]) return { ok: false };
+    return openPath(result.filePaths[0]);
   });
+  ipcMain.handle('scripts:open-path', (_e, file) => (typeof file === 'string' && file ? openPath(file) : { ok: false }));
+  ipcMain.handle('presentation:choose', async () => {
+    const result = await dialog.showOpenDialog(controlWin, {
+      title: 'Open a PowerPoint presentation',
+      properties: ['openFile'],
+      filters: [{ name: 'PowerPoint', extensions: ['pptx', 'ppsx', 'pptm', 'ppsm'] }]
+    });
+    if (result.canceled || !result.filePaths[0]) return { ok: false };
+    return presentations.open(result.filePaths[0]);
+  });
+  ipcMain.handle('presentation:refresh', () => presentations.refresh());
+  ipcMain.handle('presentation:undo', () => presentations.undo());
+  ipcMain.handle('presentation:unlink', () => { presentations.unlink(); return true; });
   ipcMain.handle('scripts:export', async () => {
     const result = await dialog.showSaveDialog(controlWin, {
       title: 'Save script as text',
@@ -324,8 +370,12 @@ app.whenReady().then(async () => {
     settings: readJson(settingsFile(), null),
     script: saved || { title: 'Welcome to PromptLine', text: SAMPLE_SCRIPT },
     onChange: (what) => {
-      if (what !== 'transport') persist();
+      if (what !== 'transport' && what !== 'master') persist();
       if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); }
+      if (!presentations) return;
+      if (what === 'script') presentations.scriptChanged();
+      else if (what === 'settings') presentations.settingsChanged();
+      else if (what === 'master') presentations.masterChanged();
     }
   });
   hub.join({ role: 'control', send: (msg) => notifyControl(msg.type === 'state' ? 'state' : 'hub', msg) });
@@ -337,6 +387,20 @@ app.whenReady().then(async () => {
     callback(fromControl && (permission === 'media') && (!details.mediaTypes || details.mediaTypes.every((t) => t === 'audio')));
   });
   session.defaultSession.setPermissionCheckHandler((wc, permission) => Boolean(controlWin && wc === controlWin.webContents && permission === 'media'));
+  presentations = new Presentations({
+    hub,
+    dataDir: dataDir(),
+    watcher: new SlideShowWatcher(),
+    windows: {
+      openOutput: (displayId) => openOutput(displayId, { inactive: true }),
+      closeOutput: () => { if (outputWin && !outputWin.isDestroyed()) outputWin.close(); },
+      openOverlay: () => openOverlay(undefined, { inactive: true }),
+      closeOverlay: () => { if (overlayWin && !overlayWin.isDestroyed()) overlayWin.close(); },
+      outputOpen: () => Boolean(outputWin && !outputWin.isDestroyed()),
+      overlayOpen: () => Boolean(overlayWin && !overlayWin.isDestroyed())
+    }
+  });
+  presentations.restore();
   registerIpc();
   registerShortcuts();
   buildMenu();
@@ -359,6 +423,7 @@ app.on('second-instance', () => {
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('before-quit', () => {
+  if (presentations) presentations.dispose();
   clearTimeout(saveTimer);
   try { writeJson(settingsFile(), hub.settings); writeJson(currentFile(), hub.script); } catch { /* best effort */ }
   if (server) server.close();

@@ -27,13 +27,16 @@
   label { color: #9aa4b2; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
   .meta { display: flex; justify-content: space-between; color: #9aa4b2; font-size: 13px; margin-top: -6px; font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: #ffd84d; }
+  #follow { font-size: 16px; padding: 14px 8px; }
+  #follow.on { background: #14532d; border-color: #16a34a; }
 </style>
 </head>
 <body>
 <header><h1 id="title">PromptLine</h1><span class="dot" id="dot" title="Connection"></span></header>
 <div class="bar"><div id="progress"></div></div>
-<div class="meta"><span id="eta"></span><span id="voice"></span></div>
+<div class="meta"><span id="eta"></span><span id="slide"></span><span id="voice"></span></div>
 <button id="play" data-cmd="toggle">▶ Play</button>
+<button id="follow" data-cmd="follow" title="Follow the PowerPoint slide show">Follow slides: off</button>
 <div class="row">
   <button data-cmd="slower">− Slower</button>
   <div class="speed"><b id="speed">5</b><small>speed</small></div>
@@ -72,6 +75,12 @@
     sec = Math.max(0, Math.round(Number(sec) || 0));
     $('eta').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
   }
+  function showPresentation(p) {
+    if (!p) return;
+    $('follow').textContent = `Follow slides: ${p.following ? 'on' : 'off'}`;
+    $('follow').classList.toggle('on', Boolean(p.following));
+    $('slide').textContent = p.following && p.showing && p.showing.matches ? `slide ${p.showing.number}/${p.showing.total}` : '';
+  }
   function connect() {
     ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=remote&t=${encodeURIComponent(token)}`);
     ws.onopen = () => $('dot').classList.add('on');
@@ -88,6 +97,9 @@
         showEta(msg.transport.eta);
         voiceMode = msg.settings.voiceMode;
         $('voice').textContent = voiceMode ? (msg.transport.speaking ? '🎙 speaking' : '🎙 listening') : '';
+        showPresentation(msg.presentation);
+      } else if (msg.type === 'presentation') {
+        showPresentation(msg.presentation);
       } else if (msg.type === 'eta') {
         showEta(msg.seconds);
       } else if (msg.type === 'voice') {

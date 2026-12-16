@@ -40,7 +40,8 @@
       "minimumSystemVersion": "12.0",
       "artifactName": "PromptLine-${version}-mac-arm64.${ext}",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "PromptLine listens to your voice level only to scroll while you speak (voice-activated scrolling). Nothing is recorded or sent anywhere."
+        "NSMicrophoneUsageDescription": "PromptLine listens to your voice level only to scroll while you speak (voice-activated scrolling). Nothing is recorded or sent anywhere.",
+        "NSAppleEventsUsageDescription": "PromptLine asks PowerPoint which slide is showing, so the prompter can follow your slides. It does not change your presentations."
       }
     },
     "win": {
