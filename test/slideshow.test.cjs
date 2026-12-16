@@ -39,14 +39,16 @@ test('test feed drives the watcher without PowerPoint', async () => {
   assert.strictEqual(states.at(-1).status, 'off');
 });
 
-test('the real helper starts and reports no slide show where PowerPoint is not showing', { skip: !['darwin', 'win32'].includes(process.platform) || process.env.PROMPTLINE_SKIP_HELPER === '1' }, async () => {
+test('the real helper starts and reports no slide show where PowerPoint is not showing', { skip: !['darwin', 'win32'].includes(process.platform) || process.env.PROMPTLINE_SKIP_HELPER === '1', timeout: 60000 }, async () => {
   const watcher = new SlideShowWatcher();
   const states = [];
   watcher.on('state', (s) => states.push(s));
   watcher.start();
-  for (let i = 0; i < 100 && !states.length; i++) await new Promise((r) => setTimeout(r, 100));
+  // A cold Windows PowerShell on a CI machine can take many seconds to start.
+  for (let i = 0; i < 450 && !states.length; i++) await new Promise((r) => setTimeout(r, 100));
+  const alive = Boolean(watcher.child);
   watcher.stop();
   // PowerPoint is not installed on CI machines and is closed on a test Mac;
   // a running PowerPoint with no show also counts as idle.
-  assert.ok(['idle', 'missing', 'showing'].includes(states[0] && states[0].status), JSON.stringify(states));
+  assert.ok(['idle', 'missing', 'showing'].includes(states[0] && states[0].status), JSON.stringify({ states, alive }));
 });
