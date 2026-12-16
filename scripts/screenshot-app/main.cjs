@@ -1,5 +1,5 @@
 'use strict';
-// Starts the real PromptLine main process for scripts/screenshots.cjs, with
+// Starts the real PrompterDeck main process for scripts/screenshots.cjs, with
 // every window kept invisible: the pages still render, so page screenshots
 // work, and nothing appears on (or is captured from) this computer's screens.
 const path = require('path');

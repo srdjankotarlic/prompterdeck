@@ -7,12 +7,12 @@ DEST = {
     "social": "marketing/github-social-preview.png",
     "itch-cover": "marketing/itch-cover.png",
     "og": "docs/img/og-image.png",
-    "hero": "docs/img/promptline-hero.png",
-    "prompter": "docs/img/promptline-prompter.png",
-    "control": "docs/img/promptline-control.png",
-    "floating": "docs/img/promptline-floating.png",
-    "phone": "docs/img/promptline-phone.png",
-    "mirror": "docs/img/promptline-mirror.png",
+    "hero": "docs/img/prompterdeck-hero.png",
+    "prompter": "docs/img/prompterdeck-prompter.png",
+    "control": "docs/img/prompterdeck-control.png",
+    "floating": "docs/img/prompterdeck-floating.png",
+    "phone": "docs/img/prompterdeck-phone.png",
+    "mirror": "docs/img/prompterdeck-mirror.png",
 }
 for f in sorted(os.listdir(render)):
     m = re.match(r"(.+)-(\d+)x(\d+)@2x\.png$", f)

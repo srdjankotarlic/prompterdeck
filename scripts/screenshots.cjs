@@ -1,5 +1,5 @@
 'use strict';
-// Takes the marketing screenshots from the real PromptLine app with demo scripts.
+// Takes the marketing screenshots from the real PrompterDeck app with demo scripts.
 // The app's windows stay invisible (see screenshot-app/main.cjs), so nothing on
 // this computer's screens is shown or captured: only the app's own pages.
 // Output: marketing/shots/*.png at 2x. Then run `npm run graphics`.

@@ -1,4 +1,4 @@
-# Draws the PromptLine icon: a dark rounded tile with text lines and a yellow reading arrow.
+# Draws the PrompterDeck icon: a dark rounded tile with text lines and a yellow reading arrow.
 from PIL import Image, ImageDraw
 S = 1024
 img = Image.new("RGBA", (S, S), (0, 0, 0, 0))

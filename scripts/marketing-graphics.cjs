@@ -1,6 +1,6 @@
 'use strict';
 // Builds the marketing images from the real screenshots in marketing/shots
-// (made by `npm run screenshots`). One style for all of them: PromptLine navy,
+// (made by `npm run screenshots`). One style for all of them: PrompterDeck navy,
 // white type, the yellow reading-line accent, and real app screens in simple
 // frames. Renders at 2x, then scripts/marketing-finish.py writes the final
 // sizes to docs/img and marketing/.
@@ -48,7 +48,7 @@ function banner(w, h, card) {
   const cardH = w > 1240 ? 496 : 486;
   return page(w, h, `
   <div style="position:absolute;left:${pad}px;top:0;bottom:0;width:${w - cardW - pad * 2 - 40}px;display:flex;flex-direction:column;justify-content:center">
-    <div class="brand" style="font-size:58px">${'<img src="file://' + ICON + '">'}PromptLine</div>
+    <div class="brand" style="font-size:58px">${'<img src="file://' + ICON + '">'}PrompterDeck</div>
     <div style="margin-top:30px;font-size:52px;line-height:1.06;font-weight:800;letter-spacing:-.03em">Teleprompter for<br>Mac &amp; Windows</div>
     <div style="margin-top:20px;font-size:29px;line-height:1.3;color:var(--dim);text-wrap:balance">Read your script while you look at the camera.</div>
     <div style="margin-top:34px;display:flex;align-items:center;gap:18px"><span class="chip" style="font-size:34px">$4 once</span><span style="font-size:25px;color:var(--dim)">No subscription</span></div>
@@ -57,7 +57,7 @@ function banner(w, h, card) {
 }
 
 const COVER = page(630, 500, `
-  <div class="brand" style="position:absolute;left:30px;top:26px;font-size:50px">${'<img src="file://' + ICON + '">'}PromptLine</div>
+  <div class="brand" style="position:absolute;left:30px;top:26px;font-size:50px">${'<img src="file://' + ICON + '">'}PrompterDeck</div>
   <span class="chip" style="position:absolute;right:28px;top:36px;font-size:28px">$4 once</span>
   <div style="position:absolute;left:32px;top:112px;font-size:30px;font-weight:750;letter-spacing:-.015em">Teleprompter for Mac &amp; Windows</div>
   <div class="screen" style="left:24px;right:24px;top:172px;height:304px;border-radius:16px"><img src="${img('card-cover.png')}"></div>`);
@@ -79,7 +79,7 @@ const SLIDES = {
        <div style="position:relative;height:100%;border-radius:6px 6px 0 0;overflow:hidden;background:linear-gradient(165deg,#243b61 0%,#16243c 55%,#0f1828 100%)">
          <img src="${img('overlay.png')}" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);width:1240px">
        </div></div>`),
-  phone: slide('Run it from your phone', 'Scan the QR code in PromptLine on the same Wi-Fi. Nothing to install on the phone.',
+  phone: slide('Run it from your phone', 'Scan the QR code in PrompterDeck on the same Wi-Fi. Nothing to install on the phone.',
     `<div class="phone" style="left:115px;top:330px;width:300px"><img src="${img('remote.png')}"></div>
      <div class="monitor" style="left:485px;top:344px;width:1000px"><img src="${img('prompter.png')}"></div>`),
   mirror: slide('Mirror for teleprompter glass', 'Flip the text so the reflection in the glass reads the right way round.',

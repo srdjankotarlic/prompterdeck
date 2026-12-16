@@ -2,7 +2,7 @@
 
 **Read your script while you look at the camera.** PrompterDeck is a teleprompter for Mac and Windows. It costs $4, paid once.
 
-![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/promptline-hero.png)
+![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-hero.png)
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
@@ -24,8 +24,8 @@ One payment, no subscription, no account. Works offline. Windows 10/11 (64-bit) 
 
 | | |
 |---|---|
-| ![Big, clear text on any screen](docs/img/promptline-prompter.png) | ![The floating prompter under the webcam](docs/img/promptline-floating.png) |
-| ![The phone remote](docs/img/promptline-phone.png) | ![Mirror for teleprompter glass](docs/img/promptline-mirror.png) |
+| ![Big, clear text on any screen](docs/img/prompterdeck-prompter.png) | ![The floating prompter under the webcam](docs/img/prompterdeck-floating.png) |
+| ![The phone remote](docs/img/prompterdeck-phone.png) | ![Mirror for teleprompter glass](docs/img/prompterdeck-mirror.png) |
 
 ## Install
 

@@ -1,6 +1,6 @@
 {
-  "name": "promptline-screenshots",
-  "productName": "PromptLine",
+  "name": "prompterdeck-screenshots",
+  "productName": "PrompterDeck",
   "version": "1.0.0",
   "private": true,
   "main": "main.cjs"
