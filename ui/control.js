@@ -22,7 +22,7 @@
   function updateStats(text) {
     const s = ScriptFormat.stats(text);
     const min = s.minutesAt130wpm;
-    $('stats').textContent = `${s.words} words · about ${min < 1 ? '<1' : Math.round(min)} min spoken`;
+    $('stats').textContent = `${s.words} ${s.words === 1 ? 'word' : 'words'} · about ${min < 1 ? '<1' : Math.round(min)} min spoken`;
   }
 
   $('script').addEventListener('input', () => {

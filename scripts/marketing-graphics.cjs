@@ -50,15 +50,15 @@ function banner(w, h, card) {
   <div style="position:absolute;left:${pad}px;top:0;bottom:0;width:${w - cardW - pad * 2 - 40}px;display:flex;flex-direction:column;justify-content:center">
     <div class="brand" style="font-size:58px">${'<img src="file://' + ICON + '">'}PrompterDeck</div>
     <div style="margin-top:30px;font-size:52px;line-height:1.06;font-weight:800;letter-spacing:-.03em">Teleprompter for<br>Mac &amp; Windows</div>
-    <div style="margin-top:20px;font-size:29px;line-height:1.3;color:var(--dim);text-wrap:balance">Read your script while you look at the camera.</div>
-    <div style="margin-top:34px;display:flex;align-items:center;gap:18px"><span class="chip" style="font-size:34px">$4 once</span><span style="font-size:25px;color:var(--dim)">No subscription</span></div>
+    <div style="margin-top:20px;font-size:29px;line-height:1.3;color:var(--dim);text-wrap:balance">The teleprompter that follows your words.</div>
+    <div style="margin-top:34px;display:flex;align-items:center;gap:18px"><span class="chip" style="font-size:34px">Free</span><span style="font-size:25px;color:var(--dim)">No account · Works offline</span></div>
   </div>
   <div class="screen" style="right:${pad}px;top:${(h - cardH) / 2}px;width:${cardW}px;height:${cardH}px"><img src="${img(card)}"></div>`);
 }
 
 const COVER = page(630, 500, `
   <div class="brand" style="position:absolute;left:30px;top:26px;font-size:50px">${'<img src="file://' + ICON + '">'}PrompterDeck</div>
-  <span class="chip" style="position:absolute;right:28px;top:36px;font-size:28px">$4 once</span>
+  <span class="chip" style="position:absolute;right:28px;top:36px;font-size:28px">Free</span>
   <div style="position:absolute;left:32px;top:112px;font-size:30px;font-weight:750;letter-spacing:-.015em">Teleprompter for Mac &amp; Windows</div>
   <div class="screen" style="left:24px;right:24px;top:172px;height:304px;border-radius:16px"><img src="${img('card-cover.png')}"></div>`);
 

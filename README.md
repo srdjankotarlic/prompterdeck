@@ -2,7 +2,7 @@
 
 **Read your script while you look at the camera.** PrompterDeck is a free teleprompter for Mac and Windows.
 
-![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-hero.png)
+[![Watch the 70-second demo: PrompterDeck follows your words](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
@@ -11,6 +11,8 @@ PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in 
 Free: no payment, no subscription, no account, no ads. Works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
 
 ## What it does
+
+![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-hero.png)
 
 - **PowerPoint speaker notes, automatically**: open or drop a `.pptx` and each slide's notes become a section. Turn on **Follow the slide show** and the prompter jumps to the notes of the slide on screen, waits at the end of each slide and loads the next presentation by itself, also when StageDeck runs the show. Save in PowerPoint and the notes update, with your PrompterDeck edits kept slide by slide.
 - **Big, clear text on any screen**: fullscreen on a second monitor, a TV or teleprompter glass, with mirror and vertical flip. Yellow arrows mark the line to read.

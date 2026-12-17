@@ -12,6 +12,8 @@ SPONSORS = "https://github.com/sponsors/srdjankotarlic"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
 DATE = "2026-12-17"
 OG_IMAGE = "img/og-image.png"
+VIDEO = "video/prompterdeck-promo.mp4"
+POSTER = "img/promo-poster.jpg"
 OUT = os.path.join(os.path.dirname(__file__), "..", "docs")
 
 CSS = """
@@ -29,6 +31,8 @@ h1{font-size:46px;line-height:1.1;letter-spacing:-.02em;margin:26px 0 14px;max-w
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#0b0f17}.small{color:var(--dim);font-size:14px}
 img.shot{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:18px 0}
 .hero-shot{margin-top:30px}
+.video{margin-top:30px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.video video{display:block;width:100%;height:100%}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px}.gallery img.shot{margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:0;color:#cbd5e1;font-size:15.5px}
@@ -49,6 +53,15 @@ def shot(src, alt, lazy=True):
     height = 900 if src == "prompterdeck-hero.png" else 1000
     return f'<img class="shot" src="img/{src}" alt="{html.escape(alt)}" width="1600" height="{height}"{load}>'
 
+def video():
+    return f"""<div class="video" id="demo"><video controls playsinline preload="none" poster="{POSTER}" width="1920" height="1080" aria-label="PrompterDeck in 70 seconds: paste a script, show it on a second screen, follow the speaker's words, video calls, PowerPoint notes and the phone remote">
+<source src="{VIDEO}" type="video/mp4"><track kind="captions" src="video/prompterdeck-promo.en.vtt" srclang="en" label="English">
+<a href="{VIDEO}">Watch the PrompterDeck demo (MP4, 70 seconds)</a></video></div>"""
+
+VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "PrompterDeck: the free teleprompter that follows your words",
+    "description": "70 seconds with PrompterDeck: paste a script, show it full screen or mirrored for teleprompter glass, let it follow the speaker's words, read notes under your webcam on calls, follow PowerPoint speaker notes, and run it from a phone, clicker, Stream Deck or OBS.",
+    "thumbnailUrl": BASE + POSTER, "contentUrl": BASE + VIDEO, "uploadDate": DATE, "duration": "PT1M11S"}
+
 def cta():
     return f"""<div class="cta"><a class="btn primary" href="{WIN_EXE}">Download for Windows</a><a class="btn primary" href="{MAC_DMG}">Download for Mac</a><a class="btn" href="{ITCH}">Also on itch.io</a><a class="btn" href="{GUMROAD}">and Gumroad</a></div>
 <p class="small">Free. No subscription, no account, no ads, works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). <a href="{DOWNLOAD}">All downloads and checksums</a> · <a href="{REPO}">Source code on GitHub</a> (MIT). Like it? You can <a href="{SPONSORS}">support it on GitHub Sponsors</a>.</p>"""
@@ -63,6 +76,8 @@ def page(slug, title, desc, h1, body, faq):
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
     ]
+    if slug == "index.html":
+        ld.append(VIDEO_LD)
     nav = "".join(f'<a href="{h}">{html.escape(n)}</a>' for n, h in NAV)
     faq_html = "".join(f"<details><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>" for q, a in faq)
     return f"""<!doctype html>
@@ -111,8 +126,9 @@ pages["index.html"] = page("index.html",
     "PrompterDeck is a teleprompter for Mac and Windows: read your script on a second screen, teleprompter glass, under your webcam or in OBS, and run it from a clicker or your phone. Free, no subscription.",
     "Read your script while you look at the camera",
     f"""<p class="lead">{LEAD}</p><p class="who">{WHO}</p>{cta()}
-<div class="hero-shot">{shot("prompterdeck-hero.png", "PrompterDeck: the script editor with a live preview of the prompter, and the phone remote", lazy=False)}</div>
+{video()}
 <h2>What it does</h2>{FEATURES}
+<div class="hero-shot">{shot("prompterdeck-hero.png", "PrompterDeck: the script editor with a live preview of the prompter, and the phone remote")}</div>
 <h2>See it in action</h2><div class="gallery">
 {shot("prompterdeck-prompter.png", "Big, clear prompter text on a second screen, with yellow arrows at the reading line")}
 {shot("prompterdeck-floating.png", "The see-through floating prompter at the top of a laptop screen, right under the webcam")}
