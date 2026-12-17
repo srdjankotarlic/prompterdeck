@@ -1,0 +1,44 @@
+name: Release downloads
+# Downloads the installers of the latest release from GitHub, as a user does,
+# checks them against SHA256SUMS.txt, installs them on clean machines and
+# starts the installed app: Windows, an Apple silicon Mac and an Intel Mac.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  install:
+    name: Install the latest release (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Download and check the installer
+        shell: bash
+        run: |
+          base=https://github.com/srdjankotarlic/prompterdeck/releases/latest/download
+          if [ "$RUNNER_OS" = "Windows" ]; then f=PrompterDeck-Windows-Setup.exe; else f=PrompterDeck-Mac.dmg; fi
+          curl -sfL -o "$f" "$base/$f"
+          curl -sfL -o SHA256SUMS.txt "$base/SHA256SUMS.txt"
+          grep " $f$" SHA256SUMS.txt > want.txt; if command -v shasum > /dev/null; then shasum -a 256 -c want.txt; else sha256sum -c want.txt; fi
+          echo "INSTALLER=$f" >> "$GITHUB_ENV"
+      - name: Install it and start the installed app
+        shell: bash
+        run: scripts/install-check.sh "$INSTALLER"
+      - name: The Intel slice also starts on an Apple silicon Mac
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          softwareupdate --install-rosetta --agree-to-license > /dev/null 2>&1 || true
+          scripts/install-check.sh "$INSTALLER" x86_64

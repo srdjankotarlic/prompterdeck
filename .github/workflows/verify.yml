@@ -11,7 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # macos-15-intel is an Intel Mac: the universal app must run there too.
+        os: [windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -30,12 +31,7 @@ jobs:
       - name: Build the Mac installer
         if: runner.os == 'macOS'
         run: npm run build:mac
-      - name: Packaged app starts and serves the prompter
+      - name: Install the installer like a user and start the installed app
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then BIN="release/win-unpacked/PrompterDeck.exe"; else BIN="release/mac-arm64/PrompterDeck.app/Contents/MacOS/PrompterDeck"; fi
-          export PROMPTLINE_USER_DATA="$RUNNER_TEMP/pl" PROMPTLINE_PORT=17950
-          "$BIN" & PID=$!
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:17950/api/state && break; sleep 1; done
-          curl -sf "http://127.0.0.1:17950/prompter?role=obs" > /dev/null
-          kill $PID || true
+          if [ "$RUNNER_OS" = "Windows" ]; then scripts/install-check.sh "$(ls release/PrompterDeck-*-Windows-Setup.exe)"; else scripts/install-check.sh "$(ls release/PrompterDeck-*-mac-universal.dmg)"; fi
