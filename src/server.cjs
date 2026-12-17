@@ -107,7 +107,10 @@ function createServer(hub, { token, modelsDir }) {
         return undefined;
       }
       if (!fs.existsSync(file)) return send(404, 'Not found', 'text/plain', ISOLATED);
-      return send(200, fs.readFileSync(file), 'application/octet-stream', ISOLATED);
+      // Streamed: the larger models are hundreds of megabytes.
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': fs.statSync(file).size, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...ISOLATED });
+      fs.createReadStream(file).pipe(res);
+      return undefined;
     }
 
     if (PAGES[url.pathname]) {

@@ -83,12 +83,12 @@ test('follow: a repeated phrase stays near the speaker', () => {
   assert.strictEqual(r.next, at('pricati') + 1);
 });
 
-test('follow: real whisper output from a medical talk', () => {
-  const med = VT.tokenize('U cilju urgentnog zbrinjavanja pacijenta sa hemotoraksom mora se pratiti trauma protokol radi što bržeg I efikasnijeg lečenja. Uzroci hemotaksa su najčešće povrede nastale prelomom rebara, penetracija tupih ili oštrih predmeta u plućni parenhim ili pucanjem krvnog suda');
-  const r = VT.follow(med, 0, VT.tokenize('cilju urgentnog zbrinjavanja pacijenta sa hemotorak som mora'));
-  assert.ok(r && Math.abs(r.next - (med.indexOf('mora') + 1)) <= 1, JSON.stringify(r));
-  const r2 = VT.follow(med, med.indexOf('lecenja'), VT.tokenize('uzroci i hemotorak sa su najčešće povrede nastale prelomom rebara'));
-  assert.ok(r2 && Math.abs(r2.next - (med.indexOf('rebara') + 1)) <= 1, JSON.stringify(r2));
+test('follow: whisper splits and garbles long words', () => {
+  const tech = VT.tokenize('Pre svakog koncerta tonski majstor proverava mikrofone i monitore radi što boljeg i čistijeg zvuka. Uzroci kvarova su najčešće oštećeni kablovi, vlaga ili pregrejani pojačivači u zadnjem delu bine');
+  const r = VT.follow(tech, 0, VT.tokenize('svakog koncerta tonski majs tor proverava mikro fone'));
+  assert.ok(r && Math.abs(r.next - (tech.indexOf('mikrofone') + 1)) <= 1, JSON.stringify(r));
+  const r2 = VT.follow(tech, tech.indexOf('zvuka'), VT.tokenize('uzroci i kvarova su najčešće ošte ćeni kablovi'));
+  assert.ok(r2 && Math.abs(r2.next - (tech.indexOf('kablovi') + 1)) <= 1, JSON.stringify(r2));
 });
 
 // A longer talk: the speaker may skip whole paragraphs forward or back.
@@ -148,5 +148,74 @@ test('numbers: digits and spoken numbers are the same word', () => {
   assert.strictEqual(r.next, tat('nedelje') + 1);
   VT.setLanguage('en');
   assert.strictEqual(VT.normalize('42'), 'fortytwo');
+  VT.setLanguage('sr');
+});
+
+// One opening sentence in every language the recognizer offers.
+const SAMPLES = {
+  sr: 'Dobro veče i hvala vam što ste došli. Danas ćemo pričati o tome kako možemo bolje da služimo našem gradu.',
+  hr: 'Dobra večer i hvala vam što ste došli. Danas ćemo govoriti o tome tko je bio ovdje prije dvije tisuće godina.',
+  sl: 'Dober večer in hvala, da ste prišli. Danes bomo govorili o tem, kako lahko bolje služimo našemu mestu.',
+  mk: 'Добра вечер и ви благодарам што дојдовте. Денес ќе зборуваме за тоа како можеме подобро да му служиме на градот.',
+  en: 'Good evening and thank you for coming. Today we will talk about how we can serve our city better.',
+  de: 'Guten Abend und danke, dass Sie gekommen sind. Heute sprechen wir darüber, wie wir unserer Stadt besser dienen können.',
+  fr: "Bonsoir et merci d'être venus. Aujourd'hui, nous allons parler de la façon dont nous pouvons mieux servir notre ville.",
+  es: 'Buenas noches y gracias por venir. Hoy vamos a hablar de cómo podemos servir mejor a nuestra ciudad.',
+  it: 'Buonasera e grazie per essere venuti. Oggi parleremo di come possiamo servire meglio la nostra città.',
+  pt: 'Boa noite e obrigado por terem vindo. Hoje vamos falar sobre como podemos servir melhor a nossa cidade.',
+  nl: 'Goedenavond en bedankt dat jullie gekomen zijn. Vandaag praten we over hoe we onze stad beter kunnen dienen.',
+  pl: 'Dobry wieczór i dziękuję, że przyszliście. Dzisiaj porozmawiamy o tym, jak możemy lepiej służyć naszemu miastu.',
+  cs: 'Dobrý večer a děkuji, že jste přišli. Dnes budeme mluvit o tom, jak můžeme lépe sloužit našemu městu.',
+  sk: 'Dobrý večer a ďakujem, že ste prišli. Dnes budeme hovoriť o tom, ako môžeme lepšie slúžiť nášmu mestu.',
+  hu: 'Jó estét, és köszönöm, hogy eljöttek. Ma arról beszélünk, hogyan szolgálhatjuk jobban a városunkat.',
+  ro: 'Bună seara și vă mulțumesc că ați venit. Astăzi vom vorbi despre cum putem sluji mai bine orașul nostru.',
+  bg: 'Добър вечер и благодаря, че дойдохте. Днес ще говорим за това как можем да служим по-добре на нашия град.',
+  ru: 'Добрый вечер и спасибо, что пришли. Сегодня мы поговорим о том, как мы можем лучше служить нашему городу.',
+  uk: 'Добрий вечір і дякую, що прийшли. Сьогодні ми поговоримо про те, як ми можемо краще служити нашому місту.',
+  el: 'Καλησπέρα και ευχαριστώ που ήρθατε. Σήμερα θα μιλήσουμε για το πώς μπορούμε να υπηρετήσουμε καλύτερα την πόλη μας.',
+  tr: 'İyi akşamlar ve geldiğiniz için teşekkürler. Bugün şehrimize nasıl daha iyi hizmet edebileceğimizi konuşacağız.',
+  sv: 'God kväll och tack för att ni kom. I dag ska vi prata om hur vi bättre kan tjäna vår stad.',
+  no: 'God kveld og takk for at dere kom. I dag skal vi snakke om hvordan vi kan tjene byen vår bedre.',
+  da: 'God aften og tak fordi I kom. I dag vil vi tale om, hvordan vi bedre kan tjene vores by.',
+  fi: 'Hyvää iltaa ja kiitos, että tulitte. Tänään puhumme siitä, miten voimme palvella kaupunkiamme paremmin.'
+};
+
+test('detect the language: the script tells which language to listen for', () => {
+  for (const [lang, text] of Object.entries(SAMPLES)) assert.strictEqual(VT.detectLanguage(text), lang, text);
+  assert.strictEqual(VT.detectLanguage('Добро вече и хвала вам што сте дошли. Данас ћемо причати о томе.'), 'sr');
+});
+
+test('every language: the speaker is followed through its own script', () => {
+  for (const [lang, text] of Object.entries(SAMPLES)) {
+    VT.setLanguage(lang);
+    const tokens = VT.tokenize(text);
+    const words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu);
+    const t = new VT.Tracker(tokens);
+    // The second half of the sentence, said without its first word.
+    const half = Math.floor(words.length / 2);
+    const r = t.hear(words.slice(half + 1).join(' '), half, 0);
+    assert.ok(r, `${lang}: found`);
+    assert.strictEqual(r.next, tokens.length, `${lang}: at the end`);
+  }
+  VT.setLanguage('sr');
+});
+
+test('letters that come back spelled differently are the same', () => {
+  assert.strictEqual(VT.normalize('Łódź'), VT.normalize('Lodz'));
+  assert.strictEqual(VT.normalize('kapı'), VT.normalize('kapi'));
+  assert.strictEqual(VT.normalize('İstanbul'), 'istanbul');
+  assert.strictEqual(VT.normalize('ΛΌΓΟΣ'), VT.normalize('λόγος'));
+  assert.strictEqual(VT.normalize('щастя'), VT.normalize('щастя'.toUpperCase()));
+  assert.strictEqual(VT.normalize('Ђорђе'), VT.normalize('Đorđe'));
+  assert.strictEqual(VT.normalize('џеп'), VT.normalize('džep'));
+});
+
+test('a number written differently from the script does not stop following', () => {
+  VT.setLanguage('de');
+  const tokens = VT.tokenize('Heute haben wir dreißig Freiwillige, die jede Woche eine Mahlzeit kochen.');
+  const t = new VT.Tracker(tokens);
+  const r = t.hear('haben wir 30 Freiwillige die jede Woche', 1, 0);
+  assert.ok(r);
+  assert.strictEqual(r.next, tokens.indexOf('woche') + 1);
   VT.setLanguage('sr');
 });

@@ -15,7 +15,7 @@
     а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'dj', е: 'e', ж: 'z', з: 'z', и: 'i', ј: 'j', к: 'k',
     л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'c', у: 'u',
     ф: 'f', х: 'h', ц: 'c', ч: 'c', џ: 'dz', ш: 's', й: 'j', ы: 'y', э: 'e', ю: 'ju', я: 'ja', ё: 'e',
-    ь: '', ъ: '', ѓ: 'g', ќ: 'k', ѕ: 'dz', і: 'i', ї: 'ji', є: 'je', ґ: 'g'
+    ь: '', ъ: '', ѓ: 'g', ќ: 'k', ѕ: 'dz', і: 'i', ї: 'ji', є: 'je', ґ: 'g', щ: 'sc'
   };
 
   // One spelling for every way a word can come back: Latin or Cyrillic,
@@ -33,7 +33,67 @@
   let numberLanguage = 'sr';
 
   function setLanguage(lang) {
-    numberLanguage = lang === 'en' ? 'en' : ['sr', 'hr', 'bs', 'mk', 'sl', 'auto'].includes(lang) ? 'sr' : '';
+    numberLanguage = lang === 'en' ? 'en' : ['sr', 'hr', 'bs', 'mk', 'sl'].includes(lang) ? 'sr' : '';
+  }
+
+  // The language a script is written in, for "Detect the language": the
+  // speaker reads the script, so its language is the one to listen for.
+  // Letters only some alphabets have decide first, then the commonest words.
+  const COMMON = {
+    sr: 'je i da se u na za su od ne sa koji kako što ali smo ćemo hvala danas vam bio bilo jer će ovo ili kao samo',
+    hr: 'je i da se u na za su od ne sa koji kako što tko ali smo ćemo hvala danas vam bio bilo jer će ovo ili kao samo tisuću',
+    sl: 'je in da se v na za so od ne s ki kako kaj ali smo bomo hvala danes vam bil bilo ker bo to ali kot samo',
+    en: 'the and to of a in is that it for you we this with on are be have was our will',
+    de: 'der die und das ist nicht ich wir sie zu den mit ein eine es auf für dass sich auch',
+    fr: 'le la les et de des est un une que nous vous pour dans qui pas sur ce avec il',
+    es: 'el la los las y de que en un una es por para con no se del lo nos su hoy muy pero cómo nuestra nuestro',
+    it: 'il la le e di che è un una per non con sono del della gli ci si questo',
+    pt: 'o a os as e de que em um uma é para com não do da nos se mais por hoje muito mas nossa nosso você',
+    nl: 'de het en een van is dat in niet ik we je zijn voor met op ook die',
+    pl: 'i w nie na się jest to że z do jak co ale tak dla od jesteśmy już',
+    cs: 'a je v se na to že s jsou do ale jak tak co jsme pro od které',
+    sk: 'a je v sa na to že s sú do ale ako tak čo sme pre od ktoré',
+    hu: 'a az és hogy nem egy is van ez meg de azt el már csak mint',
+    ro: 'și în de la a că este nu cu un o pe care sunt mai pentru',
+    tr: 've bir bu da de için ile çok ne gibi daha ama olarak var ben biz',
+    sv: 'och att det som en är på för med av till inte jag vi har den',
+    no: 'og i det som en er på for med av til ikke jeg vi har den dere noe kveld meg deg seg',
+    da: 'og i det som en er på for med af til ikke jeg vi har den jer nogle aften mig dig sig',
+    fi: 'ja on että ei se hän ole me te mutta kun niin myös tämä joka'
+  };
+  const COMMON_SETS = {};
+  for (const [lang, list] of Object.entries(COMMON)) COMMON_SETS[lang] = new Set(list.split(' '));
+
+  function detectLanguage(text) {
+    const t = String(text || '').toLowerCase();
+    const count = (re) => (t.match(re) || []).length;
+    const letters = count(/\p{L}/gu) || 1;
+    if (count(/[α-ωάέήίόύώ]/g) / letters > 0.3) return 'el';
+    if (count(/[а-яёђћџљњјѓќѕіїєґ]/g) / letters > 0.3) {
+      if (count(/[ѓќѕ]/g)) return 'mk';
+      if (count(/[ђћџљњј]/g)) return 'sr';
+      if (count(/[іїєґ]/g)) return 'uk';
+      if (count(/[ыэё]/g)) return 'ru';
+      return count(/ъ/g) / letters > 0.01 ? 'bg' : 'ru';
+    }
+    const words = t.match(/\p{L}+/gu) || [];
+    let best = 'en';
+    let bestScore = 0;
+    for (const [lang, set] of Object.entries(COMMON_SETS)) {
+      let score = 0;
+      for (const w of words) if (set.has(w)) score += 1;
+      if (score > bestScore) { best = lang; bestScore = score; }
+    }
+    // Letters that settle close neighbours.
+    if (['sr', 'hr', 'sl', 'cs', 'sk', 'pl'].includes(best)) {
+      if (count(/[ąęłńśźż]/g)) return 'pl';
+      if (count(/[ěřů]/g)) return 'cs';
+      if (count(/[ľĺŕô]/g)) return 'sk';
+      if (count(/đ/g) || best === 'sr' || best === 'hr') return /\b(tko|tisuć|kruh|sveučilišt)/.test(t) || count(/ije/g) / Math.max(1, words.length) > 0.04 ? 'hr' : 'sr';
+    }
+    if (['es', 'pt'].includes(best) && (count(/ñ/g) || count(/[ãõç]/g))) return count(/ñ/g) >= count(/[ãõç]/g) ? 'es' : 'pt';
+    if (['no', 'da'].includes(best) && count(/æ|ø/g) === 0 && count(/ä|ö/g)) return 'sv';
+    return best;
   }
 
   function under1000(n, en) {
@@ -71,7 +131,9 @@
     let w = String(word).toLowerCase();
     w = w.replace(/[Ѐ-ӿ]/g, (ch) => (ch in CYRILLIC ? CYRILLIC[ch] : ch));
     w = w.replace(/đ/g, 'dj').normalize('NFD').replace(/[̀-ͯ]/g, '');
-    w = w.replace(/ß/g, 'ss').replace(/[æ]/g, 'ae').replace(/[ø]/g, 'o');
+    w = w.replace(/ß/g, 'ss').replace(/[æ]/g, 'ae').replace(/[ø]/g, 'o').replace(/ł/g, 'l').replace(/ı/g, 'i').replace(/œ/g, 'oe');
+    // Greek final sigma is the same letter.
+    w = w.replace(/ς/g, 'σ');
     return w.replace(/[^\p{L}\p{N}]+/gu, '');
   }
 
@@ -119,6 +181,8 @@
   // reading line; heard: normalized words just recognized (newest last).
   // Returns { next, matched, score } where next is the index of the word that
   // comes after the last one spoken, or null when it is not sure.
+  const NUMBER = /^\d+$/;
+
   function locate(script, current, heard, options) {
     const o = Object.assign({}, DEFAULTS, options);
     const words = heard.slice(-o.tail);
@@ -142,8 +206,12 @@
         let s = 0;
         let c = 0;
         if (sim > 0 && prevScore[j - 1] + 1 + sim > s) { s = prevScore[j - 1] + 1 + sim; c = prevCount[j - 1] + 1; }
-        if (prevScore[j] - 0.9 > s) { s = prevScore[j] - 0.9; c = prevCount[j]; }     // a word heard but not in the script
-        if (score[j - 1] - 0.6 > s) { s = score[j - 1] - 0.6; c = count[j - 1]; }    // a script word skipped
+        // A number neither spelled out nor found costs little: Whisper and
+        // the script may write it differently in any language.
+        const extra = NUMBER.test(words[i - 1]) ? 0.2 : 0.9;
+        const skip = NUMBER.test(script[lo + j - 1]) ? 0.2 : 0.6;
+        if (prevScore[j] - extra > s) { s = prevScore[j] - extra; c = prevCount[j]; }     // a word heard but not in the script
+        if (score[j - 1] - skip > s) { s = score[j - 1] - skip; c = count[j - 1]; }    // a script word skipped
         score[j] = s;
         count[j] = c;
         // Only alignments that reach the newest heard words say where the
@@ -186,11 +254,11 @@
     let text = '';
     const owner = [];
     for (let w = lo; w < hi; w++) {
-      const f = fold(script[w]);
+      const f = fold(script[w]).replace(/\d+/g, '');
       text += f;
       for (let k = 0; k < f.length; k++) owner.push(w);
     }
-    let said = heard.map(fold).join('');
+    let said = heard.map(fold).join('').replace(/\d+/g, '');
     if (said.length > o.tailChars) said = said.slice(-o.tailChars);
     const H = said.length;
     const C = text.length;
@@ -251,6 +319,7 @@
       this.tokens = tokens;
       this.o = Object.assign({ confirmWithin: 6000, sure: 6 }, options);
       this.candidate = null;
+      this.back = null;
     }
 
     // current: word at the reading line; heard: the recognized text.
@@ -259,7 +328,15 @@
       const heard = tokenize(text);
       const n = this.tokens.length;
       const near = follow(this.tokens, current, heard);
-      if (near) { this.candidate = null; return { next: near.next, jump: false }; }
+      if (near && near.next >= current - 3) { this.candidate = this.back = null; return { next: near.next, jump: false }; }
+      if (near) {
+        // Back a little: a speaker who repeats a phrase, or Whisper repeating
+        // its prompt. Only the same place heard twice moves it back.
+        const b = this.back;
+        if (b && now - b.at <= this.o.confirmWithin && Math.abs(near.next - b.next) <= 4) { this.back = null; return { next: near.next, jump: false }; }
+        this.back = { next: near.next, at: now };
+        return null;
+      }
       const anywhere = follow(this.tokens, current, heard, {
         behind: n, ahead: n, far: 0, farWords: 4, minWords: 4, farQuality: 0.8, minScore: 24
       });
@@ -283,5 +360,14 @@
     }
   }
 
-  return { normalize, tokenize, similarity, locate, locateLetters, follow, fold, Tracker, setLanguage, spellNumber };
+  // Whisper given the script before the speaker's place as its prompt may
+  // repeat that prompt instead of hearing new words. Text that is wholly part
+  // of the prompt says nothing new and is dropped.
+  function echoes(text, prompt) {
+    const said = tokenize(text).map(fold).join('');
+    if (!said) return true;
+    return tokenize(prompt).map(fold).join('').includes(said);
+  }
+
+  return { echoes, normalize, tokenize, similarity, locate, locateLetters, follow, fold, Tracker, setLanguage, spellNumber, detectLanguage };
 });

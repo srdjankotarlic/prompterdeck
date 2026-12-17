@@ -6,7 +6,8 @@
 //   VOICE_AUDIO=speech.wav VOICE_LAST_WORD=mirno node scripts/voice-check.cjs
 //
 // The recording should read the start of VOICE_SCRIPT and then go silent.
-// PROMPTLINE_MODELS_DIR keeps the downloaded model between runs.
+// PROMPTLINE_MODELS_DIR keeps the downloaded model between runs; VOICE_MODEL
+// picks it (best, better, standard).
 // VOICE_SKIPPED_FROM and VOICE_SKIPPED_TO name the first and last word of
 // text the speaker skips: the reading line may pass over it (a smooth move)
 // but must not stay there, and the words to say next must light up.
@@ -39,10 +40,10 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
     const control = await app.firstWindow();
     await control.waitForSelector('#script');
     await control.evaluate((text) => window.promptline.command('script', { title: 'Voice check', text }), SCRIPT);
-    await control.evaluate((lang) => window.promptline.command('settings', { speed: 5, speechLanguage: lang }), process.env.VOICE_LANG || 'sr');
+    await control.evaluate(([lang, model]) => window.promptline.command('settings', { speed: 5, speechLanguage: lang, speechModel: model }), [process.env.VOICE_LANG || 'sr', process.env.VOICE_MODEL || 'best']);
     await control.check('#wordFollow');
     const started = Date.now();
-    await control.waitForFunction(() => document.querySelector('#speechState').textContent === 'Ready', null, { timeout: 600000, polling: 500 });
+    await control.waitForFunction(() => document.querySelector('#speechState').textContent.startsWith('Ready'), null, { timeout: 600000, polling: 500 });
     check(true, `speech recognition is ready (${Math.round((Date.now() - started) / 1000)} s, includes the first download)`);
     const preview = control.frames().find((f) => f.url().includes('role=preview'));
     // What Whisper heard, printed for the record.

@@ -240,7 +240,8 @@ const SHORTCUTS = [
   ['Control+Alt+Shift+Right', 'nextSection', 'Next section'],
   ['Control+Alt+Shift+Left', 'prevSection', 'Previous section'],
   ['Control+Alt+Shift+Home', 'top', 'Back to top'],
-  ['Control+Alt+Shift+L', 'lockOverlay', 'Lock / unlock the floating prompter']
+  ['Control+Alt+Shift+L', 'lockOverlay', 'Lock / unlock the floating prompter'],
+  ['Control+Alt+Shift+M', 'overlayNextScreen', 'Move the floating prompter to the next screen']
 ];
 
 let shortcutsOn = false;
@@ -253,6 +254,7 @@ function registerShortcuts() {
     try {
       globalShortcut.register(accel, () => {
         if (cmd === 'lockOverlay') hub.command('settings', { clickThrough: !hub.settings.clickThrough });
+        else if (cmd === 'overlayNextScreen') overlayNextScreen();
         else hub.command(cmd);
       });
     } catch (err) { console.error('Shortcut not available', accel, err.message); }
@@ -265,19 +267,55 @@ function applyOverlaySettings() {
   overlayWin.setContentProtection(hub.settings.hideFromCapture);
 }
 
+// The screen for the floating prompter: the one picked in its card, else the
+// screen Control is on (where the webcam usually is).
+function overlayDisplay(displayId) {
+  const all = screen.getAllDisplays();
+  return all.find((d) => d.id === Number(hub.settings.overlayDisplay)) ||
+    (controlWin && !controlWin.isDestroyed() && screen.getDisplayMatching(controlWin.getBounds())) ||
+    all.find((d) => d.id === Number(displayId)) ||
+    screen.getPrimaryDisplay();
+}
+
+const inside = (b, d) => b && b.x >= d.bounds.x && b.x < d.bounds.x + d.bounds.width && b.y >= d.bounds.y && b.y < d.bounds.y + d.bounds.height;
+
+// Just below the webcam: top centre of the work area, or the size it had.
+function overlayBounds(display, size) {
+  const wa = display.workArea;
+  const width = Math.min(size ? size.width : 900, wa.width, size ? wa.width : Math.round(wa.width * 0.6));
+  const height = Math.min(size ? size.height : 260, wa.height, size ? wa.height : Math.round(wa.height * 0.3));
+  return { x: Math.round(wa.x + (wa.width - width) / 2), y: wa.y + 8, width, height };
+}
+
+// Moves an open floating prompter when the screen picked in its card changes.
+let overlayScreenSetting = null;
+function moveOverlay() {
+  if (overlayScreenSetting === hub.settings.overlayDisplay) return;
+  overlayScreenSetting = hub.settings.overlayDisplay;
+  if (!overlayWin || overlayWin.isDestroyed()) return;
+  const display = overlayDisplay(0);
+  const now = overlayWin.getBounds();
+  if (screen.getDisplayMatching(now).id === display.id) return;
+  const saved = readJson(overlayFile(), null);
+  overlayWin.setBounds(inside(saved, display) ? saved : overlayBounds(display, now));
+}
+
+// The next screen in order, for the shortcut and the remote.
+function overlayNextScreen() {
+  const all = screen.getAllDisplays();
+  if (all.length < 2) return;
+  const now = overlayWin && !overlayWin.isDestroyed() ? screen.getDisplayMatching(overlayWin.getBounds()) : overlayDisplay(0);
+  const i = all.findIndex((d) => d.id === now.id);
+  hub.command('settings', { overlayDisplay: all[(i + 1) % all.length].id });
+  if (!overlayWin || overlayWin.isDestroyed()) openOverlay(0, { inactive: true });
+}
+
 function openOverlay(displayId, { inactive = false } = {}) {
   if (overlayWin && !overlayWin.isDestroyed()) { if (!inactive) overlayWin.focus(); return; }
-  const all = screen.getAllDisplays();
-  // The webcam is usually on the screen the operator works on: the one with Control.
-  const display = (controlWin && !controlWin.isDestroyed() && screen.getDisplayMatching(controlWin.getBounds())) ||
-    all.find((d) => d.id === Number(displayId)) || screen.getPrimaryDisplay();
-  const wa = display.workArea;
+  overlayScreenSetting = hub.settings.overlayDisplay;
+  const display = overlayDisplay(displayId);
   const saved = readJson(overlayFile(), null);
-  const width = Math.min(900, Math.round(wa.width * 0.6));
-  const height = Math.min(260, Math.round(wa.height * 0.3));
-  // Just below the webcam: top centre of the screen.
-  let bounds = { x: Math.round(wa.x + (wa.width - width) / 2), y: wa.y + 8, width, height };
-  if (saved && all.some((d) => saved.x >= d.bounds.x && saved.x < d.bounds.x + d.bounds.width && saved.y >= d.bounds.y && saved.y < d.bounds.y + d.bounds.height)) bounds = saved;
+  const bounds = inside(saved, display) ? saved : overlayBounds(display, null);
   overlayWin = new BrowserWindow({
     ...bounds,
     minWidth: 240,
@@ -297,7 +335,14 @@ function openOverlay(displayId, { inactive = false } = {}) {
   overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   overlayWin.loadURL(`http://127.0.0.1:${port}/prompter?role=overlay`);
   overlayWin.once('ready-to-show', () => { applyOverlaySettings(); overlayWin.showInactive(); });
-  const remember = () => { if (overlayWin && !overlayWin.isDestroyed()) writeJson(overlayFile(), overlayWin.getBounds()); };
+  const remember = () => {
+    if (!overlayWin || overlayWin.isDestroyed()) return;
+    const b = overlayWin.getBounds();
+    writeJson(overlayFile(), b);
+    // Dragged to another screen by hand: the card shows that screen.
+    const there = screen.getDisplayMatching(b).id;
+    if (there !== overlayDisplay(0).id) { overlayScreenSetting = there; hub.command('settings', { overlayDisplay: there }); }
+  };
   overlayWin.on('moved', remember);
   overlayWin.on('resized', remember);
   overlayWin.webContents.on('before-input-event', (event, input) => {
@@ -455,7 +500,7 @@ app.whenReady().then(async () => {
     script: saved || { title: 'Welcome to PrompterDeck', text: SAMPLE_SCRIPT },
     onChange: (what) => {
       if (what !== 'transport' && what !== 'master') persist();
-      if (what === 'settings') { applyOverlaySettings(); registerShortcuts(); applyOutputArea(); applySpeech(); }
+      if (what === 'settings') { applyOverlaySettings(); moveOverlay(); registerShortcuts(); applyOutputArea(); applySpeech(); }
       if (!presentations) return;
       if (what === 'script') presentations.scriptChanged();
       else if (what === 'settings') presentations.settingsChanged();

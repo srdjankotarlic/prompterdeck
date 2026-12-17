@@ -11,10 +11,20 @@
   last few seconds again and again, and sends the words it heard to the hub.
   The prompter finds those words in the script (see voice-track.js).
 -->
+<script src="/ui/voice-track.js"></script>
 <script type="module">
 import { pipeline, env } from '/vendor/transformers.min.js';
 
-const MODEL = 'onnx-community/whisper-base';
+// Three models, best first. "best" needs a graphics card (WebGPU with 16-bit
+// floats); without one it falls back to "better", which also runs on the
+// processor alone. Measured on an M1 Pro: best about 1.6 s a pass, better
+// 0.8 s, standard 0.4 s.
+const MODELS = {
+  best: { id: 'onnx-community/whisper-large-v3-turbo', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4f16' }, size: '1.5 GB' },
+  better: { id: 'onnx-community/whisper-small', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' }, size: '410 MB',
+    cpu: { device: 'wasm', dtype: 'q8', size: '250 MB' } },
+  standard: { id: 'onnx-community/whisper-base', device: 'wasm', dtype: 'q8', size: '80 MB' }
+};
 const WINDOW_SECONDS = 4;       // audio heard again on every pass
 const MIN_NEW_SECONDS = 0.35;   // new audio needed before the next pass
 const SILENCE = 0.008;          // below this level nothing is sent
@@ -28,6 +38,9 @@ const LANGUAGES = {
 let ws = null;
 let settings = null;
 let playing = false;
+let scriptText = '';
+let context = '';   // the script just before the speaker's place (from the prompter)
+let loadedModel = null;
 const send = (cmd, value) => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ cmd, value })); };
 const status = (state, extra = {}) => send('speech', { state, ...extra });
 
@@ -35,7 +48,12 @@ function connect() {
   ws = new WebSocket(`ws://${location.host}/ws?role=speech`);
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.type === 'state') { settings = msg.settings; playing = msg.transport.playing; }
+    if (msg.type === 'state') {
+      settings = msg.settings; playing = msg.transport.playing; scriptText = msg.script ? msg.script.text : scriptText;
+      // Another model was chosen: start again with it.
+      if (loadedModel && settings.speechModel !== loadedModel.choice) location.reload();
+    }
+    if (msg.type === 'context') context = msg.text;
   };
   ws.onclose = () => setTimeout(connect, 1000);
 }
@@ -69,13 +87,43 @@ function progress(p) {
   if (total) status('loading', { progress: loaded / total });
 }
 
+// Waits for the first state from the hub: it says which model to use.
+while (!settings) await new Promise((r) => setTimeout(r, 50));
+
+async function hasGpu() {
+  try {
+    const adapter = navigator.gpu && await navigator.gpu.requestAdapter();
+    return Boolean(adapter && adapter.features.has('shader-f16'));
+  } catch { return false; }
+}
+
 let asr;
+const wanted = MODELS[settings.speechModel] ? settings.speechModel : 'best';
+let choice = wanted;
+const gpu = await hasGpu();
+if (choice === 'best' && !gpu) choice = 'better';
+const model = MODELS[choice].cpu && !gpu ? { ...MODELS[choice], ...MODELS[choice].cpu } : MODELS[choice];
 try {
   status('loading', { progress: 0 });
-  asr = await pipeline('automatic-speech-recognition', MODEL, { dtype: 'q8', device: 'wasm', progress_callback: progress });
+  env.backends.onnx.wasm.proxy = model.device === 'wasm';
+  asr = await pipeline('automatic-speech-recognition', model.id, { dtype: model.dtype, device: model.device, progress_callback: progress });
+  loadedModel = { choice: wanted, actual: choice };
 } catch (err) {
-  status('error', { message: `Could not load speech recognition: ${err.message}. The first start needs the internet to download the model (about 80 MB).` });
+  status('error', { message: `Could not load speech recognition: ${err.message}. The first start needs the internet to download the model (about ${model.size}).` });
   throw err;
+}
+const tokenizer = asr.tokenizer;
+const tokenId = (t) => tokenizer.model.tokens_to_ids.get(t);
+
+// Whisper with the script as its prompt: told what was just read, it spells
+// names and words as the script does and keeps the script's alphabet.
+async function transcribe(audio, code, context) {
+  const features = (await asr.processor(audio)).input_features;
+  const start = [tokenId('<|startoftranscript|>'), tokenId(`<|${code}|>`), tokenId('<|transcribe|>'), tokenId('<|notimestamps|>')].filter((t) => t !== undefined);
+  const prompt = context ? [tokenId('<|startofprev|>'), ...tokenizer.encode(` ${context}`, { add_special_tokens: false }).slice(-60)] : [];
+  const out = await asr.model.generate({ inputs: features, decoder_input_ids: [[...prompt, ...start]], max_new_tokens: 48, no_repeat_ngram_size: 3 });
+  const ids = out.tolist()[0].slice(prompt.length + start.length).map(Number);
+  return tokenizer.decode(ids, { skip_special_tokens: true }).trim();
 }
 
 // Microphone at 16 kHz, kept in a ring buffer of the last seconds.
@@ -111,7 +159,7 @@ node.port.onmessage = (e) => {
   written += input.length;
 };
 source.connect(node);
-status('ready');
+status('ready', { model: choice });
 setInterval(() => {
   const now = settings && settings.wordFollow && performance.now() - lastLoud < 600;
   if (now !== talking) { talking = now; send('voice', talking); }
@@ -128,10 +176,13 @@ function level(samples) {
   for (const v of samples) sum += v * v;
   return Math.sqrt(sum / Math.max(1, samples.length));
 }
-// Whisper invents text on silence and music; such lines are dropped.
-const NOISE = /^\s*[[(*♪].*[\])*♪]\s*$|^\s*(hvala( vam)? (na pažnji|što ste gledali)|thank you\.?|thanks for watching\.?|you)\s*$/i;
+// Whisper invents text on silence and music, often subtitle credits from
+// the videos it learned from; such lines are dropped.
+const NOISE = /^\s*[[(*♪].*[\])*♪]\s*$|^\s*(hvala( vam)? (na pažnji|što ste gledali)|thank you\.?|thanks for watching\.?|you|danke\.?|merci\.?|gracias\.?|grazie\.?|obrigad[oa]\.?|спасибо\.?|дякую\.?|продолжение следует\.*)\s*$|amara\.org|субтитр|subtit|untertitel|napisy|titulky|titlovi|sous-titr|ondertitel|tekstitys|undertekst|legendas|Υπότιτλοι|altyaz/i;
 
 let lastAt = 0;
+let passMs = 0;
+let passes = 0;
 async function loop() {
   for (;;) {
     if (!settings || !settings.wordFollow || !playing || written - lastAt < MIN_NEW_SECONDS * rate) {
@@ -142,11 +193,16 @@ async function loop() {
     const audio = lastSeconds(WINDOW_SECONDS);
     if (level(audio.subarray(Math.max(0, audio.length - Math.round(1.2 * rate)))) < SILENCE) continue;
     if (ctx.sampleRate !== 16000) { status('error', { message: 'The microphone cannot run at 16 kHz.' }); return; }
-    const language = LANGUAGES[settings.speechLanguage];
+    // "Detect the language" listens for the language the script is in.
+    const code = settings.speechLanguage === 'auto' ? VoiceTrack.detectLanguage(scriptText) : settings.speechLanguage;
+    const prompted = context;
     try {
-      const r = await asr(audio, { ...(language ? { language } : {}), task: 'transcribe', max_new_tokens: 48, no_repeat_ngram_size: 3 });
-      const text = (r && r.text || '').trim();
-      if (text && !NOISE.test(text)) send('heard', text);
+      const began = performance.now();
+      const text = await transcribe(audio, LANGUAGES[code] ? code : 'en', prompted);
+      // How long a pass takes, shown in Control.
+      passMs = passMs ? passMs * 0.8 + (performance.now() - began) * 0.2 : performance.now() - began;
+      if (++passes % 5 === 0) status('ready', { model: choice, ms: Math.round(passMs) });
+      if (text && !NOISE.test(text) && !(prompted && VoiceTrack.echoes(text, prompted))) send('heard', text);
     } catch (err) {
       console.error(err);
       await new Promise((res) => setTimeout(res, 500));

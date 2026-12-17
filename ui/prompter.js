@@ -37,6 +37,8 @@
   let sectionCache = null;  // section positions; reset when the layout changes
   let atSlideEnd = false;
   let wordCache = null;     // spoken words of the script and where they are
+  let wordLanguage = null;  // the language setting wordCache was made for
+  let contextIndex = -1;    // the place last given to the speech page
   let voiceTarget = null;   // where following the speaker's words is heading
   let voiceAnchor = null;   // the last place confirmed by recognized words
   let voiceAnchorAt = 0;
@@ -103,6 +105,7 @@
     stage.style.transform = `scale(${sx}, ${sy})`;
     sectionCache = null;
     wordCache = null;
+    contextIndex = -1;
     voiceTarget = null;
     glide = null;
     voiceAnchor = null;
@@ -115,6 +118,7 @@
       (blocks.length ? '<p class="end">— END —</p>' : '');
     sectionCache = null;
     wordCache = null;
+    contextIndex = -1;
     voiceTarget = null;
     glide = null;
     voiceAnchor = null;
@@ -151,7 +155,9 @@
   // is often what the speaker reads), without cues and the end mark.
   function words() {
     if (wordCache) return wordCache;
-    VoiceTrack.setLanguage(settings ? settings.speechLanguage : 'sr');
+    const lang = settings ? settings.speechLanguage : 'sr';
+    VoiceTrack.setLanguage(lang === 'auto' ? VoiceTrack.detectLanguage(scriptText) : lang);
+    wordLanguage = lang;
     const list = [];
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.parentElement.closest('.cue, .end') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
@@ -195,11 +201,27 @@
     return lo;
   }
 
+  // Whisper hears better when it knows what was just read: the master sends
+  // the script words before the speaker's place to the speech page.
+  function sendContext() {
+    if (!isMaster || !settings || !settings.wordFollow) return;
+    if (wordCache && wordLanguage !== settings.speechLanguage) wordCache = null;
+    const list = words().list;
+    if (!list.length) return;
+    const i = glide ? wordAtPosition(glide.to) : voiceAnchor === null ? wordAtReadingLine() : wordAtPosition(voiceAnchor);
+    if (i === contextIndex) return;
+    contextIndex = i;
+    const text = list.slice(Math.max(0, i - 30), i).map((w) => w.node.data.slice(w.start, w.end)).join(' ');
+    send('context', text);
+  }
+  setInterval(sendContext, 300);
+
   function heard(text) {
     if (!isMaster || !settings || !settings.wordFollow || !playing) return;
     // Right after the operator moved the text, the recognizer still holds
     // words said before: they must not pull the text back.
     if (performance.now() < voiceQuietUntil) return;
+    if (wordCache && wordLanguage !== settings.speechLanguage) wordCache = null;
     const w = words();
     if (!w.tokens.length) return;
     // The place is searched around the last confirmed place, not around
@@ -283,7 +305,7 @@
     voiceLimit = pos;
     voiceAnchorAt = voiceSeenAt = performance.now();
     voiceQuietUntil = performance.now() + 3000;
-    if (tracker) tracker.candidate = null;
+    if (tracker) tracker.candidate = tracker.back = null;
   }
 
   function wordAtPosition(p) {

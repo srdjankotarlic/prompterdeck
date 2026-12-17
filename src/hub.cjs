@@ -43,16 +43,22 @@ const DEFAULT_SETTINGS = Object.freeze({
   slideTitles: true,
   showOpens: 'none',
   outputDisplay: 0,
+  // Screen for the floating prompter; 0 means the screen Control is on.
+  overlayDisplay: 0,
   // Part of the chosen screen the prompter covers: 'right' sits over the notes
   // in PowerPoint's Presenter View and leaves the slide previews visible.
   outputArea: 'full',
   // Follow the speaker word by word (Whisper on this computer).
   wordFollow: false,
-  speechLanguage: 'sr'
+  speechLanguage: 'sr',
+  // Recognition model: best (large-v3-turbo, needs a graphics card), better
+  // (small) or standard (base, runs everywhere).
+  speechModel: 'best'
 });
 
 const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];
 const SHOW_OPENS = ['none', 'output', 'overlay'];
+const SPEECH_MODELS = ['best', 'better', 'standard'];
 const OUTPUT_AREAS = ['full', 'right', 'left', 'top', 'bottom'];
 const SPEECH_LANGUAGES = ['auto', 'sr', 'hr', 'bs', 'sl', 'mk', 'en', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'cs', 'sk', 'hu', 'ro', 'bg', 'ru', 'uk', 'el', 'tr', 'sv', 'no', 'da', 'fi'];
 
@@ -86,10 +92,11 @@ function cleanSettings(input, base = DEFAULT_SETTINGS) {
     else if (typeof def === 'boolean') out[key] = Boolean(input[key]);
     else if (key === 'align') out[key] = ['left', 'center'].includes(input[key]) ? input[key] : def;
     else if (key === 'font') out[key] = FONTS.includes(input[key]) ? input[key] : def;
+    else if (key === 'speechModel') out[key] = SPEECH_MODELS.includes(input[key]) ? input[key] : def;
     else if (key === 'speechLanguage') out[key] = SPEECH_LANGUAGES.includes(input[key]) ? input[key] : def;
     else if (key === 'outputArea') out[key] = OUTPUT_AREAS.includes(input[key]) ? input[key] : def;
     else if (key === 'showOpens') out[key] = SHOW_OPENS.includes(input[key]) ? input[key] : def;
-    else if (key === 'outputDisplay') out[key] = Number.isSafeInteger(Number(input[key])) && Number(input[key]) >= 0 ? Number(input[key]) : def;
+    else if (key === 'outputDisplay' || key === 'overlayDisplay') out[key] = Number.isSafeInteger(Number(input[key])) && Number(input[key]) >= 0 ? Number(input[key]) : def;
     else if (/^#[0-9a-f]{6}$/i.test(String(input[key]))) out[key] = String(input[key]);
   }
   return out;
@@ -107,7 +114,7 @@ class Hub {
     };
     this.transport = { playing: false, fraction: 0, countdownUntil: 0, speaking: false, eta: 0 };
     // The speech recognizer: off, loading (with download progress), ready, error.
-    this.speech = { state: 'off', progress: 0, message: '' };
+    this.speech = { state: 'off', progress: 0, message: '', model: '', ms: 0 };
     this.presentation = { linked: null, following: false, watcher: 'off', showing: null, message: '', canUndo: false };
     this.clients = new Set();
     this.currentMaster = null;
@@ -241,6 +248,13 @@ class Hub {
         this.broadcast({ type: 'voice', speaking });
         return true;
       }
+      // The script just before the speaker's place, from the master: the
+      // speech page gives it to Whisper so it expects those words.
+      case 'context': {
+        if (from && from !== this.master()) return true;
+        this.broadcast({ type: 'context', text: String(value || '').slice(0, 1000) });
+        return true;
+      }
       // From the speech page on this computer (see server.cjs).
       case 'heard': {
         const text = String(value || '').slice(0, 2000);
@@ -252,7 +266,9 @@ class Hub {
         this.speech = {
           state: ['off', 'loading', 'ready', 'error'].includes(v.state) ? v.state : 'off',
           progress: Math.min(1, Math.max(0, Number(v.progress) || 0)),
-          message: String(v.message || '').slice(0, 300)
+          message: String(v.message || '').slice(0, 300),
+          model: ['best', 'better', 'standard'].includes(v.model) ? v.model : '',
+          ms: Math.max(0, Math.round(Number(v.ms) || 0))
         };
         this.broadcast({ type: 'speech', speech: this.speech });
         return true;
@@ -299,4 +315,4 @@ class Hub {
   }
 }
 
-module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS, OUTPUT_AREAS, SPEECH_LANGUAGES };
+module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS, OUTPUT_AREAS, SPEECH_LANGUAGES, SPEECH_MODELS };

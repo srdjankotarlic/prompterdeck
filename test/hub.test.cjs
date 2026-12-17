@@ -118,3 +118,22 @@ test('Play starts at once by default, also for settings saved with the old 3-sec
   const restarted = new Hub({ settings: upgraded.settings });
   assert.strictEqual(restarted.settings.countdown, 5);
 });
+
+test('floating prompter screen and recognition model are validated', () => {
+  assert.strictEqual(cleanSettings({}).overlayDisplay, 0);
+  assert.strictEqual(cleanSettings({ overlayDisplay: 2528732444 }).overlayDisplay, 2528732444);
+  assert.strictEqual(cleanSettings({ overlayDisplay: -1 }).overlayDisplay, 0);
+  assert.strictEqual(cleanSettings({}).speechModel, 'best');
+  assert.strictEqual(cleanSettings({ speechModel: 'standard' }).speechModel, 'standard');
+  assert.strictEqual(cleanSettings({ speechModel: 'huge' }).speechModel, 'best');
+});
+
+test('the script context for Whisper comes only from the master', () => {
+  const hub = new Hub();
+  const out = client('output'); const preview = client('preview'); const speech = client('speech');
+  hub.join(out); hub.join(preview); hub.join(speech);
+  hub.command('context', 'from the preview', preview);
+  assert.ok(!speech.inbox.some((m) => m.type === 'context'));
+  hub.command('context', 'dobro veče i hvala', out);
+  assert.deepStrictEqual(speech.inbox.at(-1), { type: 'context', text: 'dobro veče i hvala' });
+});
