@@ -1,20 +1,21 @@
 # PrompterDeck
 
-**Read your script while you look at the camera.** PrompterDeck is a teleprompter for Mac and Windows. It costs $4, paid once.
+**Read your script while you look at the camera.** PrompterDeck is a free teleprompter for Mac and Windows.
 
 ![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-hero.png)
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
-**[Get PrompterDeck on itch.io · $4](https://srdjankotarlic.itch.io/prompterdeck)** · or [sponsor on GitHub](https://github.com/sponsors/srdjankotarlic) (the $4 one-time tier) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
+**[Download for Windows](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Windows-Setup.exe)** · **[Download for Mac](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Mac.dmg)** · [All downloads](https://github.com/srdjankotarlic/prompterdeck/releases/latest) · [itch.io](https://srdjankotarlic.itch.io/prompterdeck) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
-One payment, no subscription, no account. Works offline. Windows 10/11 (64-bit) and Macs with Apple silicon (macOS 12 or newer).
+Free: no payment, no subscription, no account, no ads. Works offline. Windows 10/11 (64-bit) and Macs with Apple silicon (macOS 12 or newer).
 
 ## What it does
 
 - **PowerPoint speaker notes, automatically**: open or drop a `.pptx` and each slide's notes become a section. Turn on **Follow the slide show** and the prompter jumps to the notes of the slide on screen, waits at the end of each slide and loads the next presentation by itself, also when StageDeck runs the show. Save in PowerPoint and the notes update, with your PrompterDeck edits kept slide by slide.
 - **Big, clear text on any screen**: fullscreen on a second monitor, a TV or teleprompter glass, with mirror and vertical flip. Yellow arrows mark the line to read.
-- **Notes under your webcam**: a see-through floating prompter that stays on top during calls and recordings, with click-through. On Windows 10 (version 2004 or newer) and 11 it is hidden from screen sharing. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
+- **Notes under your webcam**: a see-through floating prompter that stays on top during calls and recordings, with click-through, on any screen you pick (Control+Alt/Option+Shift+M moves it to the next screen). On Windows 10 (version 2004 or newer) and 11 it is hidden from screen sharing. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
+- **Follows your words**: speech recognition on this computer keeps the next words on the reading line and follows you when you skip around, in 26 languages (see below).
 - **Scrolls when you speak**: voice-activated scrolling waits when you pause. It listens to your voice level only, offline, so any language works.
 - **Phone remote**: scan the QR code with a phone on the same Wi-Fi. Nothing to install.
 - **Clickers, keyboard and global shortcuts**: Page Down / Page Up jump between sections, B or . play and pause, and Ctrl+Alt/Option+Shift shortcuts work while Zoom or OBS has focus.
@@ -54,7 +55,21 @@ PowerPoint must run on the same computer. PrompterDeck reads `.pptx` files (save
 
 ## Follow my words
 
-Turn on **Follow my words**, pick the language and press Play. PrompterDeck listens to the microphone, recognizes what you say with Whisper on this computer, and keeps the next words on the reading line. When you stop or ad-lib, it waits. When you skip ahead or go back, even several paragraphs, it follows with a smooth move and lights up the words to say next; it needs several clear words before it moves far, so a phrase that appears twice or sounds alike elsewhere never throws it off. Digits and spoken numbers count as the same. The operator sees in Control what it hears, can click a word in the preview or move a line back or on, and following goes on from there. Serbian, Croatian, English and about twenty more languages work. The first time, it downloads its speech model once (about 80 MB); after that it works without the internet. The phone remote and the HTTP API (`/api/words`, `/api/wordsOn`, `/api/wordsOff`, `/api/word?value=N` to put word N on the reading line) can turn it on and off.
+Turn on **Follow my words**, pick the language and press Play. PrompterDeck listens to the microphone, recognizes what you say with Whisper on this computer, and keeps the next words on the reading line. When you stop or ad-lib, it waits. When you skip ahead or go back, even several paragraphs, it follows with a smooth move and lights up the words to say next; it needs several clear words before it moves far, so a phrase that appears twice or sounds alike elsewhere never throws it off. Whisper is given the script just before your place, so it spells names and words as your script does and keeps its alphabet (Latin or Cyrillic). Digits and spoken numbers count as the same. The operator sees in Control what it hears, can click a word in the preview or move a line back or on, and following goes on from there.
+
+Languages: Serbian, Croatian, Bosnian, Slovenian, Macedonian, English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Bulgarian, Russian, Ukrainian, Greek, Turkish, Swedish, Norwegian, Danish and Finnish. **Detect the language** listens for the language the script is written in.
+
+**Accuracy** picks the model, downloaded once the first time it is used; after that it works without the internet:
+
+| Accuracy | Model | Download | Needs |
+| --- | --- | --- | --- |
+| Best (default) | Whisper large-v3-turbo | about 1.5 GB | a graphics card with WebGPU (any Apple silicon Mac, most Windows PCs); otherwise PrompterDeck uses Better. About 1.6 s per pass on an M1 Pro |
+| Better | Whisper small | about 410 MB (250 MB without a graphics card) | any computer |
+| Standard | Whisper base | about 80 MB | any computer, fastest |
+
+Control shows how long one pass takes. If it is more than 3 seconds, following lags, and Control suggests a lighter model.
+
+The phone remote and the HTTP API (`/api/words`, `/api/wordsOn`, `/api/wordsOff`, `/api/word?value=N` to put word N on the reading line) can turn it on and off.
 
 ## Script format
 
@@ -94,4 +109,4 @@ npm run site          # regenerates docs/ from scripts/gen-site.py
 
 ## License
 
-MIT. The ready-to-install apps for Windows and Mac are sold for $4 to support development.
+MIT. The ready-to-install apps for Windows and Mac are free. If PrompterDeck helps you, you can [support it on GitHub Sponsors](https://github.com/sponsors/srdjankotarlic).

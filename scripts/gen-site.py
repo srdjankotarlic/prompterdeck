@@ -2,11 +2,14 @@
 # Images come from `npm run screenshots` and `npm run graphics`.
 import json, html, os
 BASE = "https://srdjankotarlic.github.io/prompterdeck/"
-PRICE = "$4"
+PRICE = "Free"
+DOWNLOAD = "https://github.com/srdjankotarlic/prompterdeck/releases/latest"
+MAC_DMG = DOWNLOAD + "/download/PrompterDeck-Mac.dmg"
+WIN_EXE = DOWNLOAD + "/download/PrompterDeck-Windows-Setup.exe"
 ITCH = "https://srdjankotarlic.itch.io/prompterdeck"
 SPONSORS = "https://github.com/sponsors/srdjankotarlic"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
-DATE = "2026-12-16"
+DATE = "2026-12-17"
 OG_IMAGE = "img/og-image.png"
 OUT = os.path.join(os.path.dirname(__file__), "..", "docs")
 
@@ -46,15 +49,15 @@ def shot(src, alt, lazy=True):
     return f'<img class="shot" src="img/{src}" alt="{html.escape(alt)}" width="1600" height="{height}"{load}>'
 
 def cta():
-    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Get PrompterDeck · {PRICE}</a><a class="btn" href="{SPONSORS}">Or sponsor on GitHub</a></div>
-<p class="small">{PRICE} once. No subscription, no account, works offline. Windows 10/11 (64-bit) and Macs with Apple silicon. <a href="{REPO}">Source code on GitHub</a> (MIT).</p>"""
+    return f"""<div class="cta"><a class="btn primary" href="{WIN_EXE}">Download for Windows</a><a class="btn primary" href="{MAC_DMG}">Download for Mac</a><a class="btn" href="{ITCH}">Also on itch.io</a></div>
+<p class="small">Free. No subscription, no account, no ads, works offline. Windows 10/11 (64-bit) and Macs with Apple silicon. <a href="{DOWNLOAD}">All downloads and checksums</a> · <a href="{REPO}">Source code on GitHub</a> (MIT). Like it? You can <a href="{SPONSORS}">support it on GitHub Sponsors</a>.</p>"""
 
 def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)
     ld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PrompterDeck",
          "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11, macOS 12+",
-         "offers": {"@type": "Offer", "price": PRICE.strip("$"), "priceCurrency": "USD", "url": ITCH},
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "url": DOWNLOAD},
          "description": desc, "image": BASE + "img/prompterdeck-hero.png", "url": BASE},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
@@ -67,7 +70,7 @@ def page(slug, title, desc, h1, body, faq):
 <link rel="canonical" href="{url}"><link rel="icon" href="img/icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="PrompterDeck"><meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{BASE + OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PrompterDeck, teleprompter for Mac and Windows, $4 once"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{BASE + OG_IMAGE}">
+<meta property="og:image:alt" content="PrompterDeck, free teleprompter for Mac and Windows"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{BASE + OG_IMAGE}">
 <script type="application/ld+json">{json.dumps(ld)}</script><style>{CSS}</style></head>
 <body><header class="nav"><a class="brand" href="./"><img src="img/icon.png" alt="">PrompterDeck</a><nav>{nav}</nav></header>
 <main><h1>{h1}</h1>{body}<h2>Questions</h2>{faq_html}
@@ -81,8 +84,10 @@ WHO = "Made for video calls and webinars, YouTube and live streams, churches, sc
 
 FEATURES = """<div class="grid">
 <div class="card"><h3>Big, clear text on any screen</h3><p>Fullscreen on a second monitor, a TV or teleprompter glass. Mirror and flip for glass, and yellow arrows that mark the line to read.</p></div>
-<div class="card"><h3>Notes under your webcam</h3><p>A see-through floating prompter stays on top during Zoom, Teams and Meet calls and recordings. Click-through keeps the apps underneath usable.</p></div>
-<div class="card"><h3>Scrolls when you speak</h3><p>Voice-activated scrolling moves the text while you talk and waits when you pause. It only listens to your voice level, offline, so any language works.</p></div>
+<div class="card"><h3>Notes under your webcam</h3><p>A see-through floating prompter stays on top during Zoom, Teams and Meet calls and recordings, on any screen you pick. Click-through keeps the apps underneath usable.</p></div>
+<div class="card"><h3>Follows your words</h3><p>Speech recognition on your computer keeps the next words on the reading line, waits when you stop and follows you when you skip ahead, in 26 languages including Serbian, Croatian, English, German and Spanish. Offline after a one-time download.</p></div>
+<div class="card"><h3>PowerPoint speaker notes</h3><p>Your notes become the script, one section per slide, and the prompter follows the slide show, on a second screen or over Presenter View.</p></div>
+<div class="card"><h3>Scrolls when you speak</h3><p>Voice-activated scrolling moves the text while you talk and waits when you pause. It only listens to your voice level, so any language works.</p></div>
 <div class="card"><h3>Run it from your phone</h3><p>Scan the QR code with a phone on the same Wi-Fi to play, pause, change speed and jump between sections. Nothing to install.</p></div>
 <div class="card"><h3>Works with the gear you have</h3><p>Presentation clickers, the keyboard, global shortcuts while another app has focus, OBS (dock or Browser Source), and Stream Deck or Companion through simple HTTP commands.</p></div>
 <div class="card"><h3>Your script, your way</h3><p>Paste text or open Word, .txt or Markdown files. Headings become sections, [notes] become yellow cues, and you can edit while it runs. It shows the time left.</p></div>
@@ -99,8 +104,8 @@ ZOOM_FAQ = ("Will people on the call see my script?", "On Windows 10 (version 20
 pages = {}
 
 pages["index.html"] = page("index.html",
-    f"PrompterDeck · Teleprompter App for Mac & Windows · {PRICE} once",
-    "PrompterDeck is a teleprompter for Mac and Windows: read your script on a second screen, teleprompter glass, under your webcam or in OBS, and run it from a clicker or your phone. $4 once, no subscription.",
+    f"PrompterDeck · Teleprompter App for Mac & Windows · Free",
+    "PrompterDeck is a teleprompter for Mac and Windows: read your script on a second screen, teleprompter glass, under your webcam or in OBS, and run it from a clicker or your phone. Free, no subscription.",
     "Read your script while you look at the camera",
     f"""<p class="lead">{LEAD}</p><p class="who">{WHO}</p>{cta()}
 <div class="hero-shot">{shot("prompterdeck-hero.png", "PrompterDeck: the script editor with a live preview of the prompter, and the phone remote", lazy=False)}</div>
@@ -118,7 +123,9 @@ pages["index.html"] = page("index.html",
 <div class="card"><h3><a href="obs-teleprompter.html">OBS teleprompter</a></h3><p>Read your script inside OBS while you stream.</p></div>
 <div class="card"><h3><a href="church-teleprompter.html">Church teleprompter</a></h3><p>Sermon notes and announcements on a confidence monitor.</p></div></div>
 <h2>Requirements and install</h2>{INSTALL}""",
-    [("Is PrompterDeck free?", f"The source code is free under the MIT license. The ready-to-install apps for Windows and Mac cost {PRICE} once, which supports development. There is no subscription."),
+    [("Is PrompterDeck free?", "Yes. The ready-to-install apps for Windows and Mac and the source code (MIT license) are free. No subscription, no account, no ads."),
+     ("Does it follow my words?", "Yes. Turn on Follow my words and the prompter keeps the next words on the reading line as you speak, waits when you stop and follows you when you skip ahead or go back. Speech recognition (Whisper) runs on your computer, offline after a one-time model download, in 26 languages including Serbian, Croatian, Bosnian, English, German, Spanish and French."),
+     ("Can it read my PowerPoint speaker notes?", "Yes. Choose a .pptx file and its speaker notes become the script, one section per slide. During the slide show the prompter follows your slides, on a second screen or over Presenter View."),
      ("Who is PrompterDeck for?", "Anyone who reads a script while speaking: presenters on video calls and webinars, YouTubers and streamers, pastors and worship leaders, teachers and event hosts."),
      ("Does it work with teleprompter glass (a beam splitter)?", "Yes. Turn on Mirror so the reflection reads correctly. Vertical flip is there for rigs that need it."),
      ("Can I control it from my phone?", "Yes. Scan the QR code in PrompterDeck with a phone on the same Wi-Fi. The remote opens in the phone's browser, so there is nothing to install."),
@@ -128,8 +135,8 @@ pages["index.html"] = page("index.html",
      ("Which presentation clickers work?", "Clickers that send Page Down / Page Up or B, which is what most presentation clickers send.")])
 
 pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
-    f"Teleprompter for Mac · Mirrored, Phone Remote, OBS · {PRICE} once",
-    "A teleprompter app for Mac (Apple silicon): fullscreen prompter on a second display, mirror for glass, phone remote, clicker and OBS support. $4 once.",
+    f"Teleprompter for Mac · Mirrored, Phone Remote, OBS · Free",
+    "A teleprompter app for Mac (Apple silicon): fullscreen prompter on a second display, mirror for glass, phone remote, clicker and OBS support. Free.",
     "Teleprompter for Mac",
     f"""<p class="lead">PrompterDeck runs natively on Macs with Apple silicon (M1 and newer, macOS 12+). Write on the MacBook, read on any connected display.</p>
 {shot("prompterdeck-hero.png", "PrompterDeck on a Mac: script editor, live preview and phone remote", lazy=False)}
@@ -147,12 +154,12 @@ pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
 <h2>Install on a Mac</h2>{INSTALL}""",
     [("Does PrompterDeck run on Intel Macs?", "The ready-to-install app is for Apple silicon (M1 and newer). Intel Macs can run it from the source code."),
      ("Can I use an iPad as the prompter screen?", "Yes. Use the iPad as a Sidecar display and choose it under Prompter screen."),
-     ("Is it a Mac App Store app?", "No. You download it directly and pay once. There is no subscription."),
+     ("Is it a Mac App Store app?", "No. You download it directly, for free. There is no subscription."),
      ZOOM_FAQ])
 
 pages["teleprompter-for-pc.html"] = page("teleprompter-for-pc.html",
-    f"Teleprompter for PC · Windows 10 & 11 Teleprompter Software · {PRICE} once",
-    "Teleprompter software for Windows PC: fullscreen mirrored prompter on a second monitor, floating notes under your webcam, phone remote, clicker, OBS dock and Stream Deck commands. $4 once.",
+    f"Teleprompter for PC · Windows 10 & 11 Teleprompter Software · Free",
+    "Teleprompter software for Windows PC: fullscreen mirrored prompter on a second monitor, floating notes under your webcam, phone remote, clicker, OBS dock and Stream Deck commands. Free.",
     "Teleprompter for PC (Windows 10 and 11)",
     f"""<p class="lead">PrompterDeck is a Windows teleprompter for studios, schools, churches and streamers. It installs like any Windows app and works offline.</p>
 {shot("prompterdeck-prompter.png", "Fullscreen PrompterDeck text on a second monitor", lazy=False)}
@@ -176,7 +183,7 @@ http://127.0.0.1:7788/api/top</pre>
      ("Why does Windows show a SmartScreen warning?", "The installer is not code-signed yet. Choose More info → Run anyway.")])
 
 pages["obs-teleprompter.html"] = page("obs-teleprompter.html",
-    f"OBS Teleprompter · Script Dock & Browser Source for OBS Studio · {PRICE} once",
+    f"OBS Teleprompter · Script Dock & Browser Source for OBS Studio · Free",
     "Use PrompterDeck as an OBS teleprompter: add your script as a Custom Browser Dock or Browser Source, control it from a phone or Stream Deck, and read while you stream.",
     "OBS teleprompter: read your script inside OBS",
     f"""<p class="lead">Streamers and presenters can keep the script right inside OBS Studio. PrompterDeck serves the prompter as a web page on your computer, so OBS can show it as a dock or a source.</p>
@@ -196,10 +203,10 @@ pages["obs-teleprompter.html"] = page("obs-teleprompter.html",
      ("Can I put the text over my camera?", "Yes. Use the transparent overlay link as a Browser Source above your camera.")])
 
 pages["church-teleprompter.html"] = page("church-teleprompter.html",
-    f"Church Teleprompter · Sermon Notes on a Confidence Monitor · {PRICE} once",
-    "A simple church teleprompter for sermons, announcements and live-stream hosts: confidence monitor on any screen, volunteer-friendly phone remote, clicker and OBS support. $4 once.",
+    f"Church Teleprompter · Sermon Notes on a Confidence Monitor · Free",
+    "A simple church teleprompter for sermons, announcements and live-stream hosts: confidence monitor on any screen, volunteer-friendly phone remote, clicker and OBS support. Free.",
     "Church teleprompter for sermons and announcements",
-    f"""<p class="lead">Give your pastor or host their notes on the stage confidence monitor, and let a volunteer, or the speaker's own clicker, keep pace. {PRICE} once, no subscription for the church budget.</p>
+    f"""<p class="lead">Give your pastor or host their notes on the stage confidence monitor, and let a volunteer, or the speaker's own clicker, keep pace. Free, so it fits any church budget.</p>
 {shot("prompterdeck-prompter.png", "Large, clear notes on a confidence monitor", lazy=False)}
 <h2>Sunday setup</h2><ol>
 <li>Paste the sermon notes or open the pastor's Word file. Each <code># Heading</code> becomes a point you can jump to.</li>
@@ -213,11 +220,11 @@ pages["church-teleprompter.html"] = page("church-teleprompter.html",
 <p>Need a countdown or service timer as well? <a href="https://srdjankotarlic.github.io/protimer/">ProTimer</a> runs next to PrompterDeck. For slides and ProPresenter-style playback see <a href="https://srdjankotarlic.github.io/stagedeck/">StageDeck</a>.</p>""",
     [("Can it show song lyrics?", "PrompterDeck is built for spoken scripts. For lyrics and slides, a presentation app such as StageDeck is a better fit."),
      ("Can a volunteer run it from the sound desk?", "Yes. The phone remote works from anywhere on the church Wi-Fi."),
-     ("Is it affordable for small churches?", f"Yes. It is {PRICE} once for the ready-to-install app, and the source code is free.")])
+     ("Is it affordable for small churches?", "Yes. PrompterDeck is free: the ready-to-install app and the source code.")])
 
 pages["teleprompter-for-zoom.html"] = page("teleprompter-for-zoom.html",
-    f"Teleprompter for Zoom, Teams & Meet · Notes Under Your Webcam · {PRICE} once",
-    "Read your script on Zoom, Microsoft Teams or Google Meet without looking away: a see-through teleprompter strip under your webcam, with voice-activated scrolling. $4 once.",
+    f"Teleprompter for Zoom, Teams & Meet · Notes Under Your Webcam · Free",
+    "Read your script on Zoom, Microsoft Teams or Google Meet without looking away: a see-through teleprompter strip under your webcam, with voice-activated scrolling. Free.",
     "Teleprompter for Zoom, Teams and Google Meet",
     f"""<p class="lead">Keep your notes right under the camera during video calls, webinars and recorded presentations.</p>
 {shot("prompterdeck-floating.png", "The see-through floating prompter at the top of a laptop screen, under the webcam", lazy=False)}
