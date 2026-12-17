@@ -39,6 +39,11 @@ test('test feed drives the watcher without PowerPoint', async () => {
   assert.strictEqual(states.at(-1).status, 'off');
 });
 
+test('Windows line endings: the helper\'s lines end in \\r\\n', () => {
+  assert.deepStrictEqual(parseLine('none\r'), { status: 'idle' });
+  assert.strictEqual(parseLine('show\t3\t258\t12\tC:\\Talks\\Deck.pptx\r').file, 'C:\\Talks\\Deck.pptx');
+});
+
 test('the real helper starts and reports no slide show where PowerPoint is not showing', { skip: !['darwin', 'win32'].includes(process.platform) || process.env.PROMPTLINE_SKIP_HELPER === '1', timeout: 60000 }, async () => {
   const watcher = new SlideShowWatcher();
   const states = [];

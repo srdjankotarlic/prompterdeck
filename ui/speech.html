@@ -178,7 +178,7 @@ function level(samples) {
 }
 // Whisper invents text on silence and music, often subtitle credits from
 // the videos it learned from; such lines are dropped.
-const NOISE = /^\s*[[(*♪].*[\])*♪]\s*$|^\s*(hvala( vam)? (na pažnji|što ste gledali)|thank you\.?|thanks for watching\.?|you|danke\.?|merci\.?|gracias\.?|grazie\.?|obrigad[oa]\.?|спасибо\.?|дякую\.?|продолжение следует\.*)\s*$|amara\.org|субтитр|subtit|untertitel|napisy|titulky|titlovi|sous-titr|ondertitel|tekstitys|undertekst|legendas|Υπότιτλοι|altyaz/i;
+const NOISE = /^\s*[[(*♪].*[\])*♪]\s*$|^\s*(hvala( vam)? (na pažnji|što ste gledali|što pratite( (kanal|naš kanal))?)|pretplatite se( na kanal)?|thank you\.?|thanks for watching\.?|you|danke\.?|merci\.?|gracias\.?|grazie\.?|obrigad[oa]\.?|спасибо\.?|дякую\.?|продолжение следует\.*)[.!]?\s*$|amara\.org|субтитр|subtit|untertitel|napisy|titulky|titlovi|sous-titr|ondertitel|tekstitys|undertekst|legendas|Υπότιτλοι|altyaz/i;
 
 let lastAt = 0;
 let passMs = 0;

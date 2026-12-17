@@ -97,7 +97,8 @@ const MAC_PERMISSION = new Set([-1743, -10004]);
 const MAC_GONE = new Set([-600, -609, -903]);
 
 function parseLine(line, platform = process.platform) {
-  const parts = String(line).replace(/\r?\n$/, '').split('\t');
+  // Windows ends lines with \r\n; the \r stays when lines are split at \n.
+  const parts = String(line).replace(/[\r\n]+$/, '').split('\t');
   if (parts[0] === 'none') return { status: 'idle' };
   if (parts[0] === 'show' && parts.length >= 5) {
     const number = Number(parts[1]);
