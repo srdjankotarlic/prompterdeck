@@ -6,3 +6,4 @@ marketing/render/
 .DS_Store
 vendor/
 marketing/video/*.mp4
+marketing/video/build/

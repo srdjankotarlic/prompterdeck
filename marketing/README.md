@@ -37,8 +37,8 @@ Description (HTML):
 
 ```html
 <h2>Read your script while you look at the camera</h2>
-<p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><img src="https://srdjankotarlic.github.io/prompterdeck/img/promo-play.jpg" alt="Watch the 70-second demo of PrompterDeck"></a></p>
-<p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><strong>Watch the 70-second demo</strong></a>: paste a script, show it on a second screen, and watch it follow a speaker who skips a paragraph.</p>
+<p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><img src="https://srdjankotarlic.github.io/prompterdeck/img/promo-play.jpg" alt="Watch the 1-minute demo of PrompterDeck"></a></p>
+<p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><strong>Watch the 1-minute demo</strong></a>: paste a script, show it on a second screen, and watch it follow a speaker who skips a paragraph.</p>
 <p>PrompterDeck is a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone.</p>
 <p>Made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.</p>
 <p><strong>Free.</strong> No subscription, no account, no ads, works offline.</p>

@@ -2,7 +2,7 @@
 
 **Read your script while you look at the camera.** PrompterDeck is a free teleprompter for Mac and Windows.
 
-[![Watch the 70-second demo: PrompterDeck follows your words](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
+[![Watch the 1-minute demo: PrompterDeck follows your words](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 

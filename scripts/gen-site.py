@@ -54,13 +54,13 @@ def shot(src, alt, lazy=True):
     return f'<img class="shot" src="img/{src}" alt="{html.escape(alt)}" width="1600" height="{height}"{load}>'
 
 def video():
-    return f"""<div class="video" id="demo"><video controls playsinline preload="none" poster="{POSTER}" width="1920" height="1080" aria-label="PrompterDeck in 70 seconds: paste a script, show it on a second screen, follow the speaker's words, video calls, PowerPoint notes and the phone remote">
-<source src="{VIDEO}" type="video/mp4"><track kind="captions" src="video/prompterdeck-promo.en.vtt" srclang="en" label="English">
-<a href="{VIDEO}">Watch the PrompterDeck demo (MP4, 70 seconds)</a></video></div>"""
+    return f"""<div class="video" id="demo"><video controls playsinline preload="none" poster="{POSTER}" width="1920" height="1080" aria-label="PrompterDeck in one minute: paste a script, show it on a second screen, follow the speaker's words, video calls, PowerPoint notes and the phone remote">
+<source src="{VIDEO}" type="video/mp4">
+<a href="{VIDEO}">Watch the PrompterDeck demo (MP4, one minute)</a></video></div>"""
 
 VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "PrompterDeck: the free teleprompter that follows your words",
-    "description": "70 seconds with PrompterDeck: paste a script, show it full screen or mirrored for teleprompter glass, let it follow the speaker's words, read notes under your webcam on calls, follow PowerPoint speaker notes, and run it from a phone, clicker, Stream Deck or OBS.",
-    "thumbnailUrl": BASE + POSTER, "contentUrl": BASE + VIDEO, "uploadDate": DATE, "duration": "PT1M11S"}
+    "description": "One minute with PrompterDeck: paste a script, show it full screen or mirrored for teleprompter glass, let it follow the speaker's words, read notes under your webcam on calls, follow PowerPoint speaker notes, and run it from a phone, clicker, Stream Deck or OBS.",
+    "thumbnailUrl": BASE + POSTER, "contentUrl": BASE + VIDEO, "uploadDate": DATE, "duration": "PT1M4S"}
 
 def cta():
     return f"""<div class="cta"><a class="btn primary" href="{WIN_EXE}">Download for Windows</a><a class="btn primary" href="{MAC_DMG}">Download for Mac</a><a class="btn" href="{ITCH}">Also on itch.io</a><a class="btn" href="{GUMROAD}">and Gumroad</a></div>

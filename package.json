@@ -18,6 +18,7 @@
     "site": "python3 scripts/gen-site.py",
     "screenshots": "node scripts/screenshots.cjs",
     "graphics": "node scripts/marketing-graphics.cjs",
+    "video": "bash scripts/promo-video/make.sh",
     "vendor": "node scripts/vendor-speech.cjs",
     "voice-check": "node scripts/voice-check.cjs"
   },

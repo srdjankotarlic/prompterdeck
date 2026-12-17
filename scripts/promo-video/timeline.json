@@ -1,0 +1,23 @@
+{
+ "duration": 63.5,
+ "scenes": [
+  { "id": "title", "start": 0, "end": 4.0 },
+  { "id": "control", "start": 4.0, "end": 10.4, "clip": "control", "anchor": "typing", "anchorAt": 4.8 },
+  { "id": "screen", "start": 10.4, "end": 17.4, "clip": "screen", "anchor": "play", "anchorAt": 10.0 },
+  { "id": "follow", "start": 17.4, "end": 35.6, "clip": "follow", "anchor": "mic", "anchorAt": 17.4 },
+  { "id": "call", "start": 35.6, "end": 42.6, "clip": "call", "anchor": "play", "anchorAt": 36.0 },
+  { "id": "slides", "start": 42.6, "end": 50.6, "clip": "slides", "anchor": "slide2", "anchorAt": 45.0 },
+  { "id": "phone", "start": 50.6, "end": 57.4, "clip": "phone", "anchor": "tap", "anchorAt": 51.6 },
+  { "id": "end", "start": 57.4, "end": 64.0 }
+ ],
+ "captions": [
+  { "from": 4.4, "to": 10.0, "text": "Paste your script, or open a Word file or a PowerPoint." },
+  { "from": 10.8, "to": 17.0, "text": "Full screen on a second monitor, or mirrored for teleprompter glass." },
+  { "from": 17.8, "to": 21.6, "text": "Turn on Follow my words, and just speak." },
+  { "from": 21.9, "to": 27.0, "text": "It listens on your computer: 26 languages, offline." },
+  { "from": 27.3, "to": 35.2, "text": "Skip ahead, and it finds your place." },
+  { "from": 36.0, "to": 42.2, "text": "On calls, a see-through prompter sits right under your webcam." },
+  { "from": 43.0, "to": 50.2, "text": "Your PowerPoint speaker notes follow the slide show." },
+  { "from": 51.0, "to": 57.0, "text": "Run it from your phone, a clicker, Stream Deck or OBS." }
+ ]
+}
