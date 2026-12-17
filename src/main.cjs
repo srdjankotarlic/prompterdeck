@@ -493,6 +493,21 @@ function buildMenu() {
 }
 
 app.whenReady().then(async () => {
+  // Started from the DMG or the Downloads folder: offer to move to
+  // Applications, so it starts from there and updates replace it in place.
+  if (process.platform === 'darwin' && app.isPackaged && !smokeDir && !app.isInApplicationsFolder()) {
+    const { response } = await dialog.showMessageBox({
+      type: 'question',
+      buttons: ['Move to Applications', 'Not now'],
+      defaultId: 0,
+      cancelId: 1,
+      message: 'Move PrompterDeck to your Applications folder?',
+      detail: 'Then you can start it from Launchpad and the Applications folder like any other app.'
+    });
+    if (response === 0) {
+      try { if (app.moveToApplicationsFolder()) return; } catch (err) { dialog.showErrorBox('PrompterDeck could not be moved', err.message); }
+    }
+  }
   token = crypto.randomBytes(4).toString('hex');
   const saved = readJson(currentFile(), null);
   hub = new Hub({

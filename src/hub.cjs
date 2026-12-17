@@ -50,15 +50,12 @@ const DEFAULT_SETTINGS = Object.freeze({
   outputArea: 'full',
   // Follow the speaker word by word (Whisper on this computer).
   wordFollow: false,
-  speechLanguage: 'sr',
-  // Recognition model: best (large-v3-turbo, needs a graphics card), better
-  // (small) or standard (base, runs everywhere).
-  speechModel: 'best'
+  // 'auto' recognizes the language the script is written in.
+  speechLanguage: 'auto'
 });
 
 const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];
 const SHOW_OPENS = ['none', 'output', 'overlay'];
-const SPEECH_MODELS = ['best', 'better', 'standard'];
 const OUTPUT_AREAS = ['full', 'right', 'left', 'top', 'bottom'];
 const SPEECH_LANGUAGES = ['auto', 'sr', 'hr', 'bs', 'sl', 'mk', 'en', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'cs', 'sk', 'hu', 'ro', 'bg', 'ru', 'uk', 'el', 'tr', 'sv', 'no', 'da', 'fi'];
 
@@ -92,7 +89,6 @@ function cleanSettings(input, base = DEFAULT_SETTINGS) {
     else if (typeof def === 'boolean') out[key] = Boolean(input[key]);
     else if (key === 'align') out[key] = ['left', 'center'].includes(input[key]) ? input[key] : def;
     else if (key === 'font') out[key] = FONTS.includes(input[key]) ? input[key] : def;
-    else if (key === 'speechModel') out[key] = SPEECH_MODELS.includes(input[key]) ? input[key] : def;
     else if (key === 'speechLanguage') out[key] = SPEECH_LANGUAGES.includes(input[key]) ? input[key] : def;
     else if (key === 'outputArea') out[key] = OUTPUT_AREAS.includes(input[key]) ? input[key] : def;
     else if (key === 'showOpens') out[key] = SHOW_OPENS.includes(input[key]) ? input[key] : def;
@@ -267,7 +263,7 @@ class Hub {
           state: ['off', 'loading', 'ready', 'error'].includes(v.state) ? v.state : 'off',
           progress: Math.min(1, Math.max(0, Number(v.progress) || 0)),
           message: String(v.message || '').slice(0, 300),
-          model: ['best', 'better', 'standard'].includes(v.model) ? v.model : '',
+          model: ['best', 'lighter'].includes(v.model) ? v.model : '',
           ms: Math.max(0, Math.round(Number(v.ms) || 0))
         };
         this.broadcast({ type: 'speech', speech: this.speech });
@@ -315,4 +311,4 @@ class Hub {
   }
 }
 
-module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS, OUTPUT_AREAS, SPEECH_LANGUAGES, SPEECH_MODELS };
+module.exports = { Hub, DEFAULT_SETTINGS, cleanSettings, FONTS, OUTPUT_AREAS, SPEECH_LANGUAGES };

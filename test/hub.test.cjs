@@ -119,13 +119,13 @@ test('Play starts at once by default, also for settings saved with the old 3-sec
   assert.strictEqual(restarted.settings.countdown, 5);
 });
 
-test('floating prompter screen and recognition model are validated', () => {
+test('floating prompter screen is validated; the language is detected unless chosen', () => {
   assert.strictEqual(cleanSettings({}).overlayDisplay, 0);
   assert.strictEqual(cleanSettings({ overlayDisplay: 2528732444 }).overlayDisplay, 2528732444);
   assert.strictEqual(cleanSettings({ overlayDisplay: -1 }).overlayDisplay, 0);
-  assert.strictEqual(cleanSettings({}).speechModel, 'best');
-  assert.strictEqual(cleanSettings({ speechModel: 'standard' }).speechModel, 'standard');
-  assert.strictEqual(cleanSettings({ speechModel: 'huge' }).speechModel, 'best');
+  assert.strictEqual(cleanSettings({}).speechLanguage, 'auto');
+  assert.strictEqual(cleanSettings({ speechLanguage: 'sr' }).speechLanguage, 'sr');
+  assert.strictEqual('speechModel' in cleanSettings({ speechModel: 'standard' }), false);
 });
 
 test('the script context for Whisper comes only from the master', () => {

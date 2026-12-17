@@ -258,26 +258,25 @@
   $('btnWordFwd').addEventListener('click', () => api.command('forward', 1));
 
   // ---------- Following the speaker's words ----------
-  const MODEL_NAMES = { best: 'Best', better: 'Better (no graphics card for Best)', standard: 'Standard' };
   function showSpeech(sp) {
     const on = Boolean(state && state.settings.wordFollow);
     const st = sp || { state: 'off' };
     const label = !on ? 'Off' : st.state === 'loading' ? (st.progress > 0 ? `Downloading ${Math.round(st.progress * 100)}%` : 'Starting') :
-      st.state === 'ready' ? (st.model && state && st.model !== state.settings.speechModel ? `Ready · ${MODEL_NAMES[st.model]}` : 'Ready') +
+      st.state === 'ready' ? (st.model && st.model !== 'best' ? 'Ready · lighter model' : 'Ready') +
         (st.ms ? ` · ${(st.ms / 1000).toFixed(1)} s` : '') : st.state === 'error' ? 'Problem' : 'Starting';
     $('speechState').textContent = label;
     $('speechState').classList.toggle('on', on && st.state === 'ready');
     $('speechProgressBox').hidden = !(on && st.state === 'loading' && st.progress > 0 && st.progress < 1);
     $('speechProgress').style.width = `${Math.round((st.progress || 0) * 100)}%`;
-    // A pass that takes long makes following lag: suggest a lighter model.
-    const slow = on && st.state === 'ready' && st.ms > 3000 && state.settings.speechModel !== 'standard';
+    // A pass that takes long makes following lag. The best model switches to
+    // the lighter one by itself; slower than that, other apps are the cause.
+    const slow = on && st.state === 'ready' && st.ms > 3000 && st.model !== 'best';
     $('speechMessage').hidden = !((on && st.state === 'error' && st.message) || slow);
-    $('speechMessage').textContent = slow ? `Recognition takes ${(st.ms / 1000).toFixed(1)} s on this computer, so following lags. Choose ${state.settings.speechModel === 'best' ? 'Better' : 'Standard'} under Accuracy.` : st.message || '';
+    $('speechMessage').textContent = slow ? `Recognition takes ${(st.ms / 1000).toFixed(1)} s on this computer, so following lags. Closing other heavy apps helps.` : st.message || '';
   }
   // The two voice modes exclude each other.
   $('wordFollow').addEventListener('change', (e) => api.command('settings', e.target.checked ? { wordFollow: true, voiceMode: false } : { wordFollow: false }));
   $('speechLanguage').addEventListener('change', (e) => api.command('settings', { speechLanguage: e.target.value }));
-  $('speechModel').addEventListener('change', (e) => api.command('settings', { speechModel: e.target.value }));
 
   // ---------- Voice-activated scrolling ----------
   // Measures the microphone level only; nothing is recorded or sent anywhere.
@@ -370,7 +369,6 @@
     $('voiceMode').checked = st.voiceMode;
     $('wordFollow').checked = st.wordFollow;
     if (document.activeElement !== $('speechLanguage')) $('speechLanguage').value = st.speechLanguage;
-    if (document.activeElement !== $('speechModel')) $('speechModel').value = st.speechModel;
     showSpeech(s.speech);
     if (document.activeElement !== $('font')) $('font').value = st.font;
     $('micThreshold').style.left = `${Math.min(100, st.voiceThreshold / 0.3 * 100)}%`;

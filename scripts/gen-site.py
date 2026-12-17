@@ -50,7 +50,7 @@ def shot(src, alt, lazy=True):
 
 def cta():
     return f"""<div class="cta"><a class="btn primary" href="{WIN_EXE}">Download for Windows</a><a class="btn primary" href="{MAC_DMG}">Download for Mac</a><a class="btn" href="{ITCH}">Also on itch.io</a></div>
-<p class="small">Free. No subscription, no account, no ads, works offline. Windows 10/11 (64-bit) and Macs with Apple silicon. <a href="{DOWNLOAD}">All downloads and checksums</a> · <a href="{REPO}">Source code on GitHub</a> (MIT). Like it? You can <a href="{SPONSORS}">support it on GitHub Sponsors</a>.</p>"""
+<p class="small">Free. No subscription, no account, no ads, works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). <a href="{DOWNLOAD}">All downloads and checksums</a> · <a href="{REPO}">Source code on GitHub</a> (MIT). Like it? You can <a href="{SPONSORS}">support it on GitHub Sponsors</a>.</p>"""
 
 def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)
@@ -95,9 +95,11 @@ FEATURES = """<div class="grid">
 
 SHARING = """<div class="note"><p><b>Screen sharing:</b> on Windows 10 (version 2004 or newer) and Windows 11, the floating prompter is hidden from screen sharing and recordings, so you can share your whole screen. On a Mac, newer versions of macOS let screen-sharing apps capture it. There, share a single window or app instead of the whole screen, and your script stays private.</p></div>"""
 
-INSTALL = """<p>Windows 10 or 11 (64-bit), or a Mac with Apple silicon (M1 or newer) and macOS 12 or newer. The installers are not code-signed yet, so the first start shows a warning:</p>
-<ul><li><b>Windows:</b> if SmartScreen appears, choose <b>More info → Run anyway</b>.</li>
-<li><b>Mac:</b> open the DMG and drag PrompterDeck to Applications. If macOS says it can't verify the app, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. On macOS 14 and older you can also right-click PrompterDeck and choose <b>Open</b>.</li></ul>"""
+INSTALL = """<p>Windows 10 or 11 (64-bit), or a Mac with macOS 12 or newer: one download for Apple silicon and Intel.</p>
+<ul><li><b>Windows:</b> open <code>PrompterDeck-Windows-Setup.exe</code>. It installs for your user with no questions and no administrator password, adds desktop and Start menu shortcuts and starts PrompterDeck. The installer is not code-signed yet: if SmartScreen appears, choose <b>More info → Run anyway</b>. When Windows asks about network access, allow <b>Private networks</b> so the phone remote works.</li>
+<li><b>Mac:</b> open <code>PrompterDeck-Mac.dmg</code>, drag PrompterDeck to Applications and open it from there. It is not from the App Store: if macOS says it can't verify it, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. On macOS 14 and older you can also right-click PrompterDeck and choose <b>Open</b>.</li>
+<li><b>Follow my words:</b> turn it on once before your event. It downloads the speech model once (about 1.5 GB) and shows the progress; after that it works offline.</li></ul>
+<p>To update, install the new version over the old one. Your scripts and settings stay.</p>"""
 
 ZOOM_FAQ = ("Will people on the call see my script?", "On Windows 10 (version 2004 or newer) and Windows 11, no: with Hide from screen share on, the floating prompter is left out of screen sharing and recordings. On a Mac, newer versions of macOS let screen-sharing apps capture it, so share a single window or app instead of your whole screen.")
 
@@ -136,9 +138,9 @@ pages["index.html"] = page("index.html",
 
 pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
     f"Teleprompter for Mac · Mirrored, Phone Remote, OBS · Free",
-    "A teleprompter app for Mac (Apple silicon): fullscreen prompter on a second display, mirror for glass, phone remote, clicker and OBS support. Free.",
+    "A teleprompter app for Mac (Apple silicon and Intel): fullscreen prompter on a second display, mirror for glass, phone remote, clicker and OBS support. Free.",
     "Teleprompter for Mac",
-    f"""<p class="lead">PrompterDeck runs natively on Macs with Apple silicon (M1 and newer, macOS 12+). Write on the MacBook, read on any connected display.</p>
+    f"""<p class="lead">PrompterDeck runs natively on Macs with Apple silicon and Intel (macOS 12 or newer). Write on the MacBook, read on any connected display.</p>
 {shot("prompterdeck-hero.png", "PrompterDeck on a Mac: script editor, live preview and phone remote", lazy=False)}
 <h2>Set up a Mac teleprompter in two minutes</h2><ol>
 <li>Connect the prompter screen (HDMI, USB-C or AirPlay display) and open PrompterDeck.</li>
@@ -152,7 +154,7 @@ pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
 <tr><td>+ / −</td><td>Bigger / smaller text</td></tr><tr><td>Mouse wheel / trackpad</td><td>Nudge the position</td></tr></table>
 <h2>Features</h2>{FEATURES}
 <h2>Install on a Mac</h2>{INSTALL}""",
-    [("Does PrompterDeck run on Intel Macs?", "The ready-to-install app is for Apple silicon (M1 and newer). Intel Macs can run it from the source code."),
+    [("Does PrompterDeck run on Intel Macs?", "Yes. One download runs natively on Apple silicon and Intel Macs with macOS 12 or newer. Follow my words is made for Apple silicon and recent PCs: on an Intel Mac it uses a lighter speech model by itself and can lag behind the speaker. Everything else runs the same."),
      ("Can I use an iPad as the prompter screen?", "Yes. Use the iPad as a Sidecar display and choose it under Prompter screen."),
      ("Is it a Mac App Store app?", "No. You download it directly, for free. There is no subscription."),
      ZOOM_FAQ])

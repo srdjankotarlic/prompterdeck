@@ -53,10 +53,11 @@ Description (HTML):
 </ul>
 <p><strong>Screen sharing:</strong> on Windows 10 (version 2004 or newer) and Windows 11 the floating strip is hidden from screen sharing and recordings. On a Mac, newer versions of macOS let screen-sharing apps capture it, so share a single window instead of the whole screen.</p>
 <h3>Requirements</h3>
-<p>Windows 10 or 11 (64-bit), or a Mac with Apple silicon (M1 or newer) and macOS 12 or newer.</p>
+<p>Windows 10 or 11 (64-bit), or a Mac with macOS 12 or newer (Apple silicon and Intel, one download).</p>
 <h3>Install</h3>
-<p><strong>Windows:</strong> run the PrompterDeck Windows Setup .exe. The installer is not code-signed yet, so if SmartScreen appears, choose <em>More info → Run anyway</em>.<br>
-<strong>Mac:</strong> open the DMG and drag PrompterDeck to Applications. If macOS says it can't verify the app, open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>. On macOS 14 and older you can also right-click PrompterDeck and choose <em>Open</em>.</p>
+<p><strong>Windows:</strong> open the PrompterDeck Windows Setup .exe. It installs for your user with no questions and starts PrompterDeck. The installer is not code-signed yet, so if SmartScreen appears, choose <em>More info → Run anyway</em>.<br>
+<strong>Mac:</strong> open the DMG, drag PrompterDeck to Applications and open it from there. If macOS says it can't verify the app, open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>. On macOS 14 and older you can also right-click PrompterDeck and choose <em>Open</em>.<br>
+<strong>Follow my words:</strong> turn it on once before your event; it downloads the speech model once (about 1.5 GB), then works offline.</p>
 <p>Guides: <a href="https://srdjankotarlic.github.io/prompterdeck/">srdjankotarlic.github.io/prompterdeck</a> · Source code (MIT): <a href="https://github.com/srdjankotarlic/prompterdeck">github.com/srdjankotarlic/prompterdeck</a></p>
 <p>Also by me: <a href="https://srdjankotarlic.itch.io/protimer">ProTimer</a> stage timer, <a href="https://srdjankotarlic.itch.io/stagedeck">StageDeck</a> presentation player and <a href="https://srdjankotarlic.itch.io/pptbridge-sk">PPTBridge SK</a> for PowerPoint in OBS.</p>
 ```

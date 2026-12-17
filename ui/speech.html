@@ -15,16 +15,17 @@
 <script type="module">
 import { pipeline, env } from '/vendor/transformers.min.js';
 
-// Three models, best first. "best" needs a graphics card (WebGPU with 16-bit
-// floats); without one it falls back to "better", which also runs on the
-// processor alone. Measured on an M1 Pro: best about 1.6 s a pass, better
-// 0.8 s, standard 0.4 s.
+// One model: Whisper large-v3-turbo, the most accurate, on the graphics card
+// (WebGPU with 16-bit floats), about 1.6 s a pass on an M1 Pro. A computer
+// that cannot run it (no such graphics, or a pass over SLOW_MS) gets the
+// lighter Whisper small instead, so following still works there.
 const MODELS = {
   best: { id: 'onnx-community/whisper-large-v3-turbo', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4f16' }, size: '1.5 GB' },
-  better: { id: 'onnx-community/whisper-small', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' }, size: '410 MB',
-    cpu: { device: 'wasm', dtype: 'q8', size: '250 MB' } },
-  standard: { id: 'onnx-community/whisper-base', device: 'wasm', dtype: 'q8', size: '80 MB' }
+  lighter: { id: 'onnx-community/whisper-small', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' }, size: '410 MB',
+    cpu: { device: 'wasm', dtype: 'q8', size: '250 MB' } }
 };
+const SLOW_MS = 3000;
+const SLOW_KEY = 'prompterdeck.speech.tooSlowForBest';
 const WINDOW_SECONDS = 4;       // audio heard again on every pass
 const MIN_NEW_SECONDS = 0.35;   // new audio needed before the next pass
 const SILENCE = 0.008;          // below this level nothing is sent
@@ -40,7 +41,6 @@ let settings = null;
 let playing = false;
 let scriptText = '';
 let context = '';   // the script just before the speaker's place (from the prompter)
-let loadedModel = null;
 const send = (cmd, value) => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ cmd, value })); };
 const status = (state, extra = {}) => send('speech', { state, ...extra });
 
@@ -50,8 +50,6 @@ function connect() {
     const msg = JSON.parse(e.data);
     if (msg.type === 'state') {
       settings = msg.settings; playing = msg.transport.playing; scriptText = msg.script ? msg.script.text : scriptText;
-      // Another model was chosen: start again with it.
-      if (loadedModel && settings.speechModel !== loadedModel.choice) location.reload();
     }
     if (msg.type === 'context') context = msg.text;
   };
@@ -87,7 +85,7 @@ function progress(p) {
   if (total) status('loading', { progress: loaded / total });
 }
 
-// Waits for the first state from the hub: it says which model to use.
+// Waits for the first state from the hub.
 while (!settings) await new Promise((r) => setTimeout(r, 50));
 
 async function hasGpu() {
@@ -98,18 +96,17 @@ async function hasGpu() {
 }
 
 let asr;
-const wanted = MODELS[settings.speechModel] ? settings.speechModel : 'best';
-let choice = wanted;
 const gpu = await hasGpu();
-if (choice === 'best' && !gpu) choice = 'better';
+const choice = gpu && !localStorage.getItem(SLOW_KEY) ? 'best' : 'lighter';
 const model = MODELS[choice].cpu && !gpu ? { ...MODELS[choice], ...MODELS[choice].cpu } : MODELS[choice];
 try {
   status('loading', { progress: 0 });
   env.backends.onnx.wasm.proxy = model.device === 'wasm';
   asr = await pipeline('automatic-speech-recognition', model.id, { dtype: model.dtype, device: model.device, progress_callback: progress });
-  loadedModel = { choice: wanted, actual: choice };
 } catch (err) {
-  status('error', { message: `Could not load speech recognition: ${err.message}. The first start needs the internet to download the model (about ${model.size}).` });
+  // Usually no internet on the first start: tries again by itself.
+  status('error', { message: `Could not load speech recognition (${err.message}). The first start downloads the speech model once (about ${model.size}), so it needs the internet. Trying again in 20 seconds.` });
+  setTimeout(() => location.reload(), 20000);
   throw err;
 }
 const tokenizer = asr.tokenizer;
@@ -183,6 +180,7 @@ const NOISE = /^\s*[[(*♪].*[\])*♪]\s*$|^\s*(hvala( vam)? (na pažnji|što st
 let lastAt = 0;
 let passMs = 0;
 let passes = 0;
+const early = [];   // pass times after the first few, which include warming up
 async function loop() {
   for (;;) {
     if (!settings || !settings.wordFollow || !playing || written - lastAt < MIN_NEW_SECONDS * rate) {
@@ -202,6 +200,16 @@ async function loop() {
       // How long a pass takes, shown in Control.
       passMs = passMs ? passMs * 0.8 + (performance.now() - began) * 0.2 : performance.now() - began;
       if (++passes % 5 === 0) status('ready', { model: choice, ms: Math.round(passMs) });
+      // Too slow for the best model on this computer: switch to the lighter
+      // one for good, so following keeps up with the speaker.
+      // A pass twice too slow after warming up decides at once; otherwise the
+      // middle of ten passes decides.
+      if (choice === 'best' && passes > 2 && early.length < 10) {
+        const took = performance.now() - began;
+        early.push(took);
+        const median = early.length === 10 && [...early].sort((x, y) => x - y)[5];
+        if (took > 2 * SLOW_MS || median > SLOW_MS) { localStorage.setItem(SLOW_KEY, '1'); location.reload(); return; }
+      }
       if (text && !NOISE.test(text) && !(prompted && VoiceTrack.echoes(text, prompted))) send('heard', text);
     } catch (err) {
       console.error(err);
