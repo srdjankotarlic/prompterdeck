@@ -7,6 +7,7 @@ DOWNLOAD = "https://github.com/srdjankotarlic/prompterdeck/releases/latest"
 MAC_DMG = DOWNLOAD + "/download/PrompterDeck-Mac.dmg"
 WIN_EXE = DOWNLOAD + "/download/PrompterDeck-Windows-Setup.exe"
 ITCH = "https://srdjankotarlic.itch.io/prompterdeck"
+GUMROAD = "https://kotagimna.gumroad.com/l/prompterdeck"
 SPONSORS = "https://github.com/sponsors/srdjankotarlic"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
 DATE = "2026-12-17"
@@ -49,7 +50,7 @@ def shot(src, alt, lazy=True):
     return f'<img class="shot" src="img/{src}" alt="{html.escape(alt)}" width="1600" height="{height}"{load}>'
 
 def cta():
-    return f"""<div class="cta"><a class="btn primary" href="{WIN_EXE}">Download for Windows</a><a class="btn primary" href="{MAC_DMG}">Download for Mac</a><a class="btn" href="{ITCH}">Also on itch.io</a></div>
+    return f"""<div class="cta"><a class="btn primary" href="{WIN_EXE}">Download for Windows</a><a class="btn primary" href="{MAC_DMG}">Download for Mac</a><a class="btn" href="{ITCH}">Also on itch.io</a><a class="btn" href="{GUMROAD}">and Gumroad</a></div>
 <p class="small">Free. No subscription, no account, no ads, works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). <a href="{DOWNLOAD}">All downloads and checksums</a> · <a href="{REPO}">Source code on GitHub</a> (MIT). Like it? You can <a href="{SPONSORS}">support it on GitHub Sponsors</a>.</p>"""
 
 def page(slug, title, desc, h1, body, faq):

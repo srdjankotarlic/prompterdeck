@@ -6,7 +6,7 @@
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
-**[Download for Windows](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Windows-Setup.exe)** · **[Download for Mac](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Mac.dmg)** · [All downloads](https://github.com/srdjankotarlic/prompterdeck/releases/latest) · [itch.io](https://srdjankotarlic.itch.io/prompterdeck) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
+**[Download for Windows](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Windows-Setup.exe)** · **[Download for Mac](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Mac.dmg)** · [All downloads](https://github.com/srdjankotarlic/prompterdeck/releases/latest) · [itch.io](https://srdjankotarlic.itch.io/prompterdeck) · [Gumroad](https://kotagimna.gumroad.com/l/prompterdeck) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
 Free: no payment, no subscription, no account, no ads. Works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
 
