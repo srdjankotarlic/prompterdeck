@@ -34,7 +34,9 @@ const launch = (userData, port) => electron.launch({ args: [path.join(__dirname,
     const tick = () => { n++; if (performance.now() - start < 1000) requestAnimationFrame(tick); else resolve(n); };
     requestAnimationFrame(tick);
   }));
-  check(fps >= 30, `scrolling a huge script stays smooth (${fps} fps)`);
+  // CI machines without a graphics card draw slower: STRESS_MIN_FPS lowers the bar there.
+  const minFps = Number(process.env.STRESS_MIN_FPS) || 30;
+  check(fps >= minFps, `scrolling a huge script stays smooth (${fps} fps, at least ${minFps})`);
   await control.evaluate(() => window.promptline.command('pause'));
   for (let i = 0; i < 20; i++) await control.evaluate(() => window.promptline.command('nextSection'));
   check(true, 'twenty section jumps on a huge script');

@@ -37,7 +37,9 @@ esac
 
 if [ -n "$ARCH" ]; then arch "-$ARCH" "$BIN" & else "$BIN" & fi
 PID=$!
-for i in $(seq 1 90); do curl -sf "http://127.0.0.1:$PORT/api/state" > state.json && break; sleep 1; done
+STARTED=
+for i in $(seq 1 120); do if curl -sf "http://127.0.0.1:$PORT/api/state" > state.json; then STARTED=1; break; fi; sleep 1; done
+test -n "$STARTED" || { echo "not ok - the installed app did not answer within 2 minutes"; exit 1; }
 node -e "const s=require('./state.json'); if (!s.settings || s.settings.speechLanguage !== 'auto') { console.error('unexpected state'); process.exit(1); } console.log('ok - the installed app runs (' + process.platform + (process.argv[1] ? ' ' + process.argv[1] : '') + ')')" "$ARCH"
 curl -sf "http://127.0.0.1:$PORT/prompter?role=obs" > /dev/null && echo "ok - serves the prompter"
 curl -sf "http://127.0.0.1:$PORT/speech" | grep -q whisper-large-v3-turbo && echo "ok - serves the speech page with the best model"

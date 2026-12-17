@@ -25,6 +25,9 @@ jobs:
       - run: npm test
       - name: Smoke test the running app
         run: npx playwright install chromium && npm run smoke && npm run stress
+        env:
+          # The Intel Mac runner has no graphics card and draws a 100,000-word script slower.
+          STRESS_MIN_FPS: ${{ matrix.os == 'macos-15-intel' && '20' || '30' }}
       - name: Build the Windows installer
         if: runner.os == 'Windows'
         run: npm run build:win

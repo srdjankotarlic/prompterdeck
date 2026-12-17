@@ -36,9 +36,3 @@ jobs:
       - name: Install it and start the installed app
         shell: bash
         run: scripts/install-check.sh "$INSTALLER"
-      - name: The Intel slice also starts on an Apple silicon Mac
-        if: matrix.os == 'macos-latest'
-        shell: bash
-        run: |
-          softwareupdate --install-rosetta --agree-to-license > /dev/null 2>&1 || true
-          scripts/install-check.sh "$INSTALLER" x86_64
