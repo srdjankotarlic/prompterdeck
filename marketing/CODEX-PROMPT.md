@@ -24,7 +24,7 @@ Features that set it apart:
    - It covers 26 languages: Serbian, Croatian, Bosnian, Slovenian, Macedonian, English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Bulgarian, Russian, Ukrainian, Greek, Turkish, Swedish, Norwegian, Danish and Finnish.
    - It detects the language from the script.
    - An operator can correct it by clicking a word.
-   - It is made for Apple silicon Macs and recent PCs. On Intel Macs it uses a lighter model and can lag.
+   - It needs a graphics card that can run it: any Apple silicon Mac and most Windows PCs from the last few years. On Intel Macs and PCs without one it uses a lighter model, lags and can lose the place. Say so; buyers pay for this.
 2. **PowerPoint speaker notes become the script**, one section per slide. The prompter follows the running slide show, waits at the end of each slide and loads the next presentation by itself.
 3. **Phone remote**: scan a QR code on the same Wi-Fi. Nothing to install on the phone.
 4. **Works with event gear**: presentation clickers, global shortcuts, Stream Deck and Bitfocus Companion over HTTP, OBS.

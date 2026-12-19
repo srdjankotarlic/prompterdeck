@@ -63,7 +63,7 @@ VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "P
 
 def cta():
     return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a><a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a><a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
-<p class="small">One payment, for Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). No subscription, no ads, and the app needs no account and works offline. itch.io and Gumroad give you the files right after payment; GitHub invites your account to a private download page, usually within a few hours. <a href="{REPO}">Source code on GitHub</a> (MIT).</p>"""
+<p class="small">One payment, for Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). No subscription, no ads, and the app needs no account and works offline. Follow my words needs a graphics card that can run it (any Apple silicon Mac, most Windows PCs from the last few years); without one it lags and can lose the place, and everything else works the same. itch.io and Gumroad give you the files right after payment; GitHub invites your account to a private download page, usually within a few hours. <a href="{REPO}">Source code on GitHub</a> (MIT).</p>"""
 
 def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)

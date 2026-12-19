@@ -56,6 +56,7 @@ Description (HTML):
 <p><strong>Screen sharing:</strong> on Windows 10 (version 2004 or newer) and Windows 11 the floating strip is hidden from screen sharing and recordings. On a Mac, newer versions of macOS let screen-sharing apps capture it, so share a single window instead of the whole screen.</p>
 <h3>Requirements</h3>
 <p>Windows 10 or 11 (64-bit), or a Mac with macOS 12 or newer (Apple silicon and Intel, one download).</p>
+<p><strong>Follow my words</strong> needs a graphics card that can run it: any Apple silicon Mac and most Windows PCs from the last few years. Without one (Intel Macs, older or very basic PCs) it uses a lighter speech model, lags and can lose the place; everything else works the same.</p>
 <h3>Install</h3>
 <p><strong>Windows:</strong> open the PrompterDeck Windows Setup .exe. It installs for your user with no questions and starts PrompterDeck. The installer is not code-signed yet, so if SmartScreen appears, choose <em>More info → Run anyway</em>.<br>
 <strong>Mac:</strong> open the DMG, drag PrompterDeck to Applications and open it from there. If macOS says it can't verify the app, open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>. On macOS 14 and older you can also right-click PrompterDeck and choose <em>Open</em>.<br>
