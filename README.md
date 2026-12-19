@@ -6,7 +6,7 @@
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
-**[Buy on itch.io · $2](https://srdjankotarlic.itch.io/prompterdeck)** · [Gumroad · $7](https://kotagimna.gumroad.com/l/prompterdeck) · [GitHub Sponsors · $7](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
+**[Buy on itch.io · $2](https://srdjankotarlic.itch.io/prompterdeck)** · [GitHub Sponsors · $7](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
 One payment: no subscription, no ads, and the app needs no account. Works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
 
@@ -33,7 +33,7 @@ One payment: no subscription, no ads, and the app needs no account. Works offlin
 ## Install
 
 1. Buy PrompterDeck and download the installer for your computer. The Mac download is one for Apple silicon and Intel.
-   - **[itch.io](https://srdjankotarlic.itch.io/prompterdeck)** ($2) and **[Gumroad](https://kotagimna.gumroad.com/l/prompterdeck)** ($7): the files are yours right after payment.
+   - **[itch.io](https://srdjankotarlic.itch.io/prompterdeck)** ($2): the files are yours right after payment.
    - **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148)** ($7, one time): pay with a personal GitHub account. You get an email invitation to a private download page, usually within a few hours; accept it and open the latest release there.
 2. **Windows**: open the Windows Setup `.exe`. It installs for your user, with no questions and no administrator password, adds a desktop and Start menu shortcut and starts PrompterDeck. The installer is not code-signed yet: if SmartScreen appears, choose **More info → Run anyway**. When Windows asks about network access, allow **Private networks** so the phone remote works.
    **Mac**: open the `.dmg` and drag PrompterDeck to Applications, then open it from Applications. The app is not from the App Store: if macOS says it can't verify it, open **System Settings → Privacy & Security** and click **Open Anyway** (on macOS 14 and older you can also right-click PrompterDeck and choose **Open**). Started from somewhere else, PrompterDeck offers to move itself to Applications.
@@ -107,4 +107,4 @@ npm run site          # regenerates docs/ from scripts/gen-site.py
 
 ## License
 
-The source code is open under the [MIT license](LICENSE). The official, tested installers for Windows and Mac are paid ($2 on itch.io, $7 on Gumroad or GitHub Sponsors); buying one supports the work. Speech recognition uses OpenAI's [Whisper](https://github.com/openai/whisper) models (MIT).
+The source code is open under the [MIT license](LICENSE). The official, tested installers for Windows and Mac are paid ($2 on itch.io, $7 through GitHub Sponsors); buying one supports the work. Speech recognition uses OpenAI's [Whisper](https://github.com/openai/whisper) models (MIT).

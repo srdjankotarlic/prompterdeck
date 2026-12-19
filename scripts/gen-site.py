@@ -7,6 +7,10 @@ PRICE_ITCH, PRICE_GUMROAD, PRICE_GITHUB = "$2", "$7", "$7"
 ITCH = "https://srdjankotarlic.itch.io/prompterdeck"
 GUMROAD = "https://kotagimna.gumroad.com/l/prompterdeck"
 # False while the Gumroad product is unpublished: no page mentions it then.
+# When it is on sale again, set this to True, run this script, and also put the
+# Gumroad link ($7) back in README.md (the buy line at the top, the install
+# steps and the license section) and in the first paragraph of the v1.4.0
+# release notes on GitHub (`gh release edit v1.4.0 --notes-file ...`).
 GUMROAD_ON_SALE = False
 SPONSORS = "https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
