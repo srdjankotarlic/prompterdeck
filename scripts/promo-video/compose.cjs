@@ -81,8 +81,8 @@ body{position:relative;color:var(--text);font-family:var(--font);-webkit-font-sm
 
 <div class="layer" id="title"><div class="center">
   <div class="brand" style="font-size:132px"><img id="ti" src="${ICON}" style="width:190px;height:190px">PrompterDeck</div>
-  <div id="tt" style="margin-top:34px;font-size:56px;font-weight:600;color:var(--dim);letter-spacing:-.015em">The free teleprompter that <span style="color:var(--text)">follows your words</span></div>
-  <div class="chips" id="tc"><span class="chip y">Free</span><span class="chip">Mac</span><span class="chip">Windows</span><span class="chip">26 languages</span></div>
+  <div id="tt" style="margin-top:34px;font-size:56px;font-weight:600;color:var(--dim);letter-spacing:-.015em">The teleprompter that <span style="color:var(--text)">follows your words</span></div>
+  <div class="chips" id="tc"><span class="chip y">26 languages</span><span class="chip">Mac</span><span class="chip">Windows</span><span class="chip">Offline</span></div>
 </div></div>
 
 <div class="layer" id="control"><div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="view"><img id="ci"></div></div></div>
@@ -90,10 +90,10 @@ ${['screen', 'follow', 'call', 'slides', 'phone'].map((id) => `<div class="layer
 
 <div class="layer" id="end"><div class="center">
   <div class="brand" style="font-size:100px"><img src="${ICON}" style="width:150px;height:150px">PrompterDeck</div>
-  <div id="e1" style="margin-top:40px;font-size:84px;font-weight:800;letter-spacing:-.03em">Free for Mac &amp; Windows</div>
-  <div id="e2" style="margin-top:22px;font-size:42px;font-weight:600;color:var(--dim)">No account · No ads · Works offline</div>
+  <div id="e1" style="margin-top:40px;font-size:84px;font-weight:800;letter-spacing:-.03em">For Mac &amp; Windows</div>
+  <div id="e2" style="margin-top:22px;font-size:42px;font-weight:600;color:var(--dim)">One payment · No subscription · Works offline</div>
   <div id="e3" style="margin-top:56px;font-size:46px;font-weight:750;color:#0b0f17;background:var(--accent);border-radius:18px;padding:18px 40px">srdjankotarlic.github.io/prompterdeck</div>
-  <div id="e4" style="margin-top:28px;font-size:32px;color:var(--dim)">Download on GitHub, itch.io or Gumroad</div>
+  <div id="e4" style="margin-top:28px;font-size:32px;color:var(--dim)">On itch.io, Gumroad and GitHub</div>
 </div></div>
 
 <div id="cap"><span id="capt"></span></div>

@@ -55,19 +55,19 @@ Post it from the accounts you choose. Suggested text:
 
 **Title**
 
-PrompterDeck: Free Teleprompter for Mac & Windows That Follows Your Words
+PrompterDeck: Teleprompter for Mac & Windows That Follows Your Words
 
 **Description**
 
-PrompterDeck is a free teleprompter app for Mac and Windows. Paste your script or open a Word file or PowerPoint, show it full screen on a second monitor or mirrored for teleprompter glass, and turn on Follow my words: speech recognition runs on your computer, in 26 languages, and keeps your place even when you skip ahead.
+PrompterDeck is a teleprompter app for Mac and Windows. Paste your script or open a Word file or PowerPoint, show it full screen on a second monitor or mirrored for teleprompter glass, and turn on Follow my words: speech recognition runs on your computer, in 26 languages, and keeps your place even when you skip ahead.
 
 On video calls, a see-through prompter sits right under your webcam. Open a PowerPoint and your speaker notes follow the slide show. Run it from your phone, a presentation clicker, Stream Deck or OBS.
 
-Free. No account, no ads, works offline.
+One payment, no subscription, no ads, works offline.
 
-Download: https://srdjankotarlic.github.io/prompterdeck/
+Get it: https://srdjankotarlic.github.io/prompterdeck/
 Source code (MIT): https://github.com/srdjankotarlic/prompterdeck
-Also on itch.io: https://srdjankotarlic.itch.io/prompterdeck
+itch.io: https://srdjankotarlic.itch.io/prompterdeck
 
 0:00 Your script on a second screen or teleprompter glass
 0:17 Follow my words: it follows the speaker, even when they skip ahead
@@ -76,6 +76,6 @@ Also on itch.io: https://srdjankotarlic.itch.io/prompterdeck
 
 **Tags**
 
-teleprompter, teleprompter app, free teleprompter, teleprompter for mac, teleprompter for windows, voice teleprompter, teleprompter that follows your voice, speech recognition teleprompter, zoom teleprompter, obs teleprompter, powerpoint speaker notes, church teleprompter
+teleprompter, teleprompter app, teleprompter no subscription, teleprompter for mac, teleprompter for windows, voice teleprompter, teleprompter that follows your voice, speech recognition teleprompter, zoom teleprompter, obs teleprompter, powerpoint speaker notes, church teleprompter
 
 Upload `youtube-thumbnail.jpg` as the thumbnail. The video is silent on purpose.

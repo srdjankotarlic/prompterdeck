@@ -1,14 +1,14 @@
 # PrompterDeck
 
-**Read your script while you look at the camera.** PrompterDeck is a free teleprompter for Mac and Windows.
+**Read your script while you look at the camera.** PrompterDeck is a teleprompter for Mac and Windows.
 
 [![Watch the 1-minute demo: PrompterDeck follows your words](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
-**[Download for Windows](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Windows-Setup.exe)** · **[Download for Mac](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Mac.dmg)** · [All downloads](https://github.com/srdjankotarlic/prompterdeck/releases/latest) · [itch.io](https://srdjankotarlic.itch.io/prompterdeck) · [Gumroad](https://kotagimna.gumroad.com/l/prompterdeck) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
+**[Buy on itch.io · $2](https://srdjankotarlic.itch.io/prompterdeck)** · [Gumroad · $7](https://kotagimna.gumroad.com/l/prompterdeck) · [GitHub Sponsors · $7](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=SPONSOR_TIER) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
-Free: no payment, no subscription, no account, no ads. Works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
+One payment: no subscription, no ads, and the app needs no account. Works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
 
 ## What it does
 
@@ -32,10 +32,12 @@ Free: no payment, no subscription, no account, no ads. Works offline. Windows 10
 
 ## Install
 
-1. Download the installer: **[Windows](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Windows-Setup.exe)** or **[Mac](https://github.com/srdjankotarlic/prompterdeck/releases/latest/download/PrompterDeck-Mac.dmg)** (one download for Apple silicon and Intel).
-2. **Windows**: open `PrompterDeck-Windows-Setup.exe`. It installs for your user, with no questions and no administrator password, adds a desktop and Start menu shortcut and starts PrompterDeck. The installer is not code-signed yet: if SmartScreen appears, choose **More info → Run anyway**. When Windows asks about network access, allow **Private networks** so the phone remote works.
-   **Mac**: open `PrompterDeck-Mac.dmg` and drag PrompterDeck to Applications, then open it from Applications. The app is not from the App Store: if macOS says it can't verify it, open **System Settings → Privacy & Security** and click **Open Anyway** (on macOS 14 and older you can also right-click PrompterDeck and choose **Open**). Started from somewhere else, PrompterDeck offers to move itself to Applications.
-3. To use **Follow my words**, turn it on once before your event: it downloads the speech model once (about 1.5 GB) and shows the progress. After that everything works offline.
+1. Buy PrompterDeck and download the installer for your computer. The Mac download is one for Apple silicon and Intel.
+   - **[itch.io](https://srdjankotarlic.itch.io/prompterdeck)** ($2) and **[Gumroad](https://kotagimna.gumroad.com/l/prompterdeck)** ($7): the files are yours right after payment.
+   - **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=SPONSOR_TIER)** ($7, one time): pay with a personal GitHub account. You get an email invitation to a private download page, usually within a few hours; accept it and open the latest release there.
+2. **Windows**: open the Windows Setup `.exe`. It installs for your user, with no questions and no administrator password, adds a desktop and Start menu shortcut and starts PrompterDeck. The installer is not code-signed yet: if SmartScreen appears, choose **More info → Run anyway**. When Windows asks about network access, allow **Private networks** so the phone remote works.
+   **Mac**: open the `.dmg` and drag PrompterDeck to Applications, then open it from Applications. The app is not from the App Store: if macOS says it can't verify it, open **System Settings → Privacy & Security** and click **Open Anyway** (on macOS 14 and older you can also right-click PrompterDeck and choose **Open**). Started from somewhere else, PrompterDeck offers to move itself to Applications.
+3. Leave PrompterDeck open on its first start: it downloads the speech model for **Follow my words** by itself, once (about 1.5 GB), and shows the progress at the bottom of its window. Everything else works meanwhile. If the connection breaks or you close the app, it goes on where it stopped. Then it checks that your computer keeps up with the model and says **Follow my words is ready**. From then on everything works offline.
 
 To update, install the new version over the old one. Your scripts and settings stay.
 
@@ -63,7 +65,7 @@ Turn on **Follow my words** and press Play. PrompterDeck listens to the micropho
 
 Languages: Serbian, Croatian, Bosnian, Slovenian, Macedonian, English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Bulgarian, Russian, Ukrainian, Greek, Turkish, Swedish, Norwegian, Danish and Finnish. By default PrompterDeck recognizes the language from the script; you can also pick it.
 
-The speech model is Whisper large-v3-turbo, the most accurate one that runs on a normal computer. It runs on the graphics card (WebGPU: any Apple silicon Mac and most Windows PCs from the last few years) and takes about 1.6 s per pass on an M1 Pro. It is downloaded once, about 1.5 GB, the first time you turn following on. On a computer whose graphics cannot run it, or where a pass takes more than 3 seconds, PrompterDeck uses the lighter Whisper small by itself, so following keeps up; Control then shows **Ready · lighter model**. On Intel Macs following can still lag behind the speaker; everything else in PrompterDeck runs the same there.
+The speech model is Whisper large-v3-turbo, the most accurate one that runs on a normal computer. It runs on the graphics card (WebGPU: any Apple silicon Mac and most Windows PCs from the last few years) and takes about 1.6 s per pass on an M1 Pro. It is downloaded once, about 1.5 GB, the first time PrompterDeck starts; every file is checked after the download. On a computer whose graphics cannot run it, or where a pass takes more than 3 seconds, PrompterDeck uses the lighter Whisper small by itself, so following keeps up; Control then shows **Ready · lighter model**. On Intel Macs following can still lag behind the speaker; everything else in PrompterDeck runs the same there.
 
 The phone remote and the HTTP API (`/api/words`, `/api/wordsOn`, `/api/wordsOff`, `/api/word?value=N` to put word N on the reading line) can turn it on and off.
 
@@ -105,4 +107,4 @@ npm run site          # regenerates docs/ from scripts/gen-site.py
 
 ## License
 
-MIT. The ready-to-install apps for Windows and Mac are free. If PrompterDeck helps you, you can [support it on GitHub Sponsors](https://github.com/sponsors/srdjankotarlic).
+The source code is open under the [MIT license](LICENSE). The official, tested installers for Windows and Mac are paid ($2 on itch.io, $7 on Gumroad or GitHub Sponsors); buying one supports the work. Speech recognition uses OpenAI's [Whisper](https://github.com/openai/whisper) models (MIT).

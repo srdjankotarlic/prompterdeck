@@ -24,14 +24,14 @@ Style: PrompterDeck navy `#0b0f17`, white type, the yellow reading-line accent `
 
 - **What**: a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock, and you run it from the keyboard, a presentation clicker or your phone.
 - **Who**: anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
-- **Price**: free. No subscription, no account, no ads, works offline.
+- **Price** (since 1.4.0): one payment, $2 on itch.io, $7 on Gumroad, $7 through GitHub Sponsors. No subscription, no ads, the app needs no account, works offline. The source code stays open (MIT); the installers are paid.
 - **Screen sharing** (say it exactly like this): hidden from screen sharing on Windows 10 (version 2004 or newer) and Windows 11. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
 
 ## itch.io
 
 Title: `PrompterDeck — Teleprompter for Mac & Windows`
 
-Short description: `Free teleprompter that follows your words. Second screen, under your webcam, over Presenter View or in OBS.`
+Short description: `Teleprompter that follows your words. Second screen, under your webcam, over Presenter View or in OBS.`
 
 Description (HTML):
 
@@ -41,7 +41,7 @@ Description (HTML):
 <p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><strong>Watch the 1-minute demo</strong></a>: paste a script, show it on a second screen, and watch it follow a speaker who skips a paragraph.</p>
 <p>PrompterDeck is a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone.</p>
 <p>Made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.</p>
-<p><strong>Free.</strong> No subscription, no account, no ads, works offline.</p>
+<p><strong>One payment.</strong> No subscription, no ads, no account in the app, works offline. Everything is included, for Windows and Mac.</p>
 <h3>What it does</h3>
 <ul>
 <li><strong>Big, clear text on any screen</strong>: fullscreen on a second monitor, a TV or teleprompter glass, with mirror and flip. Yellow arrows mark the line to read.</li>
@@ -59,7 +59,7 @@ Description (HTML):
 <h3>Install</h3>
 <p><strong>Windows:</strong> open the PrompterDeck Windows Setup .exe. It installs for your user with no questions and starts PrompterDeck. The installer is not code-signed yet, so if SmartScreen appears, choose <em>More info → Run anyway</em>.<br>
 <strong>Mac:</strong> open the DMG, drag PrompterDeck to Applications and open it from there. If macOS says it can't verify the app, open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>. On macOS 14 and older you can also right-click PrompterDeck and choose <em>Open</em>.<br>
-<strong>Follow my words:</strong> turn it on once before your event; it downloads the speech model once (about 1.5 GB), then works offline.</p>
+<strong>Follow my words:</strong> on the first start PrompterDeck downloads its speech model by itself, once (about 1.5 GB), and shows the progress at the bottom of its window. If the connection breaks it goes on where it stopped. After that it works offline, so start it once before your event.</p>
 <p>Guides: <a href="https://srdjankotarlic.github.io/prompterdeck/">srdjankotarlic.github.io/prompterdeck</a> · Source code (MIT): <a href="https://github.com/srdjankotarlic/prompterdeck">github.com/srdjankotarlic/prompterdeck</a></p>
 <p>Also by me: <a href="https://srdjankotarlic.itch.io/protimer">ProTimer</a> stage timer, <a href="https://srdjankotarlic.itch.io/stagedeck">StageDeck</a> presentation player and <a href="https://srdjankotarlic.itch.io/pptbridge-sk">PPTBridge SK</a> for PowerPoint in OBS.</p>
 ```
@@ -74,16 +74,20 @@ Profile list entry: `PrompterDeck – teleprompter for Mac and Windows: second s
 
 ## GitHub Sponsors
 
-PrompterDeck is free since 1.3.0, so there is no PrompterDeck tier. Sponsors is only an optional way to say thanks.
+One-time tier, $7: https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=SPONSOR_TIER
+
+Description: `PrompterDeck — $7 once. Official installers for Windows 10/11 x64 and macOS 12+ (Apple silicon and Intel). The teleprompter that follows your words: second screen or glass, under your webcam, PowerPoint notes, OBS and phone remote. Offline speech recognition in 26 languages included. Pay with a personal GitHub account. After payment, a read-only invitation to the private installer repository is sent automatically, usually within a few hours.`
+
+`srdjankotarlic/sponsor-delivery` invites the buyer to `protimer-downloads/prompterdeck-installers`.
 
 ## GitHub repository
 
-Description: `Free teleprompter for Mac and Windows that follows your words (26 languages, offline): second screen or glass, under your webcam, over PowerPoint Presenter View, OBS dock, phone remote and Stream Deck.`
+Description: `Teleprompter for Mac and Windows that follows your words (26 languages, offline): second screen or glass, under your webcam, over PowerPoint Presenter View, OBS dock, phone remote and Stream Deck.`
 
 ## srdjankotarlic.github.io card
 
 ```html
-<article class="card"><h3>PrompterDeck — teleprompter</h3><p class="price">Free · Windows 10/11 x64 &amp; Apple Silicon Mac</p>
+<article class="card"><h3>PrompterDeck — teleprompter</h3><p class="price">From $2 once · Windows 10/11 x64 &amp; Mac (Apple silicon and Intel)</p>
 <p>Read your script while you look at the camera, and let it follow your words: on a second monitor or teleprompter glass, in a see-through strip under your webcam for video calls, or in an OBS dock. Run it from a clicker, the keyboard or your phone.</p>
-<a class="btn p" href="https://github.com/srdjankotarlic/prompterdeck/releases/latest">Download free</a><a class="btn" href="https://srdjankotarlic.github.io/prompterdeck/">PrompterDeck website</a></article>
+<a class="btn p" href="https://srdjankotarlic.itch.io/prompterdeck">Buy on itch.io · $2</a><a class="btn" href="https://srdjankotarlic.github.io/prompterdeck/">PrompterDeck website</a></article>
 ```
