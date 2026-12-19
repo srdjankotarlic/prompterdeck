@@ -51,10 +51,10 @@ function mirror(dir) {
   fs.mkdirSync(out, { recursive: true });
   const local = process.env.MIRROR ? await mirror(process.env.MIRROR) : null;
   const modelsDir = process.env.KEEP || path.join(userData, 'Speech');
-  const launch = async (host) => {
+  const launch = async (host, extra = {}) => {
     const app = await electron.launch({
       ...(process.env.PROMPTLINE_APP_EXE ? { executablePath: process.env.PROMPTLINE_APP_EXE, args: [] } : { args: [path.join(__dirname, 'screenshot-app')] }),
-      env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17970', PROMPTLINE_APP_DIR: path.join(__dirname, '..'), PROMPTLINE_MODELS_DIR: modelsDir, PROMPTLINE_TEST_MIC: '1', ...(host ? { PROMPTLINE_MODELS_HOST: host } : {}) }
+      env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17970', PROMPTLINE_APP_DIR: path.join(__dirname, '..'), PROMPTLINE_MODELS_DIR: modelsDir, PROMPTLINE_TEST_MIC: '1', ...(host ? { PROMPTLINE_MODELS_HOST: host } : {}), ...extra }
     });
     const proc = app.process();
     for (const stream of [proc.stdout, proc.stderr]) stream.on('data', (d) => /speech|error|exception/i.test(d) && process.stdout.write(`  app: ${d}`));
@@ -99,10 +99,21 @@ function mirror(dir) {
     run = await launch('http://127.0.0.1:9');   // nothing answers there: no internet
     await wait(2500);
     check(await run.text() === '', 'the next start is quiet');
-    await run.control.check('#wordFollow');
-    const t = Date.now();
-    await run.control.waitForFunction(() => document.querySelector('#speechState').textContent.startsWith('Ready'), null, { timeout: 180000 });
-    check(true, `Follow my words is ready without the internet (${Math.round((Date.now() - t) / 1000)} s)`);
+    const follow = async () => {
+      await run.control.check('#wordFollow');
+      const t = Date.now();
+      await run.control.waitForFunction(() => /^(Ready|Problem)/.test(document.querySelector('#speechState').textContent), null, { timeout: 180000 });
+      return { ...(await run.control.evaluate(async () => (await window.promptline.state()).speech)), seconds: Math.round((Date.now() - t) / 1000) };
+    };
+    let speech = await follow();
+    if (speech.state === 'error' && /microphone/.test(speech.message)) {
+      console.log(`  this machine has no microphone, and Control says: "${speech.message}"`);
+      await run.app.close();
+      run = await launch('http://127.0.0.1:9', { PROMPTLINE_FAKE_MIC: path.join(__dirname, '..', 'test', 'audio', 'en.wav') });
+      await run.control.uncheck('#wordFollow');
+      speech = await follow();
+    }
+    check(speech.state === 'ready', `Follow my words is ready without the internet (${speech.seconds} s)${speech.message}`);
     console.log('FIRST_START_OK');
   } finally {
     await run.app.close().catch(() => {});
