@@ -1,0 +1,27 @@
+name: How PrompterDeck works for you
+description: What you use it for, what is good and what is missing.
+title: "Feedback: "
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: What do you use PrompterDeck for?
+      description: For example video calls, YouTube, church, conferences.
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: What works well?
+  - type: textarea
+    id: missing
+    attributes:
+      label: What bothers you, or what is missing?
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer
+      placeholder: Windows 11, NVIDIA RTX 3060 · or MacBook Air M2
+  - type: markdown
+    attributes:
+      value: This page is public. Please leave out payment details and private scripts.

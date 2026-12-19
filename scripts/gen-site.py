@@ -14,6 +14,8 @@ GUMROAD = "https://kotagimna.gumroad.com/l/prompterdeck"
 GUMROAD_ON_SALE = False
 SPONSORS = "https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
+FEEDBACK = REPO + "/issues/new?template=feedback.yml"
+PROBLEM = REPO + "/issues/new?template=problem.yml"
 DATE = "2026-12-19"
 VIDEO_DATE = "2026-12-17"
 OG_IMAGE = "img/og-image.png"
@@ -33,7 +35,7 @@ h1{font-size:46px;line-height:1.1;letter-spacing:-.02em;margin:26px 0 14px;max-w
 .lead{font-size:20px;color:#cbd5e1;max-width:820px;margin:0 0 10px}.who{color:var(--dim);margin:0 0 4px}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
 .btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--panel)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#0b0f17}.small{color:var(--dim);font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0b0f17}.small{color:var(--dim);font-size:14px}ul.small{padding-left:20px;margin:6px 0}ul.small li{margin:3px 0}.small b{color:#cbd5e1}.terms{margin:14px 0 0}
 img.shot{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:18px 0}
 .hero-shot{margin-top:30px}
 .video{margin-top:30px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
@@ -67,11 +69,21 @@ VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "P
     "description": "One minute with PrompterDeck: paste a script, show it full screen or mirrored for teleprompter glass, let it follow the speaker's words, read notes under your webcam on calls, follow PowerPoint speaker notes, and run it from a phone, clicker, Stream Deck or OBS.",
     "thumbnailUrl": BASE + POSTER, "contentUrl": BASE + VIDEO, "uploadDate": VIDEO_DATE, "duration": "PT1M4S"}
 
-def cta():
+def buy():
+    """Price and install link under the first paragraph; the details are at the end of the page."""
+    gumroad = f'<a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a>' if GUMROAD_ON_SALE else ""
+    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a>{gumroad}<a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
+<p class="small">One payment, no subscription. The same app in both places, for Windows and Mac. <a href="#get">Before you buy</a> · <a href="./#install">How to install it</a></p>"""
+
+def cta(home=False):
     gumroad = f'<a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a>' if GUMROAD_ON_SALE else ""
     instant = "itch.io and Gumroad give you" if GUMROAD_ON_SALE else "itch.io gives you"
     return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a>{gumroad}<a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
-<p class="small">One payment, for Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). No subscription, no ads, and the app needs no account and works offline. Follow my words needs a graphics card that can run it (any Apple silicon Mac, most Windows PCs from the last few years); without one it lags and can lose the place, and everything else works the same. {instant} the files right after payment; GitHub invites your account to a private download page, usually within a few hours. <a href="{REPO}">Source code on GitHub</a> (MIT).</p>"""
+<p class="terms"><b>One payment, no subscription.</b> It is the same app in both places, for Windows 10/11 (64-bit) and for Macs with macOS 12 or newer. <a href="{"" if home else "./"}#install">How to install it</a></p>
+<ul class="small"><li><b>After you pay:</b> {instant} the files right away. GitHub costs more, also supports the work, and invites your account to a private download page, usually within a few hours.</li>
+<li><b>Follow my words</b> needs a graphics card that can run it: any Apple silicon Mac and most Windows PCs from the last few years. Without one it lags and can lose the place; everything else works the same.</li>
+<li><b>First start:</b> the installers are not code-signed yet, so Windows or macOS shows a warning once. The install steps say what to click.</li>
+<li>No ads, no account in the app, works offline. <a href="{REPO}">Source code on GitHub</a> (MIT).</li></ul>"""
 
 def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)
@@ -95,9 +107,12 @@ def page(slug, title, desc, h1, body, faq):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{BASE + OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PrompterDeck, teleprompter for Mac and Windows"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{BASE + OG_IMAGE}">
 <script type="application/ld+json">{json.dumps(ld)}</script><style>{CSS}</style></head>
-<body><header class="nav"><a class="brand" href="./"><img src="img/icon.png" alt="">PrompterDeck</a><nav>{nav}</nav></header>
+<body><header class="nav"><a class="brand" href="./"><img src="img/icon.png" alt="">PrompterDeck</a><nav>{nav}<a href="{"" if slug == "index.html" else "./"}#install">Install</a></nav></header>
 <main><h1>{h1}</h1>{body}<h2>Questions</h2>{faq_html}
-<h2>Get PrompterDeck</h2>{cta()}
+<h2 id="get">Get PrompterDeck</h2>{cta(slug == "index.html")}
+<h2 id="feedback">Do you use PrompterDeck?</h2><p>Tell me how it works for you, good or bad. It takes two minutes and decides what I fix next.</p>
+<div class="cta"><a class="btn" href="{FEEDBACK}">Tell me how it works</a><a class="btn" href="{PROBLEM}">Report a problem</a></div>
+<p class="small">Both open a short public form on GitHub. No GitHub account? Leave a comment on <a href="{ITCH}">the itch.io page</a>.</p>
 <p class="small">Also by the same developer: <a href="https://srdjankotarlic.github.io/protimer/">ProTimer</a> stage timer and confidence monitor, <a href="https://srdjankotarlic.github.io/stagedeck/">StageDeck</a> presentation playback for churches and events, and <a href="https://srdjankotarlic.github.io/pptbridge-sk-obs/">PPTBridge SK</a> for PowerPoint in OBS.</p>
 </main><footer>PrompterDeck · Teleprompter for Mac &amp; Windows · <a href="{REPO}">Source on GitHub</a> · MIT license</footer></body></html>
 """
@@ -132,7 +147,7 @@ pages["index.html"] = page("index.html",
     f"PrompterDeck · Teleprompter App for Mac & Windows · No Subscription",
     "PrompterDeck is a teleprompter for Mac and Windows: read your script on a second screen, teleprompter glass, under your webcam or in OBS, and run it from a clicker or your phone. One payment, no subscription.",
     "Read your script while you look at the camera",
-    f"""<p class="lead">{LEAD}</p><p class="who">{WHO}</p>{cta()}
+    f"""<p class="lead">{LEAD}</p><p class="who">{WHO}</p>{cta(True)}
 {video()}
 <h2>What it does</h2>{FEATURES}
 <div class="hero-shot">{shot("prompterdeck-hero.png", "PrompterDeck: the script editor with a live preview of the prompter, and the phone remote")}</div>
@@ -148,7 +163,7 @@ pages["index.html"] = page("index.html",
 <div class="card"><h3><a href="teleprompter-for-pc.html">Teleprompter for PC</a></h3><p>Windows 10 and 11 laptops and studio PCs.</p></div>
 <div class="card"><h3><a href="obs-teleprompter.html">OBS teleprompter</a></h3><p>Read your script inside OBS while you stream.</p></div>
 <div class="card"><h3><a href="church-teleprompter.html">Church teleprompter</a></h3><p>Sermon notes and announcements on a confidence monitor.</p></div></div>
-<h2>Requirements and install</h2>{INSTALL}""",
+<h2 id="install">Requirements and install</h2>{INSTALL}""",
     [("How much does PrompterDeck cost?", f"One payment: {PRICE_ITCH} on itch.io, or {f"{PRICE_GUMROAD} on Gumroad or" if GUMROAD_ON_SALE else PRICE_GITHUB} through GitHub Sponsors. It is the same app with everything included, for Windows and Mac. No subscription and no ads, and the app needs no account."),
      ("Does it follow my words?", "Yes. Turn on Follow my words and the prompter keeps the next words on the reading line as you speak, waits when you stop and follows you when you skip ahead or go back. Speech recognition (Whisper) runs on your computer, offline after a one-time model download, in 26 languages including Serbian, Croatian, Bosnian, English, German, Spanish and French."),
      ("Can it read my PowerPoint speaker notes?", "Yes. Choose a .pptx file and its speaker notes become the script, one section per slide. During the slide show the prompter follows your slides, on a second screen or over Presenter View."),
@@ -164,7 +179,7 @@ pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
     f"Teleprompter for Mac · Mirrored, Phone Remote, OBS",
     "A teleprompter app for Mac (Apple silicon and Intel): fullscreen prompter on a second display, mirror for glass, phone remote, clicker and OBS support. One payment, no subscription.",
     "Teleprompter for Mac",
-    f"""<p class="lead">PrompterDeck runs natively on Macs with Apple silicon and Intel (macOS 12 or newer). Write on the MacBook, read on any connected display.</p>
+    f"""<p class="lead">PrompterDeck runs natively on Macs with Apple silicon and Intel (macOS 12 or newer). Write on the MacBook, read on any connected display.</p>{buy()}
 {shot("prompterdeck-hero.png", "PrompterDeck on a Mac: script editor, live preview and phone remote", lazy=False)}
 <h2>Set up a Mac teleprompter in two minutes</h2><ol>
 <li>Connect the prompter screen (HDMI, USB-C or AirPlay display) and open PrompterDeck.</li>
@@ -187,7 +202,7 @@ pages["teleprompter-for-pc.html"] = page("teleprompter-for-pc.html",
     f"Teleprompter for PC · Windows 10 & 11 Teleprompter Software",
     "Teleprompter software for Windows PC: fullscreen mirrored prompter on a second monitor, floating notes under your webcam, phone remote, clicker, OBS dock and Stream Deck commands. One payment, no subscription.",
     "Teleprompter for PC (Windows 10 and 11)",
-    f"""<p class="lead">PrompterDeck is a Windows teleprompter for studios, schools, churches and streamers. It installs like any Windows app and works offline.</p>
+    f"""<p class="lead">PrompterDeck is a Windows teleprompter for studios, schools, churches and streamers. It installs like any Windows app and works offline.</p>{buy()}
 {shot("prompterdeck-prompter.png", "Fullscreen PrompterDeck text on a second monitor", lazy=False)}
 <h2>Windows teleprompter setup</h2><ol>
 <li>Install PrompterDeck and open it. Windows may ask to allow network access: allow <b>Private networks</b> so the phone remote works.</li>
@@ -212,7 +227,7 @@ pages["obs-teleprompter.html"] = page("obs-teleprompter.html",
     f"OBS Teleprompter · Script Dock & Browser Source for OBS Studio",
     "Use PrompterDeck as an OBS teleprompter: add your script as a Custom Browser Dock or Browser Source, control it from a phone or Stream Deck, and read while you stream.",
     "OBS teleprompter: read your script inside OBS",
-    f"""<p class="lead">Streamers and presenters can keep the script right inside OBS Studio. PrompterDeck serves the prompter as a web page on your computer, so OBS can show it as a dock or a source.</p>
+    f"""<p class="lead">Streamers and presenters can keep the script right inside OBS Studio. PrompterDeck serves the prompter as a web page on your computer, so OBS can show it as a dock or a source.</p>{buy()}
 <h2>Add the teleprompter as an OBS dock</h2><ol>
 <li>Open PrompterDeck and click <b>Copy OBS link</b> (it looks like <code>http://127.0.0.1:7788/prompter?role=obs</code>).</li>
 <li>In OBS Studio choose <b>Docks → Custom Browser Docks…</b>, name it <i>Prompter</i> and paste the link.</li>
@@ -232,7 +247,7 @@ pages["church-teleprompter.html"] = page("church-teleprompter.html",
     f"Church Teleprompter · Sermon Notes on a Confidence Monitor",
     "A simple church teleprompter for sermons, announcements and live-stream hosts: confidence monitor on any screen, volunteer-friendly phone remote, clicker and OBS support. One payment, no subscription.",
     "Church teleprompter for sermons and announcements",
-    f"""<p class="lead">Give your pastor or host their notes on the stage confidence monitor, and let a volunteer, or the speaker's own clicker, keep pace. One small payment and no subscription, so it fits a church budget.</p>
+    f"""<p class="lead">Give your pastor or host their notes on the stage confidence monitor, and let a volunteer, or the speaker's own clicker, keep pace. One small payment and no subscription, so it fits a church budget.</p>{buy()}
 {shot("prompterdeck-prompter.png", "Large, clear notes on a confidence monitor", lazy=False)}
 <h2>Sunday setup</h2><ol>
 <li>Paste the sermon notes or open the pastor's Word file. Each <code># Heading</code> becomes a point you can jump to.</li>
@@ -252,7 +267,7 @@ pages["teleprompter-for-zoom.html"] = page("teleprompter-for-zoom.html",
     f"Teleprompter for Zoom, Teams & Meet · Notes Under Your Webcam",
     "Read your script on Zoom, Microsoft Teams or Google Meet without looking away: a see-through teleprompter strip under your webcam, with voice-activated scrolling. One payment, no subscription.",
     "Teleprompter for Zoom, Teams and Google Meet",
-    f"""<p class="lead">Keep your notes right under the camera during video calls, webinars and recorded presentations.</p>
+    f"""<p class="lead">Keep your notes right under the camera during video calls, webinars and recorded presentations.</p>{buy()}
 {shot("prompterdeck-floating.png", "The see-through floating prompter at the top of a laptop screen, under the webcam", lazy=False)}
 <h2>Set it up for a call</h2><ol>
 <li>Paste your talking points into PrompterDeck.</li>

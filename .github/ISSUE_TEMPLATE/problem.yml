@@ -1,0 +1,26 @@
+name: Something does not work
+description: A problem with downloading, installing or using PrompterDeck.
+title: "Problem: "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and the exact message you saw.
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer
+      placeholder: Windows 11, NVIDIA RTX 3060 · or MacBook Air M2, macOS 15
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PrompterDeck version, and where you bought it
+      placeholder: 1.4.0, itch.io
+  - type: markdown
+    attributes:
+      value: This page is public. Please leave out payment details, order numbers and private scripts.

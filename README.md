@@ -41,6 +41,8 @@ One payment: no subscription, no ads, and the app needs no account. Works offlin
 
 To update, install the new version over the old one. Your scripts and settings stay.
 
+Do you use PrompterDeck? [Tell me how it works for you](https://github.com/srdjankotarlic/prompterdeck/issues/new?template=feedback.yml), good or bad. Something does not work? [Report a problem](https://github.com/srdjankotarlic/prompterdeck/issues/new?template=problem.yml).
+
 ## PowerPoint notes
 
 1. Click **Open presentation…** in the PowerPoint notes card, or drop a `.pptx` on the PrompterDeck window. The notes of every slide become a section named after the slide, such as `# 2 · Agenda`.
