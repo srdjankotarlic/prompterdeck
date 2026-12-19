@@ -242,8 +242,9 @@
     if (msg.type === 'eta') showEta(msg.seconds);
     else if (msg.type === 'voice') showVoice(msg.speaking);
     else if (msg.type === 'presentation') showPresentation(msg.presentation);
-    else if (msg.type === 'speech') showSpeech(msg.speech);
+    else if (msg.type === 'speech') { if (state) state.speech = msg.speech; showSpeech(msg.speech); showModels(state && state.models); }
     else if (msg.type === 'heard') showHeard(msg.text);
+    else if (msg.type === 'models') { if (state) state.models = msg.models; showModels(msg.models); showSpeech(state && state.speech); }
   });
 
   // What the recognizer heard last, so the operator sees what it follows.
@@ -261,19 +262,57 @@
   function showSpeech(sp) {
     const on = Boolean(state && state.settings.wordFollow);
     const st = sp || { state: 'off' };
-    const label = !on ? 'Off' : st.state === 'loading' ? (st.progress > 0 ? `Downloading ${Math.round(st.progress * 100)}%` : 'Starting') :
+    const models = (state && state.models) || { state: 'idle' };
+    const done = models.total ? models.loaded / models.total : 0;
+    const label = !on ? 'Off' : st.state === 'loading' ? (['downloading', 'waiting'].includes(models.state) ? `Downloading ${Math.floor(done * 100)}%` : models.state === 'disk' ? 'Disk full' : 'Starting') :
       st.state === 'ready' ? (st.model && st.model !== 'best' ? 'Ready · lighter model' : 'Ready') +
         (st.ms ? ` · ${(st.ms / 1000).toFixed(1)} s` : '') : st.state === 'error' ? 'Problem' : 'Starting';
     $('speechState').textContent = label;
     $('speechState').classList.toggle('on', on && st.state === 'ready');
-    $('speechProgressBox').hidden = !(on && st.state === 'loading' && st.progress > 0 && st.progress < 1);
-    $('speechProgress').style.width = `${Math.round((st.progress || 0) * 100)}%`;
+    $('speechProgressBox').hidden = !(on && st.state === 'loading' && done > 0 && done < 1);
+    $('speechProgress').style.width = `${Math.round(done * 100)}%`;
     // A pass that takes long makes following lag. The best model switches to
     // the lighter one by itself; slower than that, other apps are the cause.
     const slow = on && st.state === 'ready' && st.ms > 3000 && st.model !== 'best';
     $('speechMessage').hidden = !((on && st.state === 'error' && st.message) || slow);
     $('speechMessage').textContent = slow ? `Recognition takes ${(st.ms / 1000).toFixed(1)} s on this computer, so following lags. Closing other heavy apps helps.` : st.message || '';
   }
+
+  // ---------- Getting the speech models on this computer ----------
+  const gb = (bytes) => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`;
+  const timeLeft = (s) => s >= 5400 ? `about ${Math.round(s / 3600)} hours left` : s >= 90 ? `about ${Math.round(s / 60)} min left` : s > 0 ? 'about a minute left' : '';
+  let modelsSeen = false;   // a download ran since this window opened
+  let modelsHide = 0;
+  function showModels(m) {
+    if (!m) return;
+    const part = m.total ? `${Math.floor(m.loaded / m.total * 100)}% of ${gb(m.total)}` : '';
+    const checking = m.state === 'ready' && state && !state.settings.wordFollow && state.speech && state.speech.state === 'loading';
+    if (['downloading', 'waiting', 'disk', 'paused'].includes(m.state) || checking) { modelsSeen = true; clearTimeout(modelsHide); modelsHide = 0; }
+    const view = checking ? ['Almost ready.', 'Checking speech recognition on this computer…', '', ''] : {
+      downloading: ['Getting Follow my words ready.', `Downloading speech recognition, once: ${part}${timeLeft(m.secondsLeft) ? `, ${timeLeft(m.secondsLeft)}` : ''}. Everything else works meanwhile.`, 'Pause', ''],
+      waiting: ['Waiting for the internet.', `The speech recognition download (${part}) goes on by itself. If other sites open, a firewall may be blocking huggingface.co.`, 'Pause', 'problem'],
+      disk: ['Not enough free space.', `Speech recognition needs about ${gb(m.total - m.loaded + 500e6)} free on this computer. The download goes on by itself once there is room.`, 'Pause', 'problem'],
+      paused: ['Follow my words is not ready.', `It needs speech recognition, downloaded once (${part}).`, 'Download now', 'problem'],
+      ready: ['Follow my words is ready.', 'It works offline from now on.', 'OK', 'done']
+    }[m.state];
+    $('models').hidden = !view || !modelsSeen;
+    if (!view) return;
+    $('modelsTitle').textContent = view[0];
+    $('modelsText').textContent = view[1];
+    $('btnModels').textContent = view[2];
+    $('btnModels').hidden = !view[2];
+    $('models').className = `models ${view[3]}`;
+    $('modelsMeter').hidden = m.state === 'ready' || !m.total;
+    $('modelsProgress').style.width = `${m.total ? m.loaded / m.total * 100 : 0}%`;
+    if (m.state === 'ready' && !checking && modelsSeen && !modelsHide) modelsHide = setTimeout(() => { modelsSeen = false; modelsHide = 0; $('models').hidden = true; }, 20000);
+  }
+  $('btnModels').addEventListener('click', () => {
+    const now = state && state.models ? state.models.state : '';
+    if (now === 'paused') api.resumeModels();
+    else if (now === 'ready') { modelsSeen = false; $('models').hidden = true; }
+    else api.pauseModels();
+  });
+
   // The two voice modes exclude each other.
   $('wordFollow').addEventListener('change', (e) => api.command('settings', e.target.checked ? { wordFollow: true, voiceMode: false } : { wordFollow: false }));
   $('speechLanguage').addEventListener('change', (e) => api.command('settings', { speechLanguage: e.target.value }));
@@ -370,6 +409,7 @@
     $('wordFollow').checked = st.wordFollow;
     if (document.activeElement !== $('speechLanguage')) $('speechLanguage').value = st.speechLanguage;
     showSpeech(s.speech);
+    showModels(s.models);
     if (document.activeElement !== $('font')) $('font').value = st.font;
     $('micThreshold').style.left = `${Math.min(100, st.voiceThreshold / 0.3 * 100)}%`;
     voice.threshold = st.voiceThreshold;

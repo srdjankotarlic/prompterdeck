@@ -130,7 +130,7 @@ async function screencast(page, name, { width = 1920, height = 1080, dsf = 0 } =
     executablePath: require(path.join(ROOT, 'node_modules', 'electron')),
     args: [path.join(ROOT, 'scripts', 'screenshot-app')],
     env: {
-      ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: String(PORT), PROMPTLINE_APP_DIR: ROOT,
+      ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: String(PORT), PROMPTLINE_APP_DIR: ROOT, PROMPTLINE_NO_AUTO_DOWNLOAD: '1',
       PROMPTLINE_TEST_MIC: '1', PROMPTLINE_FAKE_MIC: path.join(V, 'audio', 'speaker-16000.wav'),
       PROMPTLINE_MODELS_DIR: MODELS, PROMPTLINE_FAKE_POWERPOINT: feed
     }

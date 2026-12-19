@@ -7,7 +7,7 @@ const net = require('net');
 const path = require('path');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function check(c, m) { if (!c) throw new Error(`FAILED: ${m}`); console.log(`ok - ${m}`); }
-const launch = (userData, port) => electron.launch({ args: [path.join(__dirname, '..')], env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: String(port) } });
+const launch = (userData, port) => electron.launch({ args: [path.join(__dirname, '..')], env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: String(port), PROMPTLINE_NO_AUTO_DOWNLOAD: '1' } });
 
 (async () => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'promptline-stress-'));

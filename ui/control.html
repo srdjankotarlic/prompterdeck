@@ -90,7 +90,7 @@
         <p class="hint warn" id="speechMessage" hidden></p>
         <p class="heard" id="speechHeard" hidden><span>Hears</span> <q id="speechHeardText"></q></p>
         <div class="row" id="speechNudge"><button id="btnWordBack" title="Move the text one line back; following goes on from there">▲ Line back</button><button id="btnWordFwd" title="Move the text one line on; following goes on from there">Line on ▼</button></div>
-        <p class="hint">Press Play and speak: the prompter keeps the next words on the reading line, waits when you stop or go off script, and follows you when you skip ahead or go back, with a smooth move and the words to say lit up. If it is wrong, click the right word in the preview or use the buttons above: it follows on from there. Pause stops following; the switch turns it off. Speech recognition (Whisper large-v3-turbo) runs on this computer. The first time you turn this on it downloads the speech model once, about 1.5 GB; after that it works offline. Turn it on once before your event so it is ready.</p>
+        <p class="hint">Press Play and speak: the prompter keeps the next words on the reading line, waits when you stop or go off script, and follows you when you skip ahead or go back, with a smooth move and the words to say lit up. If it is wrong, click the right word in the preview or use the buttons above: it follows on from there. Pause stops following; the switch turns it off. Speech recognition (Whisper large-v3-turbo) runs on this computer. PrompterDeck downloads the speech model once, about 1.5 GB, the first time it starts, and shows the progress at the bottom of this window; after that following works offline.</p>
       </div>
 
       <div class="card">
@@ -149,6 +149,13 @@
     </div>
   </section>
 </main>
+
+<!-- At the bottom, so the controls do not move when it comes and goes. -->
+<div class="models" id="models" role="status" hidden>
+  <div class="models-text"><b id="modelsTitle"></b> <span id="modelsText"></span></div>
+  <div class="meter" id="modelsMeter"><div id="modelsProgress"></div></div>
+  <button id="btnModels"></button>
+</div>
 <div id="toast" role="status"></div>
 <script src="script-format.js"></script>
 <script src="control.js"></script>

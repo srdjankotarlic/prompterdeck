@@ -92,20 +92,10 @@ function createServer(hub, { token, modelsDir }) {
         if (!TYPES[path.extname(name)] || !fs.existsSync(file)) return send(404, 'Not found');
         return send(200, fs.readFileSync(file), TYPES[path.extname(name)], ISOLATED);
       }
-      // A small file cache for the Whisper model, kept in the app's data
-      // folder so it survives a change of port and is downloaded only once.
+      // The speech models in the app's data folder (see models.cjs).
       const key = decodeURIComponent(url.pathname.slice('/models/'.length));
       if (!modelsDir || !MODEL_NAME.test(key) || key.includes('..')) return send(404, 'Not found');
       const file = path.join(modelsDir, key);
-      if (req.method === 'PUT') {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        const tmp = `${file}.part`;
-        const out = fs.createWriteStream(tmp);
-        req.pipe(out);
-        out.on('finish', () => { fs.renameSync(tmp, file); send(200, 'ok', 'text/plain', ISOLATED); });
-        out.on('error', () => send(500, 'Could not save', 'text/plain', ISOLATED));
-        return undefined;
-      }
       if (!fs.existsSync(file)) return send(404, 'Not found', 'text/plain', ISOLATED);
       // Streamed: the larger models are hundreds of megabytes.
       res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': fs.statSync(file).size, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...ISOLATED });

@@ -78,6 +78,13 @@ code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; 
 .meter #micLevel { height: 100%; width: 0; background: #22c55e; transition: width .05s linear; }
 .meter #micLevel.speaking { background: #4ade80; }
 .meter #speechProgress { height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
+.models { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: #10203a; border-top: 1px solid #274472; font-size: 13px; }
+.models[hidden] { display: none; }
+.models.problem { background: #33260a; border-color: #7a5a12; }
+.models.done { background: #0f2c1c; border-color: #1f6b3f; }
+.models-text { flex: 1 1 auto; min-width: 0; }
+.models .meter { flex: 0 0 180px; margin: 0; }
+.meter #modelsProgress { height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
 .meter #micThreshold { position: absolute; top: -2px; bottom: -2px; width: 3px; background: var(--accent); left: 0; }
 .cards label.toggle { color: var(--text); }
 .shortcuts { margin: 4px 0 0; padding-left: 18px; color: var(--dim); font-size: 12px; }

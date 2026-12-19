@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld('promptline', {
   closeOutput: () => ipcRenderer.invoke('output:close'),
   openOverlay: (displayId) => ipcRenderer.invoke('overlay:open', displayId),
   closeOverlay: () => ipcRenderer.invoke('overlay:close'),
+  pauseModels: () => ipcRenderer.invoke('models:pause'),
+  resumeModels: () => ipcRenderer.invoke('models:resume'),
   micAccess: () => ipcRenderer.invoke('mic:access'),
   listScripts: () => ipcRenderer.invoke('scripts:list'),
   saveScript: () => ipcRenderer.invoke('scripts:save'),

@@ -51,7 +51,11 @@ const DEFAULT_SETTINGS = Object.freeze({
   // Follow the speaker word by word (Whisper on this computer).
   wordFollow: false,
   // 'auto' recognizes the language the script is written in.
-  speechLanguage: 'auto'
+  speechLanguage: 'auto',
+  // The speech model that passed its check on this computer ('' before the
+  // first one), and whether the app may download models by itself.
+  speechSet: '',
+  speechDownload: true
 });
 
 const FONTS = ['sans', 'serif', 'mono', 'rounded', 'condensed'];
@@ -89,6 +93,7 @@ function cleanSettings(input, base = DEFAULT_SETTINGS) {
     else if (typeof def === 'boolean') out[key] = Boolean(input[key]);
     else if (key === 'align') out[key] = ['left', 'center'].includes(input[key]) ? input[key] : def;
     else if (key === 'font') out[key] = FONTS.includes(input[key]) ? input[key] : def;
+    else if (key === 'speechSet') out[key] = ['best', 'lighter', 'lighterCpu'].includes(input[key]) ? input[key] : def;
     else if (key === 'speechLanguage') out[key] = SPEECH_LANGUAGES.includes(input[key]) ? input[key] : def;
     else if (key === 'outputArea') out[key] = OUTPUT_AREAS.includes(input[key]) ? input[key] : def;
     else if (key === 'showOpens') out[key] = SHOW_OPENS.includes(input[key]) ? input[key] : def;
@@ -111,11 +116,18 @@ class Hub {
     this.transport = { playing: false, fraction: 0, countdownUntil: 0, speaking: false, eta: 0 };
     // The speech recognizer: off, loading (with download progress), ready, error.
     this.speech = { state: 'off', progress: 0, message: '', model: '', ms: 0 };
+    // The download of the speech models (see models.cjs).
+    this.models = { state: 'idle', set: '', loaded: 0, total: 0, secondsLeft: 0 };
     this.presentation = { linked: null, following: false, watcher: 'off', showing: null, message: '', canUndo: false };
     this.clients = new Set();
     this.currentMaster = null;
     this.onChange = onChange || (() => {});
     this.now = now;
+  }
+
+  setModels(status) {
+    this.models = { ...status };
+    this.broadcast({ type: 'models', models: this.models });
   }
 
   snapshot() {
@@ -131,7 +143,8 @@ class Hub {
         eta: this.transport.eta
       },
       presentation: this.presentation,
-      speech: this.speech
+      speech: this.speech,
+      models: this.models
     };
   }
 
@@ -257,6 +270,10 @@ class Hub {
         if (text.trim()) this.broadcast({ type: 'heard', text });
         return true;
       }
+      // The speech page names the models this computer needs, and tells when
+      // they passed the first check.
+      case 'needModels': this.onChange('needModels', String(value || '')); return true;
+      case 'prepared': this.onChange('prepared'); return true;
       case 'speech': {
         const v = value && typeof value === 'object' ? value : {};
         this.speech = {

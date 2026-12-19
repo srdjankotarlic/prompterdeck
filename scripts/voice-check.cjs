@@ -5,9 +5,14 @@
 //
 //   VOICE_AUDIO=speech.wav VOICE_LAST_WORD=mirno node scripts/voice-check.cjs
 //
-// The recording should read the start of VOICE_SCRIPT and then go silent.
+// The recording should read the start of VOICE_SCRIPT; silence is added after
+// it, because the fake microphone starts the file again at its end.
+// VOICE_SLOW=1 is for computers without graphics (CI): following lags there,
+// so it checks only that the speech is recognized and the prompter moves.
+// PROMPTLINE_APP_EXE checks an installed app instead of this folder.
 // PROMPTLINE_MODELS_DIR keeps the downloaded model between runs. VOICE_LANG
 // sets the language (default: detected from the script).
+// VOICE_SET=lighter or lighterCpu checks the models for weaker computers.
 // VOICE_SKIPPED_FROM and VOICE_SKIPPED_TO name the first and last word of
 // text the speaker skips: the reading line may pass over it (a smooth move)
 // but must not stay there, and the words to say next must light up.
@@ -31,10 +36,18 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
   const audio = process.env.VOICE_AUDIO;
   const lastWord = process.env.VOICE_LAST_WORD || 'mirno';
   if (!audio || !fs.existsSync(audio)) throw new Error('Set VOICE_AUDIO to a 16 kHz WAV recording.');
+  const padded = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'prompterdeck-audio-')), 'speech.wav');
+  const wav = fs.readFileSync(audio);
+  const silence = Buffer.alloc(16000 * 2 * 120);
+  const whole = Buffer.concat([wav, silence]);
+  whole.writeUInt32LE(whole.length - 8, 4);
+  whole.writeUInt32LE(whole.length - 44, 40);
+  fs.writeFileSync(padded, whole);
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'prompterdeck-voice-'));
+  if (process.env.VOICE_SET) fs.writeFileSync(path.join(userData, 'settings.json'), JSON.stringify({ speechSet: process.env.VOICE_SET }));
   const app = await electron.launch({
-    args: [process.env.PROMPTLINE_APP_ARG || path.join(__dirname, '..')],
-    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17960', PROMPTLINE_TEST_MIC: '1', PROMPTLINE_FAKE_MIC: path.resolve(audio) }
+    ...(process.env.PROMPTLINE_APP_EXE ? { executablePath: process.env.PROMPTLINE_APP_EXE, args: [] } : { args: [process.env.PROMPTLINE_APP_ARG || path.join(__dirname, '..')] }),
+    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17960', PROMPTLINE_TEST_MIC: '1', PROMPTLINE_FAKE_MIC: padded }
   });
   try {
     const control = await app.firstWindow();
@@ -85,6 +98,14 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
     const final = seen[seen.length - 1];
     check(seen[0] <= 2, `it starts at the top (${words[seen[0]]})`);
     check(seen.some((w) => w > seen[0]), 'it moves while the speaker talks');
+    if (process.env.VOICE_SLOW) {
+      const spoken = new Set(words.slice(0, target + 1).map((w) => w.toLowerCase()));
+      const heard = new Set(heardTexts.join(' ').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+      const known = [...heard].filter((w) => spoken.has(w)).length;
+      check(known >= 5, `it recognizes the speech (${known} different words of the script)`);
+      console.log('VOICE_OK');
+      return;
+    }
     // The reading line holds a whole line of text; the word measured is the
     // first one on it.
     check(final >= target - 12 && final <= target + 2,

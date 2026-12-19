@@ -7,9 +7,12 @@
 <body>
 <!--
   Hidden page that follows the speaker. It listens to the microphone, runs
-  Whisper on this computer (no internet once the model is downloaded) over the
-  last few seconds again and again, and sends the words it heard to the hub.
-  The prompter finds those words in the script (see voice-track.js).
+  Whisper on this computer over the last few seconds again and again, and sends
+  the words it heard to the hub. The prompter finds those words in the script
+  (see voice-track.js). The app downloads the models (see models.cjs); this page
+  loads them only from this computer.
+  Opened as /speech?prepare it gets the models ready without the microphone:
+  it picks them, waits for the download and checks that they run fast enough.
 -->
 <script src="/ui/voice-track.js"></script>
 <script type="module">
@@ -19,13 +22,15 @@ import { pipeline, env } from '/vendor/transformers.min.js';
 // (WebGPU with 16-bit floats), about 1.6 s a pass on an M1 Pro. A computer
 // that cannot run it (no such graphics, or a pass over SLOW_MS) gets the
 // lighter Whisper small instead, so following still works there.
+// The names match models.cjs.
 const MODELS = {
-  best: { id: 'onnx-community/whisper-large-v3-turbo', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4f16' }, size: '1.5 GB' },
-  lighter: { id: 'onnx-community/whisper-small', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' }, size: '410 MB',
-    cpu: { device: 'wasm', dtype: 'q8', size: '250 MB' } }
+  best: { id: 'onnx-community/whisper-large-v3-turbo', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4f16' } },
+  lighter: { id: 'onnx-community/whisper-small', device: 'webgpu', dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' } },
+  lighterCpu: { id: 'onnx-community/whisper-small', device: 'wasm', dtype: 'q8' }
 };
+const PREPARE = new URLSearchParams(location.search).has('prepare');
 const SLOW_MS = 3000;
-const SLOW_KEY = 'prompterdeck.speech.tooSlowForBest';
+const SLOW_KEY = 'prompterdeck.speech.tooSlowForBest';   // from 1.3
 const WINDOW_SECONDS = 4;       // audio heard again on every pass
 const MIN_NEW_SECONDS = 0.35;   // new audio needed before the next pass
 const SILENCE = 0.008;          // below this level nothing is sent
@@ -38,6 +43,8 @@ const LANGUAGES = {
 
 let ws = null;
 let settings = null;
+let models = null;   // the download: { state, set, … }
+let onModels = () => {};
 let playing = false;
 let scriptText = '';
 let context = '';   // the script just before the speaker's place (from the prompter)
@@ -49,41 +56,23 @@ function connect() {
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'state') {
+      models = msg.models; onModels();
       settings = msg.settings; playing = msg.transport.playing; scriptText = msg.script ? msg.script.text : scriptText;
     }
+    if (msg.type === 'models') { models = msg.models; onModels(); }
     if (msg.type === 'context') context = msg.text;
   };
   ws.onclose = () => setTimeout(connect, 1000);
 }
 connect();
 
-// The model files are kept by the app in its data folder (see server.cjs).
+// The models come from this computer only (see server.cjs), never the internet.
 env.allowLocalModels = false;
 env.useBrowserCache = false;
-env.useCustomCache = true;
-env.customCache = {
-  key(request) { return String(request.url || request).replace(/^https:\/\/huggingface\.co\//, ''); },
-  async match(request) {
-    const r = await fetch(`/models/${encodeURIComponent(this.key(request))}`);
-    return r.ok ? r : undefined;
-  },
-  async put(request, response) {
-    await fetch(`/models/${encodeURIComponent(this.key(request))}`, { method: 'PUT', body: await response.arrayBuffer() });
-  }
-};
+env.remoteHost = `${location.origin}/models/`;
 env.backends.onnx.wasm.wasmPaths = '/vendor/';
 env.backends.onnx.wasm.proxy = true;  // Whisper runs in a worker, the page stays free
 env.backends.onnx.wasm.numThreads = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-
-// Download progress over all model files together.
-const files = new Map();
-function progress(p) {
-  if (p.status === 'progress' && p.total) files.set(p.file, { loaded: p.loaded, total: p.total });
-  if (p.status === 'done' && files.has(p.file)) files.get(p.file).loaded = files.get(p.file).total;
-  let loaded = 0; let total = 0;
-  for (const f of files.values()) { loaded += f.loaded; total += f.total; }
-  if (total) status('loading', { progress: loaded / total });
-}
 
 // Waits for the first state from the hub.
 while (!settings) await new Promise((r) => setTimeout(r, 50));
@@ -95,18 +84,37 @@ async function hasGpu() {
   } catch { return false; }
 }
 
-let asr;
+// Asks the app for the models and waits until they are on this computer.
+async function getModels(set) {
+  send('needModels', set);
+  await new Promise((resolve) => {
+    onModels = () => { if (models && models.set === set && models.state === 'ready') resolve(); };
+    onModels();
+  });
+  onModels = () => {};
+}
+
 const gpu = await hasGpu();
-const choice = gpu && !localStorage.getItem(SLOW_KEY) ? 'best' : 'lighter';
-const model = MODELS[choice].cpu && !gpu ? { ...MODELS[choice], ...MODELS[choice].cpu } : MODELS[choice];
+const set = !gpu || settings.speechSet === 'lighterCpu' ? 'lighterCpu' :
+  settings.speechSet === 'lighter' || localStorage.getItem(SLOW_KEY) ? 'lighter' : 'best';
+const choice = set === 'best' ? 'best' : 'lighter';
+const model = MODELS[set];
+const NEXT = { best: 'lighter', lighter: 'lighterCpu' };   // when one does not run here
+let asr;
+status('loading');
+await getModels(set);
 try {
-  status('loading', { progress: 0 });
   env.backends.onnx.wasm.proxy = model.device === 'wasm';
-  asr = await pipeline('automatic-speech-recognition', model.id, { dtype: model.dtype, device: model.device, progress_callback: progress });
+  asr = await pipeline('automatic-speech-recognition', model.id, { dtype: model.dtype, device: model.device });
+  sessionStorage.removeItem('failed');
 } catch (err) {
-  // Usually no internet on the first start: tries again by itself.
-  status('error', { message: `Could not load speech recognition (${err.message}). The first start downloads the speech model once (about ${model.size}), so it needs the internet. Trying again in 20 seconds.` });
-  setTimeout(() => location.reload(), 20000);
+  // Tries once more, then takes the next lighter model.
+  console.error(err);
+  const again = sessionStorage.getItem('failed') === set;
+  sessionStorage.setItem('failed', set);
+  if (again && NEXT[set]) { send('settings', { speechSet: NEXT[set] }); sessionStorage.removeItem('failed'); }
+  else status('error', { message: `Could not start speech recognition (${err.message}). Trying again in 10 seconds.` });
+  setTimeout(() => location.reload(), again && NEXT[set] ? 500 : 10000);
   throw err;
 }
 const tokenizer = asr.tokenizer;
@@ -114,21 +122,38 @@ const tokenId = (t) => tokenizer.model.tokens_to_ids.get(t);
 
 // Whisper with the script as its prompt: told what was just read, it spells
 // names and words as the script does and keeps the script's alphabet.
-async function transcribe(audio, code, context) {
+async function transcribe(audio, code, context, maxTokens = 48) {
   const features = (await asr.processor(audio)).input_features;
   const start = [tokenId('<|startoftranscript|>'), tokenId(`<|${code}|>`), tokenId('<|transcribe|>'), tokenId('<|notimestamps|>')].filter((t) => t !== undefined);
   const prompt = context ? [tokenId('<|startofprev|>'), ...tokenizer.encode(` ${context}`, { add_special_tokens: false }).slice(-60)] : [];
-  const out = await asr.model.generate({ inputs: features, decoder_input_ids: [[...prompt, ...start]], max_new_tokens: 48, no_repeat_ngram_size: 3 });
+  const out = await asr.model.generate({ inputs: features, decoder_input_ids: [[...prompt, ...start]], max_new_tokens: maxTokens, no_repeat_ngram_size: 3 });
   const ids = out.tolist()[0].slice(prompt.length + start.length).map(Number);
   return tokenizer.decode(ids, { skip_special_tokens: true }).trim();
 }
+
+// The first time, a few passes over a test sound show whether this computer
+// keeps up with the model; if not, it gets the lighter one before any event.
+if (settings.speechSet !== set) {
+  let best = Infinity;
+  const sound = new Float32Array(16000 * WINDOW_SECONDS).map((_, i) => Math.sin(i / 12) * Math.sin(i / 2500) * 0.2);
+  for (let i = 0; i < 4; i++) {
+    const began = performance.now();
+    await transcribe(sound, 'en', '', 12);
+    if (i) best = Math.min(best, performance.now() - began);
+  }
+  console.log(`speech check: ${set}, ${Math.round(best)} ms a pass`);
+  const slow = set === 'best' && best > SLOW_MS;
+  send('settings', { speechSet: slow ? 'lighter' : set });
+  if (slow) { setTimeout(() => location.reload(), 300); await new Promise(() => {}); }
+}
+if (PREPARE) { send('prepared'); await new Promise(() => {}); }
 
 // Microphone at 16 kHz, kept in a ring buffer of the last seconds.
 let stream;
 try {
   stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
 } catch (err) {
-  status('error', { message: 'PrompterDeck cannot use the microphone. Allow it in System Settings → Privacy & Security → Microphone.' });
+  status('error', { message: `PrompterDeck cannot use the microphone (${err.message}). Connect one and allow it in ${/Mac/.test(navigator.platform) ? 'System Settings → Privacy & Security → Microphone' : 'Windows Settings → Privacy & security → Microphone'}, then turn Follow my words off and on.` });
   throw err;
 }
 const ctx = new AudioContext({ sampleRate: 16000 });
@@ -208,7 +233,11 @@ async function loop() {
         const took = performance.now() - began;
         early.push(took);
         const median = early.length === 10 && [...early].sort((x, y) => x - y)[5];
-        if (took > 2 * SLOW_MS || median > SLOW_MS) { localStorage.setItem(SLOW_KEY, '1'); location.reload(); return; }
+        // It goes on with the best model until the lighter one is downloaded.
+        if (took > 2 * SLOW_MS || median > SLOW_MS) {
+          early.length = 10;
+          getModels('lighter').then(() => { send('settings', { speechSet: 'lighter' }); setTimeout(() => location.reload(), 300); });
+        }
       }
       if (text && !NOISE.test(text) && !(prompted && VoiceTrack.echoes(text, prompted))) send('heard', text);
     } catch (err) {

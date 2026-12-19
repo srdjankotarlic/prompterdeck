@@ -14,7 +14,7 @@ jobs:
         # macos-15-intel is an Intel Mac: the universal app must run there too.
         os: [windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,22 @@ jobs:
       - name: Build the Mac installer
         if: runner.os == 'macOS'
         run: npm run build:mac
-      - name: Install the installer like a user and start the installed app
+      - name: Install it over the last free version, like a user, and start it
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then scripts/install-check.sh "$(ls release/PrompterDeck-*-Windows-Setup.exe)"; else scripts/install-check.sh "$(ls release/PrompterDeck-*-mac-universal.dmg)"; fi
+          if [ "$RUNNER_OS" = "Windows" ]; then f=PrompterDeck-Windows-Setup.exe; new=$(ls release/PrompterDeck-*-Windows-Setup.exe); else f=PrompterDeck-Mac.dmg; new=$(ls release/PrompterDeck-*-mac-universal.dmg); fi
+          curl -sfL -o "old-$f" "https://github.com/srdjankotarlic/prompterdeck/releases/download/v1.3.2/$f" && export OLD_INSTALLER="old-$f" || echo "1.3.2 is no longer public: only the new version is installed"
+          KEEP_INSTALLED=1 scripts/install-check.sh "$new"
+      - name: First start of the installed app, with the speech models from the internet
+        shell: bash
+        run: KEEP="$RUNNER_TEMP/models" node scripts/first-start-check.cjs
+      - name: Follow my words in English and Serbian, without the internet
+        shell: bash
+        # These machines have no graphics card, so they use the lighter model.
+        env:
+          PROMPTLINE_MODELS_HOST: http://127.0.0.1:9
+          VOICE_SLOW: '1'
+        run: |
+          export PROMPTLINE_MODELS_DIR="$RUNNER_TEMP/models"
+          VOICE_AUDIO=test/audio/sr.wav VOICE_LAST_WORD=mirno node scripts/voice-check.cjs
+          VOICE_AUDIO=test/audio/en.wav VOICE_LAST_WORD=volunteers VOICE_SCRIPT="$(cat test/audio/en.txt)" node scripts/voice-check.cjs

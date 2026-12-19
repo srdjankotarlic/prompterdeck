@@ -22,7 +22,7 @@ def draw(scale):
         (bold, "First start"),
         (small, "Open PrompterDeck from Applications. If macOS says it can't verify it,"),
         (small, "open System Settings > Privacy & Security and click Open Anyway."),
-        (small, "PrompterDeck is free and open source; it is just not from the App Store."),
+        (small, "PrompterDeck is not from the App Store, so macOS asks once."),
     ]
     for i, (font, text) in enumerate(lines):
         d.text((50 * scale, (298 + i * 23) * scale), text, font=font, fill=(255, 216, 77) if font is bold else (205, 212, 226))

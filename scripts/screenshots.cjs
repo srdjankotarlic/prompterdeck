@@ -69,7 +69,7 @@ function centreOn(view, b) {
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [path.join(__dirname, 'screenshot-app')],
-    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: String(PORT), PROMPTLINE_APP_DIR: ROOT, PROMPTLINE_TEST_MIC: '1' }
+    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: String(PORT), PROMPTLINE_APP_DIR: ROOT, PROMPTLINE_TEST_MIC: '1', PROMPTLINE_NO_AUTO_DOWNLOAD: '1' }
   });
   const browser = await chromium.launch();
   const shot = async (page, name, opts = {}) => { await page.screenshot({ path: path.join(out, `${name}.png`), ...opts }); console.log(name); };

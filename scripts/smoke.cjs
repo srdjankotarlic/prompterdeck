@@ -18,7 +18,7 @@ function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); consol
   fs.writeFileSync(feed, 'none\n');
   const app = await electron.launch({
     args: [path.join(__dirname, '..')],
-    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17900', PROMPTLINE_TEST_MIC: '1', PROMPTLINE_FAKE_POWERPOINT: feed }
+    env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17900', PROMPTLINE_TEST_MIC: '1', PROMPTLINE_NO_AUTO_DOWNLOAD: '1', PROMPTLINE_FAKE_POWERPOINT: feed }
   });
   try {
     const control = await app.firstWindow();

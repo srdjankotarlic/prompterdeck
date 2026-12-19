@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, screen, Menu, shell, clipboard, globalShortcut, session, systemPreferences } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen, Menu, shell, clipboard, globalShortcut, session, systemPreferences, net } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -11,6 +11,7 @@ const { SAMPLE_SCRIPT } = require('./sample.cjs');
 const { isPresentationFile } = require('./pptx.cjs');
 const { Presentations } = require('./presentation.cjs');
 const { SlideShowWatcher } = require('./slideshow.cjs');
+const { ModelStore } = require('./models.cjs');
 
 const smokeDir = process.env.PROMPTLINE_USER_DATA;
 if (smokeDir) app.setPath('userData', smokeDir);
@@ -116,23 +117,48 @@ function notifyControl(channel, payload) {
 // slides the audience sees.
 let outputPlace = null;
 let speechWin = null;
+let speechMode = '';        // what the speech page is open for: follow or prepare
+let modelStore = null;
+let wantedSet = '';
+
+// The speech page picks the models for this computer; they download here, so
+// closing or changing that page does not interrupt them.
+function needModels(set) {
+  wantedSet = set;
+  if (hub.settings.wordFollow || hub.settings.speechDownload || modelStore.has(set)) modelStore.ensure(set);
+  else modelStore.pause(set);
+}
+// Until the models are here and passed their check, the app prepares them by
+// itself, so following is ready before the first event.
+function speechPrepared() {
+  const set = hub.settings.speechSet;
+  return Boolean(process.env.PROMPTLINE_NO_AUTO_DOWNLOAD) || (Boolean(set) && modelStore.has(set));
+}
 
 // Following the speaker word by word: a hidden page runs Whisper on the
 // microphone while the setting is on (see ui/speech.html).
 async function applySpeech() {
-  const want = hub.settings.wordFollow;
-  if (!want) {
-    if (speechWin && !speechWin.isDestroyed()) speechWin.close();
+  const open = () => Boolean(speechWin && !speechWin.isDestroyed());
+  if (!hub.settings.wordFollow) {
+    if (open() && speechMode === 'follow') speechWin.close();
+    if (!open() && !speechPrepared()) openSpeech('prepare');
     return;
   }
-  if (speechWin && !speechWin.isDestroyed()) return;
+  if (open() && speechMode === 'follow') return;
   if (process.platform === 'darwin' && process.env.PROMPTLINE_TEST_MIC !== '1' &&
       systemPreferences.getMediaAccessStatus('microphone') !== 'granted' &&
       !(await systemPreferences.askForMediaAccess('microphone'))) {
-    hub.command('speech', { state: 'error', message: 'PrompterDeck cannot use the microphone. Allow it in System Settings → Privacy & Security → Microphone.' });
+    hub.command('speech', { state: 'error', message: 'PrompterDeck cannot use the microphone. Allow it in System Settings → Privacy & Security → Microphone, then turn Follow my words off and on.' });
     return;
   }
-  if (!hub.settings.wordFollow || (speechWin && !speechWin.isDestroyed())) return;
+  if (!hub.settings.wordFollow || (open() && speechMode === 'follow')) return;
+  openSpeech('follow');
+}
+
+function openSpeech(mode) {
+  speechMode = mode;
+  const url = `http://127.0.0.1:${port}/speech${mode === 'prepare' ? '?prepare' : ''}`;
+  if (speechWin && !speechWin.isDestroyed()) { speechWin.loadURL(url); return; }
   speechWin = new BrowserWindow({
     show: false,
     width: 200,
@@ -142,9 +168,11 @@ async function applySpeech() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   });
   const win = speechWin;
-  win.loadURL(`http://127.0.0.1:${port}/speech`);
+  win.loadURL(url);
   win.on('closed', () => {
-    if (speechWin === win) speechWin = null;
+    if (speechWin !== win) return;
+    speechWin = null;
+    speechMode = '';
     hub.command('speech', { state: 'off' });
   });
 }
@@ -390,6 +418,14 @@ function listScripts() {
 }
 
 function registerIpc() {
+  ipcMain.handle('models:pause', () => {
+    hub.command('settings', { speechDownload: false, wordFollow: false });
+    if (wantedSet) modelStore.pause(wantedSet);
+  });
+  ipcMain.handle('models:resume', () => {
+    hub.command('settings', { speechDownload: true });
+    if (wantedSet) modelStore.ensure(wantedSet);
+  });
   ipcMain.handle('info', () => info());
   ipcMain.handle('state', () => hub.snapshot());
   ipcMain.handle('command', (_e, cmd, value) => hub.command(String(cmd), value));
@@ -513,7 +549,9 @@ app.whenReady().then(async () => {
   hub = new Hub({
     settings: readJson(settingsFile(), null),
     script: saved || { title: 'Welcome to PrompterDeck', text: SAMPLE_SCRIPT },
-    onChange: (what) => {
+    onChange: (what, value) => {
+      if (what === 'needModels') return needModels(value);
+      if (what === 'prepared') { if (speechMode === 'prepare' && speechWin && !speechWin.isDestroyed()) speechWin.close(); return; }
       if (what !== 'transport' && what !== 'master') persist();
       if (what === 'settings') { applyOverlaySettings(); moveOverlay(); registerShortcuts(); applyOutputArea(); applySpeech(); }
       if (!presentations) return;
@@ -523,7 +561,15 @@ app.whenReady().then(async () => {
     }
   });
   hub.join({ role: 'control', send: (msg) => notifyControl(msg.type === 'state' ? 'state' : 'hub', msg) });
-  server = createServer(hub, { token, modelsDir: process.env.PROMPTLINE_MODELS_DIR || path.join(dataDir(), 'Speech') });
+  const modelsDir = process.env.PROMPTLINE_MODELS_DIR || path.join(dataDir(), 'Speech');
+  // net.fetch uses the system's proxy settings. Tests name another host.
+  modelStore = new ModelStore({
+    dir: modelsDir,
+    fetch: (url, options) => net.fetch(url, options),
+    host: process.env.PROMPTLINE_MODELS_HOST || undefined,
+    onChange: (status) => hub.setModels(status)
+  });
+  server = createServer(hub, { token, modelsDir });
   port = await server.listen(Number(process.env.PROMPTLINE_PORT) || 7788);
   // The microphone is used only for voice-activated scrolling (Control) and
   // for following the speaker's words (the hidden speech page).
@@ -548,9 +594,9 @@ app.whenReady().then(async () => {
   presentations.restore();
   registerIpc();
   registerShortcuts();
-  applySpeech();
   buildMenu();
   createControl();
+  applySpeech();
   const refreshDisplays = () => notifyControl('displays', displays());
   screen.on('display-added', refreshDisplays);
   screen.on('display-removed', () => {
@@ -570,6 +616,7 @@ app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('before-quit', () => {
   if (presentations) presentations.dispose();
+  if (modelStore) modelStore.stop();
   clearTimeout(saveTimer);
   try { writeJson(settingsFile(), hub.settings); writeJson(currentFile(), hub.script); } catch { /* best effort */ }
   if (server) server.close();
