@@ -6,6 +6,8 @@ BASE = "https://srdjankotarlic.github.io/prompterdeck/"
 PRICE_ITCH, PRICE_GUMROAD, PRICE_GITHUB = "$2", "$7", "$7"
 ITCH = "https://srdjankotarlic.itch.io/prompterdeck"
 GUMROAD = "https://kotagimna.gumroad.com/l/prompterdeck"
+# False while the Gumroad product is unpublished: no page mentions it then.
+GUMROAD_ON_SALE = False
 SPONSORS = "https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
 DATE = "2026-12-19"
@@ -62,15 +64,17 @@ VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "P
     "thumbnailUrl": BASE + POSTER, "contentUrl": BASE + VIDEO, "uploadDate": VIDEO_DATE, "duration": "PT1M4S"}
 
 def cta():
-    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a><a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a><a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
-<p class="small">One payment, for Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). No subscription, no ads, and the app needs no account and works offline. Follow my words needs a graphics card that can run it (any Apple silicon Mac, most Windows PCs from the last few years); without one it lags and can lose the place, and everything else works the same. itch.io and Gumroad give you the files right after payment; GitHub invites your account to a private download page, usually within a few hours. <a href="{REPO}">Source code on GitHub</a> (MIT).</p>"""
+    gumroad = f'<a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a>' if GUMROAD_ON_SALE else ""
+    instant = "itch.io and Gumroad give you" if GUMROAD_ON_SALE else "itch.io gives you"
+    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a>{gumroad}<a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
+<p class="small">One payment, for Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel). No subscription, no ads, and the app needs no account and works offline. Follow my words needs a graphics card that can run it (any Apple silicon Mac, most Windows PCs from the last few years); without one it lags and can lose the place, and everything else works the same. {instant} the files right after payment; GitHub invites your account to a private download page, usually within a few hours. <a href="{REPO}">Source code on GitHub</a> (MIT).</p>"""
 
 def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)
     ld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PrompterDeck",
          "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11, macOS 12+",
-         "offers": [{"@type": "Offer", "price": PRICE_ITCH[1:], "priceCurrency": "USD", "url": ITCH}, {"@type": "Offer", "price": PRICE_GUMROAD[1:], "priceCurrency": "USD", "url": GUMROAD}],
+         "offers": [{"@type": "Offer", "price": PRICE_ITCH[1:], "priceCurrency": "USD", "url": ITCH}] + ([{"@type": "Offer", "price": PRICE_GUMROAD[1:], "priceCurrency": "USD", "url": GUMROAD}] if GUMROAD_ON_SALE else []),
          "description": desc, "image": BASE + "img/prompterdeck-hero.png", "url": BASE},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
@@ -141,7 +145,7 @@ pages["index.html"] = page("index.html",
 <div class="card"><h3><a href="obs-teleprompter.html">OBS teleprompter</a></h3><p>Read your script inside OBS while you stream.</p></div>
 <div class="card"><h3><a href="church-teleprompter.html">Church teleprompter</a></h3><p>Sermon notes and announcements on a confidence monitor.</p></div></div>
 <h2>Requirements and install</h2>{INSTALL}""",
-    [("How much does PrompterDeck cost?", f"One payment: {PRICE_ITCH} on itch.io, or {PRICE_GUMROAD} on Gumroad or through GitHub Sponsors. It is the same app with everything included, for Windows and Mac. No subscription and no ads, and the app needs no account."),
+    [("How much does PrompterDeck cost?", f"One payment: {PRICE_ITCH} on itch.io, or {f"{PRICE_GUMROAD} on Gumroad or" if GUMROAD_ON_SALE else PRICE_GITHUB} through GitHub Sponsors. It is the same app with everything included, for Windows and Mac. No subscription and no ads, and the app needs no account."),
      ("Does it follow my words?", "Yes. Turn on Follow my words and the prompter keeps the next words on the reading line as you speak, waits when you stop and follows you when you skip ahead or go back. Speech recognition (Whisper) runs on your computer, offline after a one-time model download, in 26 languages including Serbian, Croatian, Bosnian, English, German, Spanish and French."),
      ("Can it read my PowerPoint speaker notes?", "Yes. Choose a .pptx file and its speaker notes become the script, one section per slide. During the slide show the prompter follows your slides, on a second screen or over Presenter View."),
      ("Who is PrompterDeck for?", "Anyone who reads a script while speaking: presenters on video calls and webinars, YouTubers and streamers, pastors and worship leaders, teachers and event hosts."),
@@ -172,7 +176,7 @@ pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
 <h2>Install on a Mac</h2>{INSTALL}""",
     [("Does PrompterDeck run on Intel Macs?", "Yes. One download runs natively on Apple silicon and Intel Macs with macOS 12 or newer. Follow my words is made for Apple silicon and recent PCs: on an Intel Mac it uses a lighter speech model by itself and can lag behind the speaker. Everything else runs the same."),
      ("Can I use an iPad as the prompter screen?", "Yes. Use the iPad as a Sidecar display and choose it under Prompter screen."),
-     ("Is it a Mac App Store app?", "No. You buy it once on itch.io, Gumroad or GitHub Sponsors and download it directly. There is no subscription."),
+     ("Is it a Mac App Store app?", f"No. You buy it once on itch.io{', Gumroad' if GUMROAD_ON_SALE else ''} or GitHub Sponsors and download it directly. There is no subscription."),
      ZOOM_FAQ])
 
 pages["teleprompter-for-pc.html"] = page("teleprompter-for-pc.html",
