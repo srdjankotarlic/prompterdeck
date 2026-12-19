@@ -6,12 +6,12 @@ BASE = "https://srdjankotarlic.github.io/prompterdeck/"
 PRICE_ITCH, PRICE_GUMROAD, PRICE_GITHUB = "$2", "$7", "$7"
 ITCH = "https://srdjankotarlic.itch.io/prompterdeck"
 GUMROAD = "https://kotagimna.gumroad.com/l/prompterdeck"
-# False while the Gumroad product is unpublished: no page mentions it then.
-# When it is on sale again, set this to True, run this script, and also put the
-# Gumroad link ($7) back in README.md (the buy line at the top, the install
-# steps and the license section) and in the first paragraph of the v1.4.0
-# release notes on GitHub (`gh release edit v1.4.0 --notes-file ...`).
-GUMROAD_ON_SALE = False
+# On sale since 2026-12-19. If the Gumroad product is unpublished again, set this
+# to False and run this script: no page mentions Gumroad then. Do the same by
+# hand in README.md (the buy line at the top, the install steps and the license
+# section) and in the first paragraph of the v1.4.0 release notes on GitHub
+# (`gh release edit v1.4.0 --notes-file ...`).
+GUMROAD_ON_SALE = True
 SPONSORS = "https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
 FEEDBACK = REPO + "/issues/new?template=feedback.yml"
@@ -73,14 +73,14 @@ def buy():
     """Price and install link under the first paragraph; the details are at the end of the page."""
     gumroad = f'<a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a>' if GUMROAD_ON_SALE else ""
     return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a>{gumroad}<a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
-<p class="small">One payment, no subscription. The same app in both places, for Windows and Mac. <a href="#get">Before you buy</a> · <a href="./#install">How to install it</a></p>"""
+<p class="small">One payment, no subscription. The same app in every store, for Windows and Mac. <a href="#get">Before you buy</a> · <a href="./#install">How to install it</a></p>"""
 
 def cta(home=False):
     gumroad = f'<a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a>' if GUMROAD_ON_SALE else ""
     instant = "itch.io and Gumroad give you" if GUMROAD_ON_SALE else "itch.io gives you"
     return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a>{gumroad}<a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
-<p class="terms"><b>One payment, no subscription.</b> It is the same app in both places, for Windows 10/11 (64-bit) and for Macs with macOS 12 or newer. <a href="{"" if home else "./"}#install">How to install it</a></p>
-<ul class="small"><li><b>After you pay:</b> {instant} the files right away. GitHub costs more, also supports the work, and invites your account to a private download page, usually within a few hours.</li>
+<p class="terms"><b>One payment, no subscription.</b> It is the same app in every store, for Windows 10/11 (64-bit) and for Macs with macOS 12 or newer. <a href="{"" if home else "./"}#install">How to install it</a></p>
+<ul class="small"><li><b>After you pay:</b> {instant} the files right away. GitHub invites your account to a private download page, usually within a few hours. The price differs by store, the app does not.</li>
 <li><b>Follow my words</b> needs a graphics card that can run it: any Apple silicon Mac and most Windows PCs from the last few years. Without one it lags and can lose the place; everything else works the same.</li>
 <li><b>First start:</b> the installers are not code-signed yet, so Windows or macOS shows a warning once. The install steps say what to click.</li>
 <li>No ads, no account in the app, works offline. <a href="{REPO}">Source code on GitHub</a> (MIT).</li></ul>"""
