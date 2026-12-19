@@ -18,6 +18,15 @@ const path = require('path');
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); console.log(`ok - ${msg}`); }
+// The hidden speech page can open before Control does.
+async function controlWindow(app) {
+  for (let i = 0; i < 600; i++) {
+    const win = app.windows().find((w) => w.url().includes('control.html'));
+    if (win) return win;
+    await wait(100);
+  }
+  throw new Error('Control did not open within a minute');
+}
 
 function mirror(dir) {
   let drops = 0;
@@ -50,7 +59,7 @@ function mirror(dir) {
     const proc = app.process();
     for (const stream of [proc.stdout, proc.stderr]) stream.on('data', (d) => /speech|error|exception/i.test(d) && process.stdout.write(`  app: ${d}`));
     proc.on('exit', (code, signal) => console.log(`  app ended (${signal || code})`));
-    const control = await app.firstWindow();
+    const control = await controlWindow(app);
     await control.waitForSelector('#script');
     return { app, control, models: () => control.evaluate(async () => (await window.promptline.state()).models), text: () => control.evaluate(() => document.getElementById('models').hidden ? '' : document.getElementById('models').innerText.replace(/\s+/g, ' ')) };
   };
