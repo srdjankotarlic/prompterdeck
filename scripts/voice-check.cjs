@@ -23,6 +23,15 @@ const path = require('path');
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function check(cond, msg) { if (!cond) throw new Error(`FAILED: ${msg}`); console.log(`ok - ${msg}`); }
+// The hidden speech page can open before Control does.
+async function controlWindow(app) {
+  for (let i = 0; i < 600; i++) {
+    const win = app.windows().find((w) => w.url().includes('control.html'));
+    if (win) return win;
+    await wait(100);
+  }
+  throw new Error('Control did not open within a minute');
+}
 
 const SCRIPT = process.env.VOICE_SCRIPT || `# Dobrodošlica
 Dobro veče i hvala vam što ste došli. Danas ćemo pričati o tome kako crkva može bolje da služi zajednici.
@@ -50,7 +59,7 @@ Prvo ćemo čuti kratku priču o mladima. Posle toga sledi pesma, a zatim molitv
     env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17960', PROMPTLINE_TEST_MIC: '1', PROMPTLINE_FAKE_MIC: padded }
   });
   try {
-    const control = await app.firstWindow();
+    const control = await controlWindow(app);
     await control.waitForSelector('#script');
     await control.evaluate((text) => window.promptline.command('script', { title: 'Voice check', text }), SCRIPT);
     await control.evaluate((lang) => window.promptline.command('settings', { speed: 5, speechLanguage: lang }), process.env.VOICE_LANG || 'auto');
