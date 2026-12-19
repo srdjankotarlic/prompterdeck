@@ -49,7 +49,7 @@ Links (use these exact URLs):
 - Source: https://github.com/srdjankotarlic/prompterdeck
 - itch.io ($2): https://srdjankotarlic.itch.io/prompterdeck
 - Gumroad ($7): https://kotagimna.gumroad.com/l/prompterdeck
-- GitHub Sponsors ($7, one time): https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=SPONSOR_TIER
+- GitHub Sponsors ($7, one time): https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148
 - The developer's other tools: https://srdjankotarlic.github.io/. These include StageDeck (PowerPoint/PDF desk for live events), ProTimer (stage timer), PPTBridge SK (PowerPoint in OBS) and Kyron Studio (news tickers and lower thirds). They are good cross-links for the same audience.
 
 ## Where things are in this repo

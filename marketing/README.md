@@ -74,7 +74,7 @@ Profile list entry: `PrompterDeck – teleprompter for Mac and Windows: second s
 
 ## GitHub Sponsors
 
-One-time tier, $7: https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=SPONSOR_TIER
+One-time tier, $7: https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148
 
 Description: `PrompterDeck — $7 once. Official installers for Windows 10/11 x64 and macOS 12+ (Apple silicon and Intel). The teleprompter that follows your words: second screen or glass, under your webcam, PowerPoint notes, OBS and phone remote. Offline speech recognition in 26 languages included. Pay with a personal GitHub account. After payment, a read-only invitation to the private installer repository is sent automatically, usually within a few hours.`
 
