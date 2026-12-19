@@ -47,8 +47,9 @@ function mirror(dir) {
       ...(process.env.PROMPTLINE_APP_EXE ? { executablePath: process.env.PROMPTLINE_APP_EXE, args: [] } : { args: [path.join(__dirname, 'screenshot-app')] }),
       env: { ...process.env, PROMPTLINE_USER_DATA: userData, PROMPTLINE_PORT: '17970', PROMPTLINE_APP_DIR: path.join(__dirname, '..'), PROMPTLINE_MODELS_DIR: modelsDir, PROMPTLINE_TEST_MIC: '1', ...(host ? { PROMPTLINE_MODELS_HOST: host } : {}) }
     });
-    app.process().stdout.on('data', (d) => /speech/i.test(d) && process.stdout.write(`  app: ${d}`));
-    app.process().stderr.on('data', (d) => /speech/i.test(d) && process.stdout.write(`  app: ${d}`));
+    const proc = app.process();
+    for (const stream of [proc.stdout, proc.stderr]) stream.on('data', (d) => /speech|error|exception/i.test(d) && process.stdout.write(`  app: ${d}`));
+    proc.on('exit', (code, signal) => console.log(`  app ended (${signal || code})`));
     const control = await app.firstWindow();
     await control.waitForSelector('#script');
     return { app, control, models: () => control.evaluate(async () => (await window.promptline.state()).models), text: () => control.evaluate(() => document.getElementById('models').hidden ? '' : document.getElementById('models').innerText.replace(/\s+/g, ' ')) };
@@ -97,6 +98,6 @@ function mirror(dir) {
   } finally {
     await run.app.close().catch(() => {});
     if (local) local.close();
-    fs.rmSync(userData, { recursive: true, force: true, maxRetries: 5 });
+    try { fs.rmSync(userData, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch (err) { console.log(`  (left behind: ${err.message})`); }
   }
 })().catch((err) => { console.error(err); process.exit(1); });
