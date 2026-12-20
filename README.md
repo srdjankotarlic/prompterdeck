@@ -1,14 +1,16 @@
-# PrompterDeck
+# PrompterDeck — voice-following teleprompter for Mac and Windows
 
-**Read your script while you look at the camera.** PrompterDeck is a teleprompter for Mac and Windows.
+**Keep your PowerPoint speaker notes just below the webcam.** PrompterDeck can follow your voice as you read a script or bring up the right notes when you change slides. For a video call, share the presentation window and check the view from a second device.
+
+[Rehearse with a free two-slide PowerPoint file](https://srdjankotarlic.github.io/prompterdeck/powerpoint-speaker-notes.html) · [Get the Windows and Mac installers on itch.io](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=notes_intro)
 
 [![Watch the 1-minute demo: PrompterDeck follows your words](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
 
 PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
-**[Get PrompterDeck on itch.io · $2](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme)** · [Try the free PowerPoint rehearsal](https://srdjankotarlic.github.io/prompterdeck/powerpoint-speaker-notes.html) · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
+**Official installers · $2 once** · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
-One payment: no subscription, no ads, and the app needs no account. Works offline. Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
+No subscription, ads or account. Voice following works offline after the initial model download (about 1.5 GB). Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
 
 ## What it does
 
