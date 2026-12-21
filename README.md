@@ -10,7 +10,9 @@ Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic), live event direct
 
 **PrompterDeck Pro** follows your voice or PowerPoint slides, displays notes on a second screen and lets you control the script from a phone. One payment includes Windows and Mac.
 
-**[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700555)** · or [itch.io · $19.95](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_pro)
+1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700555)** — use your personal GitHub account. Your download invitation may take some time to arrive.
+2. **[itch.io · Instant download · $19.95](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_pro)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
+3. [Gumroad](https://kotagimna.gumroad.com/l/prompterdeck) — another option if neither checkout works for you.
 
 **Already bought PrompterDeck?** You already have Pro. Keep using the full app or redownload it from your original purchase link.
 
@@ -56,8 +58,9 @@ Choose your platform in the [Free release](https://github.com/srdjankotarlic/pro
 
 The full installer gives you Pro without a key. Both editions can stay installed. Copy your script from Free and paste it into the full app. They keep their data separately.
 
-1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700555)** — use a personal GitHub account. Accept the private repository invitation, then [open your downloads](https://github.com/protimer-downloads/prompterdeck-installers/releases/latest).
-2. **[itch.io · $19.95 once](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=install)** — no GitHub account needed. Use the download link in your receipt.
+1. **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700555)** — wait for the invitation and accept it with the personal account you used to pay. Then [open your downloads](https://github.com/protimer-downloads/prompterdeck-installers/releases/latest).
+2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=install)** — download on the confirmation page immediately after payment or use the link in your receipt.
+3. [Gumroad](https://kotagimna.gumroad.com/l/prompterdeck) — if you use this alternative, keep the download link in your receipt.
 
 If you already have Pro, use your GitHub invitation or your original itch.io or Gumroad receipt. Choose the full installer for your computer. The Mac build supports both Apple silicon and Intel.
 
