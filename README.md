@@ -4,6 +4,8 @@
 
 [Windows x64 · EXE](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-SHA256SUMS.txt)
 
+[Software license](https://srdjankotarlic.github.io/prompterdeck/license.html#license) · [Install](https://srdjankotarlic.github.io/prompterdeck/license.html#install) · [Uninstall](https://srdjankotarlic.github.io/prompterdeck/license.html#uninstall) · [Windows privacy notice](https://srdjankotarlic.github.io/prompterdeck/privacy.html)
+
 Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic), live event director and software developer.
 
 **[Download PrompterDeck Free](https://github.com/srdjankotarlic/prompterdeck/releases/tag/free-v1.4.0)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. No time limit.
