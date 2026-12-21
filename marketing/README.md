@@ -24,7 +24,7 @@ Style: PrompterDeck navy `#0b0f17`, white type, the yellow reading-line accent `
 
 - **What**: a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock, and you run it from the keyboard, a presentation clicker or your phone.
 - **Who**: anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
-- **Price** (since 1.4.0): one payment, $2 on itch.io, $7 on Gumroad, $7 through GitHub Sponsors. No subscription, no ads, the app needs no account, works offline. The source code stays open (MIT); the installers are paid.
+- **Price** — one payment of $9.95 on [itch.io](https://srdjankotarlic.itch.io/prompterdeck). No subscription, no ads, the app needs no account, works offline. The source code stays open (MIT); the installers are paid.
 - **Screen sharing** (say it exactly like this): hidden from screen sharing on Windows 10 (version 2004 or newer) and Windows 11. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
 
 ## itch.io
@@ -73,14 +73,6 @@ Collection: also listed in [Live Production & Stream Deck Tools](https://itch.io
 
 Profile list entry: `PrompterDeck – teleprompter for Mac and Windows: second screen, under your webcam or in OBS, with a phone remote.`
 
-## GitHub Sponsors
-
-One-time tier, $7: https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148
-
-Description: `PrompterDeck — $7 once. Official installers for Windows 10/11 x64 and macOS 12+ (Apple silicon and Intel). The teleprompter that follows your words: second screen or glass, under your webcam, PowerPoint notes, OBS and phone remote. Offline speech recognition in 26 languages included. Pay with a personal GitHub account. After payment, a read-only invitation to the private installer repository is sent automatically, usually within a few hours.`
-
-`srdjankotarlic/sponsor-delivery` invites the buyer to `protimer-downloads/prompterdeck-installers`.
-
 ## GitHub repository
 
 Description: `Teleprompter for Mac and Windows that follows your words (26 languages, offline): second screen or glass, under your webcam, over PowerPoint Presenter View, OBS dock, phone remote and Stream Deck.`
@@ -88,7 +80,7 @@ Description: `Teleprompter for Mac and Windows that follows your words (26 langu
 ## srdjankotarlic.github.io card
 
 ```html
-<article class="card"><h3>PrompterDeck — teleprompter</h3><p class="price">From $2 once · Windows 10/11 x64 &amp; Mac (Apple silicon and Intel)</p>
+<article class="card"><h3>PrompterDeck — teleprompter</h3><p class="price">$9.95 once · Windows 10/11 x64 &amp; Mac (Apple silicon and Intel)</p>
 <p>Read your script while you look at the camera, and let it follow your words: on a second monitor or teleprompter glass, in a see-through strip under your webcam for video calls, or in an OBS dock. Run it from a clicker, the keyboard or your phone.</p>
-<a class="btn p" href="https://srdjankotarlic.itch.io/prompterdeck">Buy on itch.io · $2</a><a class="btn" href="https://srdjankotarlic.github.io/prompterdeck/">PrompterDeck website</a></article>
+<a class="btn p" href="https://srdjankotarlic.itch.io/prompterdeck">Buy on itch.io · $9.95</a><a class="btn" href="https://srdjankotarlic.github.io/prompterdeck/">PrompterDeck website</a></article>
 ```

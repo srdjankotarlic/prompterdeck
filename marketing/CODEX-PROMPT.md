@@ -33,7 +33,7 @@ Features that set it apart:
 
 Price and terms:
 
-- One payment: $2 on itch.io, $7 on Gumroad, $7 through GitHub Sponsors. The same app everywhere, with everything included.
+- One payment of $9.95 on itch.io includes both installers.
 - It was free from 17 to 19 December 2026 (versions 1.3.0 to 1.3.2). Never call it free now; correct older posts and listings that do, after asking the user.
 - The source code is open (MIT); the ready-to-install apps are paid.
 - No subscription, no ads, no account in the app, works offline.
@@ -47,9 +47,7 @@ Links (use these exact URLs):
 
 - Website and guides: https://srdjankotarlic.github.io/prompterdeck/
 - Source: https://github.com/srdjankotarlic/prompterdeck
-- itch.io ($2): https://srdjankotarlic.itch.io/prompterdeck
-- Gumroad ($7): https://kotagimna.gumroad.com/l/prompterdeck
-- GitHub Sponsors ($7, one time): https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148
+- itch.io ($9.95): https://srdjankotarlic.itch.io/prompterdeck
 - The developer's other tools: https://srdjankotarlic.github.io/. These include StageDeck (PowerPoint/PDF desk for live events), ProTimer (stage timer), PPTBridge SK (PowerPoint in OBS) and Kyron Studio (news tickers and lower thirds). They are good cross-links for the same audience.
 
 ## Where things are in this repo

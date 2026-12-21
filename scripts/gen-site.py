@@ -2,17 +2,9 @@
 # Images come from `npm run screenshots` and `npm run graphics`.
 import json, html, os
 BASE = "https://srdjankotarlic.github.io/prompterdeck/"
-# One payment. The prices differ by store, at the developer's choice.
-PRICE_ITCH, PRICE_GUMROAD, PRICE_GITHUB = "$2", "$7", "$7"
+# GitHub directs all new purchases to itch.io.
+PRICE_ITCH = "$9.95"
 ITCH = "https://srdjankotarlic.itch.io/prompterdeck"
-GUMROAD = "https://kotagimna.gumroad.com/l/prompterdeck"
-# On sale since 2026-12-19. If the Gumroad product is unpublished again, set this
-# to False and run this script: no page mentions Gumroad then. Do the same by
-# hand in README.md (the buy line at the top, the install steps and the license
-# section) and in the first paragraph of the v1.4.0 release notes on GitHub
-# (`gh release edit v1.4.0 --notes-file ...`).
-GUMROAD_ON_SALE = True
-SPONSORS = "https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=699148"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
 FEEDBACK = REPO + "/issues/new?template=feedback.yml"
 PROBLEM = REPO + "/issues/new?template=problem.yml"
@@ -71,16 +63,13 @@ VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "P
 
 def buy():
     """Price and install link under the first paragraph; the details are at the end of the page."""
-    gumroad = f'<a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a>' if GUMROAD_ON_SALE else ""
-    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a>{gumroad}<a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
-<p class="small">One payment, no subscription. The same app in every store, for Windows and Mac. <a href="#get">Before you buy</a> · <a href="./#install">How to install it</a></p>"""
+    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a></div>
+<p class="small">One payment, no subscription. Includes both Windows and Mac. <a href="#get">Before you buy</a> · <a href="./#install">How to install it</a></p>"""
 
 def cta(home=False):
-    gumroad = f'<a class="btn" href="{GUMROAD}">Gumroad · {PRICE_GUMROAD}</a>' if GUMROAD_ON_SALE else ""
-    instant = "itch.io and Gumroad give you" if GUMROAD_ON_SALE else "itch.io gives you"
-    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a>{gumroad}<a class="btn" href="{SPONSORS}">GitHub Sponsors · {PRICE_GITHUB}</a></div>
-<p class="terms"><b>One payment, no subscription.</b> It is the same app in every store, for Windows 10/11 (64-bit) and for Macs with macOS 12 or newer. <a href="{"" if home else "./"}#install">How to install it</a></p>
-<ul class="small"><li><b>After you pay:</b> {instant} the files right away. GitHub invites your account to a private download page, usually within a few hours. The price differs by store, the app does not.</li>
+    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a></div>
+<p class="terms"><b>One payment, no subscription.</b> Includes installers for Windows 10/11 (64-bit) and for Macs with macOS 12 or newer. <a href="{"" if home else "./"}#install">How to install it</a></p>
+<ul class="small"><li><b>After you pay:</b> itch.io provides the download link on screen and by email.</li>
 <li><b>Follow my words</b> needs a graphics card that can run it: any Apple silicon Mac and most Windows PCs from the last few years. Without one it lags and can lose the place; everything else works the same.</li>
 <li><b>First start:</b> the installers are not code-signed yet, so Windows or macOS shows a warning once. The install steps say what to click.</li>
 <li>No ads, no account in the app, works offline. <a href="{REPO}">Source code on GitHub</a> (MIT).</li></ul>"""
@@ -90,7 +79,7 @@ def page(slug, title, desc, h1, body, faq):
     ld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PrompterDeck",
          "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11, macOS 12+",
-         "offers": [{"@type": "Offer", "price": PRICE_ITCH[1:], "priceCurrency": "USD", "url": ITCH}] + ([{"@type": "Offer", "price": PRICE_GUMROAD[1:], "priceCurrency": "USD", "url": GUMROAD}] if GUMROAD_ON_SALE else []),
+         "offers": [{"@type": "Offer", "price": PRICE_ITCH[1:], "priceCurrency": "USD", "url": ITCH}],
          "description": desc, "image": BASE + "img/prompterdeck-hero.png", "url": BASE},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
@@ -164,7 +153,7 @@ pages["index.html"] = page("index.html",
 <div class="card"><h3><a href="obs-teleprompter.html">OBS teleprompter</a></h3><p>Read your script inside OBS while you stream.</p></div>
 <div class="card"><h3><a href="church-teleprompter.html">Church teleprompter</a></h3><p>Sermon notes and announcements on a confidence monitor.</p></div></div>
 <h2 id="install">Requirements and install</h2>{INSTALL}""",
-    [("How much does PrompterDeck cost?", f"One payment: {PRICE_ITCH} on itch.io, or {f"{PRICE_GUMROAD} on Gumroad or" if GUMROAD_ON_SALE else PRICE_GITHUB} through GitHub Sponsors. It is the same app with everything included, for Windows and Mac. No subscription and no ads, and the app needs no account."),
+    [("How much does PrompterDeck cost?", f"One payment: {PRICE_ITCH} on itch.io. It is the same app with everything included, for Windows and Mac. No subscription and no ads, and the app needs no account."),
      ("Does it follow my words?", "Yes. Turn on Follow my words and the prompter keeps the next words on the reading line as you speak, waits when you stop and follows you when you skip ahead or go back. Speech recognition (Whisper) runs on your computer, offline after a one-time model download, in 26 languages including Serbian, Croatian, Bosnian, English, German, Spanish and French."),
      ("Can it read my PowerPoint speaker notes?", "Yes. Choose a .pptx file and its speaker notes become the script, one section per slide. During the slide show the prompter follows your slides, on a second screen or over Presenter View."),
      ("Who is PrompterDeck for?", "Anyone who reads a script while speaking: presenters on video calls and webinars, YouTubers and streamers, pastors and worship leaders, teachers and event hosts."),
@@ -195,7 +184,7 @@ pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
 <h2>Install on a Mac</h2>{INSTALL}""",
     [("Does PrompterDeck run on Intel Macs?", "Yes. One download runs natively on Apple silicon and Intel Macs with macOS 12 or newer. Follow my words is made for Apple silicon and recent PCs: on an Intel Mac it uses a lighter speech model by itself and can lag behind the speaker. Everything else runs the same."),
      ("Can I use an iPad as the prompter screen?", "Yes. Use the iPad as a Sidecar display and choose it under Prompter screen."),
-     ("Is it a Mac App Store app?", f"No. You buy it once on itch.io{', Gumroad' if GUMROAD_ON_SALE else ''} or GitHub Sponsors and download it directly. There is no subscription."),
+     ("Is it a Mac App Store app?", f"No. You buy it once on itch.io and download it directly. There is no subscription."),
      ZOOM_FAQ])
 
 pages["teleprompter-for-pc.html"] = page("teleprompter-for-pc.html",
