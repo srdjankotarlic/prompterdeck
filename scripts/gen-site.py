@@ -63,7 +63,7 @@ VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "P
 
 def buttons(context):
     track = f"?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=prompterdeck&amp;utm_content={context}"
-    return f"""<div class="cta"><a class="btn primary" href="{ITCH}{track}_free">Download Free</a>
+    return f"""<div class="cta"><a class="btn primary" href="{ITCH}{track}_free#demo">Download Free</a>
 <a class="btn" href="{ITCH}/purchase{track}_pro">Get Pro · {PRICE_ITCH} once</a></div>"""
 
 def buy():

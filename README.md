@@ -2,7 +2,7 @@
 
 Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic), live event director and software developer.
 
-**[Download PrompterDeck Free](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_free)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. No time limit.
+**[Download PrompterDeck Free](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_free#demo)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. No time limit.
 
 **[Get PrompterDeck Pro · $19.95 once](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_pro)** · Follow your words or your PowerPoint slides, put notes below the camera and control a second screen from your phone. One purchase includes Mac and Windows.
 

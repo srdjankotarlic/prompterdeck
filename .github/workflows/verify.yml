@@ -53,3 +53,25 @@ jobs:
           export PROMPTLINE_MODELS_DIR="$RUNNER_TEMP/models"
           VOICE_AUDIO=test/audio/sr.wav VOICE_LAST_WORD=mirno node scripts/voice-check.cjs
           VOICE_AUDIO=test/audio/en.wav VOICE_LAST_WORD=volunteers VOICE_SCRIPT="$(cat test/audio/en.txt)" node scripts/voice-check.cjs
+
+  windows-free:
+    name: Free edition (Windows installer and checkout link)
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:free:win
+      - name: Check the installed Free edition with isolated test data
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path 'release/free/win/PrompterDeck-Free-Windows-x64.exe'
+          $installer = Start-Process -FilePath $setup.Path -ArgumentList '/S' -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "Install failed with exit code $($installer.ExitCode)" }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs/*/PrompterDeck Free.exe","$env:ProgramFiles/*/PrompterDeck Free.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$exe) { throw 'Missing installed Free executable' }
+          npm run smoke:free -- "$($exe.FullName)"
