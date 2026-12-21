@@ -1,8 +1,12 @@
 # PrompterDeck — voice-following teleprompter for Mac and Windows
 
+[![Download Free](docs/img/download-free.svg)](https://github.com/srdjankotarlic/prompterdeck/releases/tag/free-v1.4.0)
+
+[Windows x64 · EXE](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-SHA256SUMS.txt)
+
 Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic), live event director and software developer.
 
-**[Download PrompterDeck Free](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_free#demo)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. No time limit.
+**[Download PrompterDeck Free](https://github.com/srdjankotarlic/prompterdeck/releases/tag/free-v1.4.0)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. No time limit.
 
 **[Get PrompterDeck Pro · $19.95 once](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_pro)** · Follow your words or your PowerPoint slides, put notes below the camera and control a second screen from your phone. One purchase includes Mac and Windows.
 
@@ -16,7 +20,7 @@ PrompterDeck Pro scrolls your script on a second monitor, on teleprompter glass,
 
 [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
-No subscription, ads or account. Voice following works offline after the initial model download (about 1.5 GB). Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
+No subscription, ads or account. Voice following works offline after the initial model download (about 1.5 GB). Windows 10/11 (64-bit) and Macs with macOS 13 or newer (Apple silicon and Intel).
 
 ## What Pro adds
 
@@ -42,7 +46,7 @@ No subscription, ads or account. Voice following works offline after the initial
 
 ### Free
 
-Select **Download demo** on [itch.io](https://srdjankotarlic.itch.io/prompterdeck). Run the Windows .exe or open the Mac .dmg and drag **PrompterDeck Free** to Applications. Paste or type a script and set the pace. Click outside the editor to play or pause with Space.
+Choose your platform in the [Free release](https://github.com/srdjankotarlic/prompterdeck/releases/tag/free-v1.4.0). Run the Windows .exe or open the Mac .dmg and drag **PrompterDeck Free** to Applications. Paste or type a script and set the pace. Click outside the editor to play or pause with Space.
 
 ![PrompterDeck Free showing a script, pace and text controls](docs/img/prompterdeck-free.png)
 
