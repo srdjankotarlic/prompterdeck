@@ -3,12 +3,12 @@
 import json, html, os
 BASE = "https://srdjankotarlic.github.io/prompterdeck/"
 # GitHub directs all new purchases to itch.io.
-PRICE_ITCH = "$9.95"
+PRICE_ITCH = "$19.95"
 ITCH = "https://srdjankotarlic.itch.io/prompterdeck"
 REPO = "https://github.com/srdjankotarlic/prompterdeck"
 FEEDBACK = REPO + "/issues/new?template=feedback.yml"
 PROBLEM = REPO + "/issues/new?template=problem.yml"
-DATE = "2026-12-19"
+DATE = "2026-12-21"
 VIDEO_DATE = "2026-12-17"
 OG_IMAGE = "img/og-image.png"
 VIDEO = "video/prompterdeck-promo.mp4"
@@ -53,7 +53,7 @@ def shot(src, alt, lazy=True):
     return f'<img class="shot" src="img/{src}" alt="{html.escape(alt)}" width="1600" height="{height}"{load}>'
 
 def video():
-    return f"""<div class="video" id="demo"><video controls playsinline preload="none" poster="{POSTER}" width="1920" height="1080" aria-label="PrompterDeck in one minute: paste a script, show it on a second screen, follow the speaker's words, video calls, PowerPoint notes and the phone remote">
+    return f"""<div class="video" id="demo"><video controls playsinline preload="none" poster="{POSTER}" width="1920" height="1080" aria-label="PrompterDeck Pro in one minute: paste a script, show it on a second screen, follow the speaker's words, video calls, PowerPoint notes and the phone remote">
 <source src="{VIDEO}" type="video/mp4">
 <a href="{VIDEO}">Watch the PrompterDeck demo (MP4, one minute)</a></video></div>"""
 
@@ -61,25 +61,34 @@ VIDEO_LD = {"@context": "https://schema.org", "@type": "VideoObject", "name": "P
     "description": "One minute with PrompterDeck: paste a script, show it full screen or mirrored for teleprompter glass, let it follow the speaker's words, read notes under your webcam on calls, follow PowerPoint speaker notes, and run it from a phone, clicker, Stream Deck or OBS.",
     "thumbnailUrl": BASE + POSTER, "contentUrl": BASE + VIDEO, "uploadDate": VIDEO_DATE, "duration": "PT1M4S"}
 
-def buy():
-    """Price and install link under the first paragraph; the details are at the end of the page."""
-    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a></div>
-<p class="small">One payment, no subscription. Includes both Windows and Mac. <a href="#get">Before you buy</a> · <a href="./#install">How to install it</a></p>"""
+def buttons(context):
+    track = f"?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=prompterdeck&amp;utm_content={context}"
+    return f"""<div class="cta"><a class="btn primary" href="{ITCH}{track}_free">Download Free</a>
+<a class="btn" href="{ITCH}/purchase{track}_pro">Get Pro · {PRICE_ITCH} once</a></div>"""
 
-def cta(home=False):
-    return f"""<div class="cta"><a class="btn primary" href="{ITCH}">Buy on itch.io · {PRICE_ITCH}</a></div>
-<p class="terms"><b>One payment, no subscription.</b> Includes installers for Windows 10/11 (64-bit) and for Macs with macOS 12 or newer. <a href="{"" if home else "./"}#install">How to install it</a></p>
-<ul class="small"><li><b>After you pay:</b> itch.io provides the download link on screen and by email.</li>
-<li><b>Follow my words</b> needs a graphics card that can run it: any Apple silicon Mac and most Windows PCs from the last few years. Without one it lags and can lose the place; everything else works the same.</li>
-<li><b>First start:</b> the installers are not code-signed yet, so Windows or macOS shows a warning once. The install steps say what to click.</li>
-<li>No ads, no account in the app, works offline. <a href="{REPO}">Source code on GitHub</a> (MIT).</li></ul>"""
+def buy():
+    return f"""<p class="small"><b>This guide uses Pro.</b> Free gives you one local script with manual scrolling, text size and speed controls.</p>
+{buttons("guide")}
+<p class="small">On itch.io, choose <b>Download demo</b> for Free. No time limit. <a href="#get">Already own Pro?</a> · <a href="./#install">Install on Mac or Windows</a></p>"""
+
+def cta():
+    return f"""<p>Use Free for one script at your own pace. Choose Pro for voice following, PowerPoint notes, mirrored text, an OBS dock or a phone remote.</p>
+{buttons("footer")}
+<p class="terms">Both editions run on Windows 10/11 x64 and macOS 12 or newer. No subscription. <a href="./#install">Installation guide</a></p>
+<ul class="small"><li><b>Already bought PrompterDeck?</b> You have Pro. Use your original itch.io or Gumroad receipt, or your private GitHub Sponsors download invitation. No second payment is needed.</li>
+<li><b>Moving up from Free?</b> After you pay, itch.io provides the full installer on the purchase page and by email. Install it and copy your script across. The apps keep separate data. No activation key is required.</li>
+<li><b>Voice following in Pro</b> needs a one-time model download of about 1.5 GB. It works best on Apple silicon or a recent PC with a compatible GPU. Older machines can lag and lose your place.</li>
+<li><b>First start</b> · The installers are unsigned. Windows or macOS may show a warning. Check the <a href="./#install">installation steps</a> before your event.</li>
+<li>No ads or account in the app. <a href="{REPO}">Full source on GitHub</a> (MIT).</li></ul>"""
 
 def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)
     ld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PrompterDeck",
          "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11, macOS 12+",
-         "offers": [{"@type": "Offer", "price": PRICE_ITCH[1:], "priceCurrency": "USD", "url": ITCH}],
+         "author": {"@type": "Person", "name": "Srdjan Kotarlic", "jobTitle": "Live Event Director", "url": "https://github.com/srdjankotarlic"},
+         "offers": [{"@type": "Offer", "name": "PrompterDeck Free", "price": "0", "priceCurrency": "USD", "url": ITCH},
+                    {"@type": "Offer", "name": "PrompterDeck Pro", "price": PRICE_ITCH[1:], "priceCurrency": "USD", "url": ITCH + "/purchase"}],
          "description": desc, "image": BASE + "img/prompterdeck-hero.png", "url": BASE},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
@@ -98,22 +107,22 @@ def page(slug, title, desc, h1, body, faq):
 <script type="application/ld+json">{json.dumps(ld)}</script><style>{CSS}</style></head>
 <body><header class="nav"><a class="brand" href="./"><img src="img/icon.png" alt="">PrompterDeck</a><nav>{nav}<a href="{"" if slug == "index.html" else "./"}#install">Install</a></nav></header>
 <main><h1>{h1}</h1>{body}<h2>Questions</h2>{faq_html}
-<h2 id="get">Get PrompterDeck</h2>{cta(slug == "index.html")}
+<h2 id="get">Choose your edition</h2>{cta()}
 <h2 id="feedback">Do you use PrompterDeck?</h2><p>Tell me how it works for you, good or bad. It takes two minutes and decides what I fix next.</p>
 <div class="cta"><a class="btn" href="{FEEDBACK}">Tell me how it works</a><a class="btn" href="{PROBLEM}">Report a problem</a></div>
 <p class="small">Both open a short public form on GitHub. No GitHub account? Leave a comment on <a href="{ITCH}">the itch.io page</a>.</p>
-<p class="small">Also by the same developer: <a href="https://srdjankotarlic.github.io/protimer/">ProTimer</a> stage timer and confidence monitor, <a href="https://srdjankotarlic.github.io/stagedeck/">StageDeck</a> presentation playback for churches and events, and <a href="https://srdjankotarlic.github.io/pptbridge-sk-obs/">PPTBridge SK</a> for PowerPoint in OBS.</p>
-</main><footer>PrompterDeck · Teleprompter for Mac &amp; Windows · <a href="{REPO}">Source on GitHub</a> · MIT license</footer></body></html>
+
+</main><footer>PrompterDeck by <a href="https://github.com/srdjankotarlic">Srdjan Kotarlic</a>, live event director · <a href="{REPO}">Source on GitHub</a> · MIT license</footer></body></html>
 """
 
-LEAD = "PrompterDeck is a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone."
-WHO = "Made for video calls and webinars, YouTube and live streams, churches, schools and events."
+LEAD = "Paste your script, choose a speed and start reading full screen for free. Pro follows your voice, changes notes with your PowerPoint slides and puts your script right under the webcam."
+WHO = "By Srdjan Kotarlic, live event director and software developer."
 
 FEATURES = """<div class="grid">
 <div class="card"><h3>Big, clear text on any screen</h3><p>Fullscreen on a second monitor, a TV or teleprompter glass. Mirror and flip for glass, and yellow arrows that mark the line to read.</p></div>
 <div class="card"><h3>Notes under your webcam</h3><p>A see-through floating prompter stays on top during Zoom, Teams and Meet calls and recordings, on any screen you pick. Click-through keeps the apps underneath usable.</p></div>
 <div class="card"><h3>Follows your words</h3><p>Speech recognition on your computer keeps the next words on the reading line, waits when you stop and follows you when you skip ahead, in 26 languages including Serbian, Croatian, English, German and Spanish. Offline after a one-time download.</p></div>
-<div class="card"><h3>PowerPoint speaker notes</h3><p>Your notes become the script, one section per slide, and the prompter follows the slide show, on a second screen or over Presenter View.</p></div>
+<div class="card"><h3>PowerPoint speaker notes</h3><p>Your notes become the script, one section per slide, and the prompter follows the slide show, on a second screen or over Presenter View.</p><p><a href="powerpoint-speaker-notes.html">Try the two-slide rehearsal and download the free PPTX</a></p></div>
 <div class="card"><h3>Scrolls when you speak</h3><p>Voice-activated scrolling moves the text while you talk and waits when you pause. It only listens to your voice level, so any language works.</p></div>
 <div class="card"><h3>Run it from your phone</h3><p>Scan the QR code with a phone on the same Wi-Fi to play, pause, change speed and jump between sections. Nothing to install.</p></div>
 <div class="card"><h3>Works with the gear you have</h3><p>Presentation clickers, the keyboard, global shortcuts while another app has focus, OBS (dock or Browser Source), and Stream Deck or Companion through simple HTTP commands.</p></div>
@@ -122,23 +131,32 @@ FEATURES = """<div class="grid">
 
 SHARING = """<div class="note"><p><b>Screen sharing:</b> on Windows 10 (version 2004 or newer) and Windows 11, the floating prompter is hidden from screen sharing and recordings, so you can share your whole screen. On a Mac, newer versions of macOS let screen-sharing apps capture it. There, share a single window or app instead of the whole screen, and your script stays private.</p></div>"""
 
-INSTALL = """<p>Windows 10 or 11 (64-bit), or a Mac with macOS 12 or newer: one download for Apple silicon and Intel.</p>
+INSTALL = """<h3>PrompterDeck Free</h3>
+<p>Select <b>Download demo</b> on itch.io. On Windows, run the Free .exe. On Mac, open the Free .dmg and drag PrompterDeck Free into Applications. Type or paste your script. Adjust speed and text size, then play full screen. No model download is needed.</p>
+<h3>PrompterDeck Pro</h3>
+<p>Use your purchase link to install the full app. The Pro and Free editions can coexist. Copy your script into Pro when you switch.</p>
+<p>Windows 10 or 11 (64-bit), or a Mac with macOS 12 or newer: one download for Apple silicon and Intel.</p>
 <ul><li><b>Windows:</b> open <code>PrompterDeck-Windows-Setup.exe</code>. It installs for your user with no questions and no administrator password, adds desktop and Start menu shortcuts and starts PrompterDeck. The installer is not code-signed yet: if SmartScreen appears, choose <b>More info → Run anyway</b>. When Windows asks about network access, allow <b>Private networks</b> so the phone remote works.</li>
 <li><b>Mac:</b> open <code>PrompterDeck-Mac.dmg</code>, drag PrompterDeck to Applications and open it from there. It is not from the App Store: if macOS says it can't verify it, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. On macOS 14 and older you can also right-click PrompterDeck and choose <b>Open</b>.</li>
 <li><b>Speech recognition:</b> on the first start PrompterDeck downloads the speech model for Follow my words by itself, once (about 1.5 GB), and shows the progress at the bottom of its window. Everything else works meanwhile. If the connection breaks, it goes on where it stopped. After that it works offline.</li></ul>
-<p>To update, install the new version over the old one. Your scripts and settings stay.</p>"""
+<p>When updating the same edition, install the new version over the old one. Your scripts and settings stay.</p>"""
 
 ZOOM_FAQ = ("Will people on the call see my script?", "On Windows 10 (version 2004 or newer) and Windows 11, no: with Hide from screen share on, the floating prompter is left out of screen sharing and recordings. On a Mac, newer versions of macOS let screen-sharing apps capture it, so share a single window or app instead of your whole screen.")
 
 pages = {}
 
 pages["index.html"] = page("index.html",
-    f"PrompterDeck · Teleprompter App for Mac & Windows · No Subscription",
-    "PrompterDeck is a teleprompter for Mac and Windows: read your script on a second screen, teleprompter glass, under your webcam or in OBS, and run it from a clicker or your phone. One payment, no subscription.",
+    f"PrompterDeck | Free Teleprompter for Mac and Windows",
+    "Read one script full screen for free on Mac or Windows. PrompterDeck Pro adds voice tracking, PowerPoint notes and OBS for $19.95 once.",
     "Read your script while you look at the camera",
-    f"""<p class="lead">{LEAD}</p><p class="who">{WHO}</p>{cta(True)}
+    f"""<p class="lead">{LEAD}</p><p class="who">{WHO}</p>{buttons("hero")}
+<p class="small">Choose <b>Download demo</b> on itch.io for free scrolling. No expiry. The video below shows Pro features. <a href="#get">Already bought it?</a></p>
 {video()}
-<h2>What it does</h2>{FEATURES}
+<p class="small"><a href="skip-a-paragraph.html">Watch the 15-second voice tracking demo and try skipping a paragraph</a></p>
+<h2>Read a script for free</h2>
+<p>Paste a first draft and put the editor away. Press Space to pause as you rehearse. Your last script is saved locally.</p>
+<img class="shot" loading="lazy" width="1180" height="724" src="img/prompterdeck-free.png" alt="PrompterDeck Free with a sample script, reading line, speed control and text size slider">
+<h2>What Pro adds</h2>{FEATURES}
 <div class="hero-shot">{shot("prompterdeck-hero.png", "PrompterDeck: the script editor with a live preview of the prompter, and the phone remote")}</div>
 <h2>See it in action</h2><div class="gallery">
 {shot("prompterdeck-prompter.png", "Big, clear prompter text on a second screen, with yellow arrows at the reading line")}
@@ -153,13 +171,13 @@ pages["index.html"] = page("index.html",
 <div class="card"><h3><a href="obs-teleprompter.html">OBS teleprompter</a></h3><p>Read your script inside OBS while you stream.</p></div>
 <div class="card"><h3><a href="church-teleprompter.html">Church teleprompter</a></h3><p>Sermon notes and announcements on a confidence monitor.</p></div></div>
 <h2 id="install">Requirements and install</h2>{INSTALL}""",
-    [("How much does PrompterDeck cost?", f"One payment: {PRICE_ITCH} on itch.io. It is the same app with everything included, for Windows and Mac. No subscription and no ads, and the app needs no account."),
-     ("Does it follow my words?", "Yes. Turn on Follow my words and the prompter keeps the next words on the reading line as you speak, waits when you stop and follows you when you skip ahead or go back. Speech recognition (Whisper) runs on your computer, offline after a one-time model download, in 26 languages including Serbian, Croatian, Bosnian, English, German, Spanish and French."),
+    [("How much does PrompterDeck cost?", f"Basic scrolling is free for one locally saved script. Pro costs {PRICE_ITCH} once on itch.io and includes Windows and Mac. There is no subscription or in-app account."),
+     ("Does it follow my words?", "In Pro, turn on Follow my words. The prompter keeps the next words on the reading line as you speak, waits when you stop and follows you when you skip ahead or go back. Speech recognition (Whisper) runs on your computer, offline after a one-time model download, in 26 languages including Serbian, Croatian, Bosnian, English, German, Spanish and French."),
      ("Can it read my PowerPoint speaker notes?", "Yes. Choose a .pptx file and its speaker notes become the script, one section per slide. During the slide show the prompter follows your slides, on a second screen or over Presenter View."),
      ("Who is PrompterDeck for?", "Anyone who reads a script while speaking: presenters on video calls and webinars, YouTubers and streamers, pastors and worship leaders, teachers and event hosts."),
      ("Does it work with teleprompter glass (a beam splitter)?", "Yes. Turn on Mirror so the reflection reads correctly. Vertical flip is there for rigs that need it."),
      ("Can I control it from my phone?", "Yes. Scan the QR code in PrompterDeck with a phone on the same Wi-Fi. The remote opens in the phone's browser, so there is nothing to install."),
-     ("Does PrompterDeck need the internet?", "Only once: on the first start it downloads the speech model for Follow my words (about 1.5 GB). After that everything runs on your computer, offline. The phone remote uses your local network only."),
+     ("Does PrompterDeck need the internet?", "Free works offline. On first launch Pro downloads the speech model for Follow my words (about 1.5 GB). After that everything runs on your computer, offline. The phone remote uses your local network only."),
      ("Can I use it on Zoom, Teams or Google Meet?", "Yes. The floating prompter stays on top under your webcam during the call. On Windows 10 (version 2004 or newer) and Windows 11 it is hidden from screen sharing. On a Mac, share a single window or app instead of your whole screen, because newer versions of macOS let screen-sharing apps capture it."),
      ("Does it scroll with my voice?", "Voice-activated scrolling moves the text while you speak and waits when you pause. It listens to your voice level only, offline, so it works in any language."),
      ("Which presentation clickers work?", "Clickers that send Page Down / Page Up or B, which is what most presentation clickers send.")])
@@ -236,7 +254,7 @@ pages["church-teleprompter.html"] = page("church-teleprompter.html",
     f"Church Teleprompter · Sermon Notes on a Confidence Monitor",
     "A simple church teleprompter for sermons, announcements and live-stream hosts: confidence monitor on any screen, volunteer-friendly phone remote, clicker and OBS support. One payment, no subscription.",
     "Church teleprompter for sermons and announcements",
-    f"""<p class="lead">Give your pastor or host their notes on the stage confidence monitor, and let a volunteer, or the speaker's own clicker, keep pace. One small payment and no subscription, so it fits a church budget.</p>{buy()}
+    f"""<p class="lead">Give your pastor or host their notes on the stage confidence monitor, and let a volunteer, or the speaker's own clicker, keep pace. The second-screen and phone controls are part of Pro.</p>{buy()}
 {shot("prompterdeck-prompter.png", "Large, clear notes on a confidence monitor", lazy=False)}
 <h2>Sunday setup</h2><ol>
 <li>Paste the sermon notes or open the pastor's Word file. Each <code># Heading</code> becomes a point you can jump to.</li>
@@ -250,7 +268,7 @@ pages["church-teleprompter.html"] = page("church-teleprompter.html",
 <p>Need a countdown or service timer as well? <a href="https://srdjankotarlic.github.io/protimer/">ProTimer</a> runs next to PrompterDeck. For slides and ProPresenter-style playback see <a href="https://srdjankotarlic.github.io/stagedeck/">StageDeck</a>.</p>""",
     [("Can it show song lyrics?", "PrompterDeck is built for spoken scripts. For lyrics and slides, a presentation app such as StageDeck is a better fit."),
      ("Can a volunteer run it from the sound desk?", "Yes. The phone remote works from anywhere on the church Wi-Fi."),
-     ("Is it affordable for small churches?", f"Yes. It is one payment, {PRICE_ITCH} on itch.io, with no subscription and no price per volunteer.")])
+     ("Is it affordable for small churches?", f"Basic scrolling is free. The confidence monitor and phone remote are in Pro for {PRICE_ITCH} once on itch.io.")])
 
 pages["teleprompter-for-zoom.html"] = page("teleprompter-for-zoom.html",
     f"Teleprompter for Zoom, Teams & Meet · Notes Under Your Webcam",
@@ -280,7 +298,7 @@ pages["teleprompter-for-zoom.html"] = page("teleprompter-for-zoom.html",
 os.makedirs(OUT, exist_ok=True)
 for slug, content in pages.items():
     open(os.path.join(OUT, slug), "w").write(content)
-urls = "".join(f"<url><loc>{BASE}{'' if s == 'index.html' else s}</loc><lastmod>{DATE}</lastmod></url>" for s in pages)
+urls = "".join(f"<url><loc>{BASE}{'' if s == 'index.html' else s}</loc><lastmod>{DATE}</lastmod></url>" for s in [*pages, "powerpoint-speaker-notes.html", "skip-a-paragraph.html"])
 open(os.path.join(OUT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 open(os.path.join(OUT, ".nojekyll"), "w").write("")

@@ -24,7 +24,7 @@ Style: PrompterDeck navy `#0b0f17`, white type, the yellow reading-line accent `
 
 - **What**: a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock, and you run it from the keyboard, a presentation clicker or your phone.
 - **Who**: anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
-- **Price** — one payment of $9.95 on [itch.io](https://srdjankotarlic.itch.io/prompterdeck). No subscription, no ads, the app needs no account, works offline. The source code stays open (MIT); the installers are paid.
+- **Price** — Free includes basic scrolling for one local script. Pro costs $19.95 once on [itch.io](https://srdjankotarlic.itch.io/prompterdeck) and includes both Windows and Mac. Earlier buyers keep Pro. The full source stays open (MIT).
 - **Screen sharing** (say it exactly like this): hidden from screen sharing on Windows 10 (version 2004 or newer) and Windows 11. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
 
 ## itch.io
@@ -39,10 +39,12 @@ Description (HTML):
 <h2>Read your script while you look at the camera</h2>
 <p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><img src="https://srdjankotarlic.github.io/prompterdeck/img/promo-play.jpg" alt="Watch the 1-minute demo of PrompterDeck"></a></p>
 <p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><strong>Watch the 1-minute demo</strong></a>: paste a script, show it on a second screen, and watch it follow a speaker who skips a paragraph.</p>
-<p>PrompterDeck is a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone.</p>
+<p>By Srdjan Kotarlic, live event director and developer.</p>
+<p>PrompterDeck Free scrolls one local script. Type or paste text and adjust size and speed without a time limit.</p>
+<p>PrompterDeck Pro is a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone.</p>
 <p>Made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.</p>
-<p><strong>One payment.</strong> No subscription, no ads, no account in the app, works offline. Everything is included, for Windows and Mac.</p>
-<h3>What it does</h3>
+<p><strong>Pro costs $19.95 once for Windows and Mac.</strong> Install the full app from your receipt. Earlier buyers already have Pro. The apps save data separately. Paste your Free script into Pro when switching.</p>
+<h3>What Pro adds</h3>
 <ul>
 <li><strong>Big, clear text on any screen</strong>: fullscreen on a second monitor, a TV or teleprompter glass, with mirror and flip. Yellow arrows mark the line to read.</li>
 <li><strong>Notes under your webcam</strong>: a see-through strip that stays on top during Zoom, Teams and Meet calls, on any screen you pick. Click-through keeps the apps underneath usable.</li>
@@ -62,7 +64,7 @@ Description (HTML):
 <strong>Mac:</strong> open the DMG, drag PrompterDeck to Applications and open it from there. If macOS says it can't verify the app, open <em>System Settings → Privacy &amp; Security</em> and click <em>Open Anyway</em>. On macOS 14 and older you can also right-click PrompterDeck and choose <em>Open</em>.<br>
 <strong>Follow my words:</strong> on the first start PrompterDeck downloads its speech model by itself, once (about 1.5 GB), and shows the progress at the bottom of its window. If the connection breaks it goes on where it stopped. After that it works offline, so start it once before your event.</p>
 <p>Guides: <a href="https://srdjankotarlic.github.io/prompterdeck/">srdjankotarlic.github.io/prompterdeck</a> · Source code (MIT): <a href="https://github.com/srdjankotarlic/prompterdeck">github.com/srdjankotarlic/prompterdeck</a></p>
-<p>Also by me: <a href="https://srdjankotarlic.itch.io/protimer">ProTimer</a> stage timer, <a href="https://srdjankotarlic.itch.io/stagedeck">StageDeck</a> presentation player and <a href="https://srdjankotarlic.itch.io/pptbridge-sk">PPTBridge SK</a> for PowerPoint in OBS.</p>
+
 ```
 
 Screenshots, in this order: prompter, floating, phone, control, mirror.
@@ -80,7 +82,7 @@ Description: `Teleprompter for Mac and Windows that follows your words (26 langu
 ## srdjankotarlic.github.io card
 
 ```html
-<article class="card"><h3>PrompterDeck — teleprompter</h3><p class="price">$9.95 once · Windows 10/11 x64 &amp; Mac (Apple silicon and Intel)</p>
+<article class="card"><h3>PrompterDeck — teleprompter</h3><p class="price">Free scrolling · Pro $19.95 once · Windows 10/11 x64 &amp; Mac (Apple silicon and Intel)</p>
 <p>Read your script while you look at the camera, and let it follow your words: on a second monitor or teleprompter glass, in a see-through strip under your webcam for video calls, or in an OBS dock. Run it from a clicker, the keyboard or your phone.</p>
-<a class="btn p" href="https://srdjankotarlic.itch.io/prompterdeck">Buy on itch.io · $9.95</a><a class="btn" href="https://srdjankotarlic.github.io/prompterdeck/">PrompterDeck website</a></article>
+<a class="btn p" href="https://srdjankotarlic.itch.io/prompterdeck">Free and Pro on itch.io</a><a class="btn" href="https://srdjankotarlic.github.io/prompterdeck/">PrompterDeck website</a></article>
 ```

@@ -1,18 +1,24 @@
 # PrompterDeck — voice-following teleprompter for Mac and Windows
 
-**Keep your PowerPoint speaker notes just below the webcam.** PrompterDeck can follow your voice as you read a script or bring up the right notes when you change slides. For a video call, share the presentation window and check the view from a second device.
+Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic), live event director and software developer.
+
+**[Download PrompterDeck Free](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_free)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. No time limit.
+
+**[Get PrompterDeck Pro · $19.95 once](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_pro)** · Follow your words or your PowerPoint slides, put notes below the camera and control a second screen from your phone. One purchase includes Mac and Windows.
+
+**Already bought PrompterDeck?** You already have Pro. Keep using the full app or redownload it from your original purchase link.
 
 [Rehearse with a free two-slide PowerPoint file](https://srdjankotarlic.github.io/prompterdeck/powerpoint-speaker-notes.html) · [Get the Windows and Mac installers on itch.io](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=notes_intro)
 
-[![Watch the 1-minute demo: PrompterDeck follows your words](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
+[![Watch PrompterDeck Pro follow your words in the one-minute demo](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
 
-PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
+PrompterDeck Pro scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
 
-**[Official installers on itch.io · $9.95 once](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=price)** · [Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
+[Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
 
 No subscription, ads or account. Voice following works offline after the initial model download (about 1.5 GB). Windows 10/11 (64-bit) and Macs with macOS 12 or newer (Apple silicon and Intel).
 
-## What it does
+## What Pro adds
 
 ![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-hero.png)
 
@@ -34,14 +40,24 @@ No subscription, ads or account. Voice following works offline after the initial
 
 ## Install
 
-1. Buy PrompterDeck and download the installer for your computer. The Mac download is one for Apple silicon and Intel.
-   - The [itch.io purchase](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=install) includes both installers for $9.95. Keep the download link in your receipt.
+### Free
+
+Select **Download demo** on [itch.io](https://srdjankotarlic.itch.io/prompterdeck). Run the Windows .exe or open the Mac .dmg and drag **PrompterDeck Free** to Applications. Paste or type a script and set the pace. Click outside the editor to play or pause with Space.
+
+![PrompterDeck Free showing a script, pace and text controls](docs/img/prompterdeck-free.png)
+
+### Pro
+
+The full installer gives you Pro without a key. Both editions can stay installed. Copy your script from Free and paste it into the full app. They keep their data separately.
+
+1. Download the full **PrompterDeck** installer for your computer. The Mac download is one for Apple silicon and Intel.
+   - The [itch.io purchase](https://srdjankotarlic.itch.io/prompterdeck?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=install) includes both Pro installers for $19.95. Keep the download link in your receipt.
    - Already bought it? Open your itch.io or Gumroad receipt. For an earlier GitHub Sponsors purchase, use the private download invitation with the original account.
 2. **Windows**: open the Windows Setup `.exe`. It installs for your user, with no questions and no administrator password, adds a desktop and Start menu shortcut and starts PrompterDeck. The installer is not code-signed yet: if SmartScreen appears, choose **More info → Run anyway**. When Windows asks about network access, allow **Private networks** so the phone remote works.
    **Mac**: open the `.dmg` and drag PrompterDeck to Applications, then open it from Applications. The app is not from the App Store: if macOS says it can't verify it, open **System Settings → Privacy & Security** and click **Open Anyway** (on macOS 14 and older you can also right-click PrompterDeck and choose **Open**). Started from somewhere else, PrompterDeck offers to move itself to Applications.
 3. Leave PrompterDeck open on its first start: it downloads the speech model for **Follow my words** by itself, once (about 1.5 GB), and shows the progress at the bottom of its window. Everything else works meanwhile. If the connection breaks or you close the app, it goes on where it stopped. Then it checks that your computer keeps up with the model and says **Follow my words is ready**. From then on everything works offline.
 
-To update, install the new version over the old one. Your scripts and settings stay.
+To update the same edition, install the new version over the old one. Your scripts and settings stay.
 
 Do you use PrompterDeck? [Tell me how it works for you](https://github.com/srdjankotarlic/prompterdeck/issues/new?template=feedback.yml), good or bad. Something does not work? [Report a problem](https://github.com/srdjankotarlic/prompterdeck/issues/new?template=problem.yml).
 
@@ -99,6 +115,11 @@ npm run smoke
 npm run stress
 npm run build:mac
 npm run build:win
+
+# Separate Free edition
+npm run start:free
+npm run build:free:mac
+npm run build:free:win
 ```
 
 Website and marketing images:
@@ -111,4 +132,4 @@ npm run site          # regenerates docs/ from scripts/gen-site.py
 
 ## License
 
-The source code is open under the [MIT license](LICENSE). The official, tested installers for Windows and Mac cost $9.95 on itch.io. Your purchase supports this work. Speech recognition uses OpenAI's [Whisper](https://github.com/openai/whisper) models (MIT).
+The source code is open under the [MIT license](LICENSE). The full source remains available. The official Pro installers for Windows and Mac cost $19.95 together on itch.io. Your purchase supports this work. Speech recognition uses OpenAI's [Whisper](https://github.com/openai/whisper) models (MIT).
