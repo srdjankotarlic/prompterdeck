@@ -20,7 +20,11 @@
     "graphics": "node scripts/marketing-graphics.cjs",
     "video": "bash scripts/promo-video/make.sh",
     "vendor": "node scripts/vendor-speech.cjs",
-    "voice-check": "node scripts/voice-check.cjs"
+    "voice-check": "node scripts/voice-check.cjs",
+    "start:free": "electron src/free/main.cjs",
+    "smoke:free": "node scripts/smoke-free.cjs",
+    "build:free:mac": "node scripts/build-free.cjs mac",
+    "build:free:win": "node scripts/build-free.cjs win"
   },
   "build": {
     "appId": "io.github.srdjankotarlic.promptline",
@@ -35,7 +39,9 @@
       "ui/**/*",
       "assets/**/*",
       "vendor/**/*",
-      "package.json"
+      "package.json",
+      "!src/free/**/*",
+      "!ui/free/**/*"
     ],
     "mac": {
       "category": "public.app-category.productivity",

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrompterDeck Free</title>
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="../script-format.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <header>
+    <img src="../../assets/icon.png" width="33" height="33" alt="">
+    <h1>PrompterDeck</h1><span class="badge">Free</span>
+    <span class="spacer"></span>
+    <button id="pro">Explore Pro <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <section id="editor">
+      <div class="row">
+        <label for="script">Script</label><span id="count"></span>
+      </div>
+      <textarea id="script" spellcheck="false" placeholder="Type or paste your script…" aria-describedby="saved"></textarea>
+      <footer><span id="saved" role="status"></span><button id="select">Select all</button></footer>
+    </section>
+    <section id="desk">
+      <div class="row">
+        <span id="state" role="status">Ready</span>
+        <span class="spacer"></span>
+        <button id="edit" aria-expanded="true" aria-controls="editor">Hide script</button>
+        <button id="full" title="Read full screen · Esc to return" aria-label="Full screen">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3H8 M12 3H17V8 M3 12V17H8 M12 17H17V12"/></svg>
+        </button>
+      </div>
+      <div id="stage" tabindex="0" role="region" aria-label="Teleprompter. Press Space to play or pause. Scroll to move through the script.">
+        <div id="band"></div>
+        <div id="text"></div>
+        <div id="fullHint">Space to play or pause · Esc to exit</div>
+      </div>
+      <input id="position" type="range" value="0" min="0" max="1000" aria-label="Script position">
+      <section id="transport" aria-label="Playback">
+        <button id="rewind" title="Return to the first line · Home" aria-label="Rewind">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4V16 M16 4L7 10L16 16Z"/></svg>
+        </button>
+        <button id="play" title="Play or pause · Space"><span id="playIcon" aria-hidden="true"></span><span id="playText">Play</span></button>
+        <label>Speed <output for="speed" id="rate"></output>
+          <input type="range" min="1" max="20" value="7" id="speed">
+        </label>
+        <label>Text size <output for="size" id="points"></output>
+          <input type="range" min="20" max="96" value="44" step="2" id="size">
+        </label>
+      </section>
+      <footer id="help"><kbd>Space</kbd> Play or pause <kbd>↑ ↓</kbd> Speed <kbd>← →</kbd> Move one line</footer>
+    </section>
+  </main>
+  <dialog id="upgrade" aria-labelledby="headline">
+    <form method="dialog"><button aria-label="Close" id="close">×</button></form>
+    <h2 id="headline">PrompterDeck Pro</h2>
+    <p>Read PowerPoint notes as each slide changes. Follow your voice, mirror a second screen or use your phone as a remote. Add your script to OBS or keep it just below your webcam.</p>
+    <button id="buy">Get Pro on itch.io · $19.95</button>
+    <p id="checkoutStatus" role="status">One payment for Windows and Mac. No subscription.</p>
+    <p><strong>Already bought PrompterDeck?</strong> You have Pro. Use your original itch.io or Gumroad receipt, or your private GitHub invitation.</p>
+    <p>Download and install the full app. Free and Pro run separately. You can copy your script from Free into Pro.</p>
+    <div class="credit">By Srdjan Kotarlic · Live Event Director</div>
+  </dialog>
+</body>
+</html>
