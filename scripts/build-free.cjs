@@ -28,6 +28,7 @@ async function packageFree(platform) {
       targets: mac ? Platform.MAC.createTarget('dmg', Arch.universal) : Platform.WINDOWS.createTarget('nsis', Arch.x64),
       config: {
         appId: 'io.github.srdjankotarlic.prompterdeck.free', productName,
+        extraResources: base.build.extraResources,
         directories: { output }, electronVersion: base.devDependencies.electron, npmRebuild: false,
         mac: {
           category: base.build.mac.category, minimumSystemVersion: base.build.mac.minimumSystemVersion,

@@ -145,6 +145,10 @@ el('full').onclick = async () => {
   catch { el('state').textContent = 'Full screen unavailable'; }
 };
 document.addEventListener('fullscreenchange', () => stage.focus());
+el('license').onclick = async () => {
+  pause();
+  if (!await window.prompterFree.openLicense()) el('state').textContent = 'Could not open the license page';
+};
 el('pro').onclick = () => { pause(); upgrade.showModal(); };
 upgrade.onclose = () => stage.focus();
 el('buy').onclick = async () => {

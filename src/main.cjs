@@ -523,7 +523,11 @@ function buildMenu() {
     { role: 'editMenu' },
     { label: 'View', submenu: [{ role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
     { role: 'windowMenu' },
-    { role: 'help', submenu: [{ label: 'PrompterDeck guide', click: () => shell.openExternal('https://srdjankotarlic.github.io/prompterdeck/') }] }
+    { role: 'help', submenu: [
+      { label: 'PrompterDeck guide', click: () => shell.openExternal('https://srdjankotarlic.github.io/prompterdeck/') },
+      { label: isMac ? 'License & uninstall' : 'License && uninstall',
+        click: () => shell.openExternal('https://srdjankotarlic.github.io/prompterdeck/license.html') }
+    ] }
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

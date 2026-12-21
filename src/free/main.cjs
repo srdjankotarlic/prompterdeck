@@ -5,6 +5,7 @@ const { app, BrowserWindow, ipcMain, shell, session } = require('electron');
 const path = require('node:path');
 const name = 'PrompterDeck Free';
 const checkout = 'https://srdjankotarlic.itch.io/prompterdeck/purchase';
+const license = 'https://srdjankotarlic.github.io/prompterdeck/license.html';
 
 app.setName(name);
 if (!app.isPackaged && !app.commandLine.hasSwitch('user-data-dir')) {
@@ -41,13 +42,15 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((_, permission, reply) => reply(permission === 'fullscreen'));
-    ipcMain.handle('free:checkout', async event => {
-      if (event.senderFrame !== win?.webContents.mainFrame) return false;
+    const openFromReader = url => async event => {
+      if (!win || event.senderFrame !== win.webContents.mainFrame) return false;
       try {
-        await shell.openExternal(checkout);
+        await shell.openExternal(url);
         return true;
       } catch { return false; }
-    });
+    };
+    ipcMain.handle('free:checkout', openFromReader(checkout));
+    ipcMain.handle('free:license', openFromReader(license));
     showReader();
   });
 }

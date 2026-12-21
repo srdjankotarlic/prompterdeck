@@ -43,6 +43,9 @@
       "!src/free/**/*",
       "!ui/free/**/*"
     ],
+    "extraResources": [
+      { "from": "LICENSE", "to": "LICENSE.PrompterDeck.txt" }
+    ],
     "mac": {
       "category": "public.app-category.productivity",
       "icon": "assets/icon.png",
