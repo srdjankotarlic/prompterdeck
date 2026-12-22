@@ -1,6 +1,7 @@
 # Generates the PrompterDeck website in docs/. Edit the text here, not the HTML.
 # Images come from `npm run screenshots` and `npm run graphics`.
-import json, html, os
+import json, html, os, sys
+from pathlib import Path
 BASE = "https://srdjankotarlic.github.io/prompterdeck/"
 # GitHub directs all new purchases to itch.io.
 PRICE_ITCH = "$19.95"
@@ -81,6 +82,16 @@ def cta():
 <li><b>First start</b> · The installers are unsigned. Windows or macOS may show a warning. Check the <a href="./#install">installation steps</a> before your event.</li>
 <li>No ads or account in the app. <a href="{REPO}">Full source on GitHub</a> (MIT).</li></ul>"""
 
+MEASUREMENT = '<script defer src="/measure.js" data-site="85478251-37a9-4b6a-b9f1-23c482b2c2d3"></script>\n'
+
+def with_measurement(content):
+    anchor = '<link rel="canonical"'
+    if content.count(anchor) != 1:
+        raise ValueError("Expected one canonical link")
+    if MEASUREMENT in content:
+        return content
+    return content.replace(anchor, MEASUREMENT + anchor, 1)
+
 def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)
     ld = [
@@ -97,7 +108,7 @@ def page(slug, title, desc, h1, body, faq):
         ld.append(VIDEO_LD)
     nav = "".join(f'<a href="{h}">{html.escape(n)}</a>' for n, h in NAV)
     faq_html = "".join(f"<details><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>" for q, a in faq)
-    return f"""<!doctype html>
+    return with_measurement(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{url}"><link rel="icon" href="img/icon.png">
@@ -113,7 +124,7 @@ def page(slug, title, desc, h1, body, faq):
 <p class="small">Both open a short public form on GitHub. No GitHub account? Leave a comment on <a href="{ITCH}">the itch.io page</a>.</p>
 
 </main><footer>PrompterDeck by <a href="https://github.com/srdjankotarlic">Srdjan Kotarlic</a>, live event director · <a href="{REPO}">Source on GitHub</a> · MIT license</footer></body></html>
-"""
+""")
 
 LEAD = "Paste your script, choose a speed and start reading full screen for free. Pro follows your voice, changes notes with your PowerPoint slides and puts your script right under the webcam."
 WHO = "By Srdjan Kotarlic, live event director and software developer."
@@ -294,6 +305,16 @@ pages["teleprompter-for-zoom.html"] = page("teleprompter-for-zoom.html",
     [ZOOM_FAQ,
      ("Does it work with Microsoft Teams and Google Meet?", "Yes. The floating prompter is a normal window on your computer, so it works next to any video-call or recording app."),
      ("Can I click my slides through the prompter?", "Yes. Turn on Click-through and the mouse passes through to the window underneath.")])
+
+# Preserve published copy and download links that postdate this template.
+if sys.argv[1:] == ["--measurement-only"]:
+    for slug in pages:
+        target = Path(OUT) / slug
+        original = target.read_bytes()
+        updated = with_measurement(original.decode("utf-8")).encode("utf-8")
+        if updated != original:
+            target.write_bytes(updated)
+    sys.exit(0)
 
 os.makedirs(OUT, exist_ok=True)
 for slug, content in pages.items():
