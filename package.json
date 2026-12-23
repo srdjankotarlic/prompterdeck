@@ -1,7 +1,7 @@
 {
   "name": "prompterdeck",
   "productName": "PrompterDeck",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Teleprompter for Windows and Mac that follows your words: mirrored prompter on any screen, PowerPoint notes, phone remote, OBS dock and clicker control.",
   "main": "src/main.cjs",
   "author": "Srdjan Kotarlic",
@@ -44,7 +44,10 @@
       "!ui/free/**/*"
     ],
     "extraResources": [
-      { "from": "LICENSE", "to": "LICENSE.PrompterDeck.txt" }
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.PrompterDeck.txt"
+      }
     ],
     "mac": {
       "category": "public.app-category.productivity",

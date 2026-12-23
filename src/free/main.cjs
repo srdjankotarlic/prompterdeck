@@ -3,7 +3,7 @@
 // importers, speech models, PowerPoint bridge or existing users' scripts.
 const { app, BrowserWindow, ipcMain, shell, session } = require('electron');
 const path = require('node:path');
-const name = 'PrompterDeck Free';
+const name = 'PrompterDeck Trial';
 const checkout = 'https://srdjankotarlic.itch.io/prompterdeck/purchase';
 const license = 'https://srdjankotarlic.github.io/prompterdeck/license.html';
 
@@ -11,7 +11,7 @@ app.setName(name);
 if (!app.isPackaged && !app.commandLine.hasSwitch('user-data-dir')) {
   app.setPath('userData', path.join(app.getPath('appData'), name));
 }
-if (process.platform === 'win32') app.setAppUserModelId('io.github.srdjankotarlic.prompterdeck.free');
+if (process.platform === 'win32') app.setAppUserModelId('io.github.srdjankotarlic.prompterdeck.trial');
 
 let win;
 function showReader() {
@@ -41,6 +41,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => { if (app.isReady()) showReader(); });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
+    const check = require('./trial.cjs').startTrial(app.getPath('userData'));
+    ipcMain.handle('trial:status', () => check());
     session.defaultSession.setPermissionRequestHandler((_, permission, reply) => reply(permission === 'fullscreen'));
     const openFromReader = url => async event => {
       if (!win || event.senderFrame !== win.webContents.mainFrame) return false;

@@ -20,11 +20,16 @@ async function run() {
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
     await page.waitForSelector('#text p');
-    assert.equal(await app.evaluate(({ app }) => app.getName()), 'PrompterDeck Free');
+    assert.equal(await app.evaluate(({ app }) => app.getName()), 'PrompterDeck Trial');
     assert.equal(fs.realpathSync(await app.evaluate(({ app }) => app.getPath('userData'))), fs.realpathSync(userData));
     assert.equal(await page.evaluate(() => typeof window.promptline), 'undefined');
     assert.equal(await page.evaluate(() => typeof require), 'undefined');
     await page.screenshot({ path: path.join(out, 'free-start.png') });
+    await page.waitForFunction(() => document.querySelector('.badge').textContent.startsWith('Trial until'));
+    await page.fill('#script','word '.repeat(251));
+    assert(await page.isDisabled('#play'));
+    await page.fill('#script','word '.repeat(250));
+    assert(await page.isEnabled('#play'));
     await page.fill('#script', '');
     assert(await page.isDisabled('#play'));
     const sample = '# Welcome\n**Welcome** to this year’s conference.\n\n[Look up]\n\n<em>Keep this text</em>\n\n' +

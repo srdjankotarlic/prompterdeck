@@ -14,7 +14,18 @@ By the time the doors open, there’ll be a thousand people in the audience.
 
 Let me show you how we got here.`;
 let offset = 0, distance = 0, line = 0, frame = 0, lastTime = 0;
-let hasText = false;
+let hasText = false, expires = 0;
+async function checkTrial() {
+  const end = await window.prompterFree.status().catch(() => 0);
+  if (end === expires && script.readOnly) return;
+  if (!end || end !== expires) {
+    expires = end;
+    script.readOnly = !end;
+    document.querySelector('.badge').textContent = end ? 'Trial until ' + new Date(end).toLocaleDateString() : 'Trial ended';
+    pause();
+    render();
+  }
+}
 
 function save() {
   try {
@@ -103,8 +114,16 @@ function rewind() {
 function render() {
   const blocks = ScriptFormat.parse(script.value);
   hasText = blocks.length > 0;
-  const words = ScriptFormat.stats(script.value).words;
-  el('count').textContent = words + (words === 1 ? ' word' : ' words');
+  const words = (script.value.match(/\S+/gu) || []).length;
+  if (!expires || Date.now() >= expires || words > 250) {
+    hasText = false;
+    pause();
+    el('count').textContent = words + ' / 250';
+    text.textContent = expires && Date.now() < expires ? 'Shorten to 250 words or get Pro.' : 'Trial unavailable. Copy your script and open it in Pro.';
+    measure();
+    return;
+  }
+  el('count').textContent = words + ' / 250 words';
   // The shared formatter escapes raw tags before adding cue and emphasis markup.
   text.innerHTML = ScriptFormat.toHtml(blocks);
   measure();
@@ -182,5 +201,6 @@ document.addEventListener('keydown', event => {
 });
 restore();
 preferences();
-render();
+checkTrial();
+setInterval(checkTrial, 1000);
 new ResizeObserver(measure).observe(stage);
