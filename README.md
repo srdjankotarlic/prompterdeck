@@ -1,14 +1,14 @@
 # PrompterDeck — voice-following teleprompter for Mac and Windows
 
-[![Download Free](docs/img/download-free.svg)](https://github.com/srdjankotarlic/prompterdeck/releases/tag/free-v1.4.0)
+[![Try for 30 days](docs/img/download-free.svg)](https://github.com/srdjankotarlic/prompterdeck/releases/tag/trial-v1.4.1)
 
-[Windows x64 · EXE](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/prompterdeck/releases/download/free-v1.4.0/PrompterDeck-Free-SHA256SUMS.txt)
+[Windows x64 · EXE](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-SHA256SUMS.txt)
 
 [Software license](https://srdjankotarlic.github.io/prompterdeck/license.html#license) · [Install](https://srdjankotarlic.github.io/prompterdeck/license.html#install) · [Uninstall](https://srdjankotarlic.github.io/prompterdeck/license.html#uninstall) · [Windows privacy notice](https://srdjankotarlic.github.io/prompterdeck/privacy.html)
 
 Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic), live event director and software developer.
 
-**[Download PrompterDeck Free](https://github.com/srdjankotarlic/prompterdeck/releases/tag/free-v1.4.0)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. No time limit.
+**[Download PrompterDeck Trial](https://github.com/srdjankotarlic/prompterdeck/releases/tag/trial-v1.4.1)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. Up to 250 words on one screen for 30 days from first launch.
 
 **PrompterDeck Pro** follows your voice or PowerPoint slides, displays notes on a second screen and lets you control the script from a phone. One payment includes Windows and Mac.
 
@@ -50,15 +50,15 @@ No subscription, ads or account. Voice following works offline after the initial
 
 ## Install
 
-### Free
+### 30-day trial · up to 250 words
 
-Choose your platform in the [Free release](https://github.com/srdjankotarlic/prompterdeck/releases/tag/free-v1.4.0). Run the Windows .exe or open the Mac .dmg and drag **PrompterDeck Free** to Applications. Paste or type a script and set the pace. Click outside the editor to play or pause with Space.
+Choose your platform in the [Trial release](https://github.com/srdjankotarlic/prompterdeck/releases/tag/trial-v1.4.1). Run the Windows .exe or open the Mac .dmg and drag **PrompterDeck Trial** to Applications. Paste or type a script and set the pace. Click outside the editor to play or pause with Space.
 
-![PrompterDeck Free showing a script, pace and text controls](docs/img/prompterdeck-free.png)
+![PrompterDeck Trial showing a script, pace and text controls](docs/img/prompterdeck-free.png)
 
 ### Pro
 
-The full installer gives you Pro without a key. Both editions can stay installed. Copy your script from Free and paste it into the full app. They keep their data separately.
+The full installer gives you Pro without a key. Both editions can stay installed. Copy your script from Trial and paste it into the full app. They keep their data separately.
 
 1. **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700555)** — wait for the invitation and accept it with the personal account you used to pay. Then [open your downloads](https://github.com/protimer-downloads/prompterdeck-installers/releases/latest).
 2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=install)** — download on the confirmation page immediately after payment or use the link in your receipt.
@@ -131,7 +131,7 @@ npm run stress
 npm run build:mac
 npm run build:win
 
-# Separate Free edition
+# Separate Trial edition
 npm run start:free
 npm run build:free:mac
 npm run build:free:win
