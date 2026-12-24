@@ -93,7 +93,7 @@ ${['screen', 'follow', 'call', 'slides', 'phone'].map((id) => `<div class="layer
   <div id="e1" style="margin-top:40px;font-size:84px;font-weight:800;letter-spacing:-.03em">For Mac &amp; Windows</div>
   <div id="e2" style="margin-top:22px;font-size:42px;font-weight:600;color:var(--dim)">One payment · No subscription · Works offline</div>
   <div id="e3" style="margin-top:56px;font-size:46px;font-weight:750;color:#0b0f17;background:var(--accent);border-radius:18px;padding:18px 40px">srdjankotarlic.itch.io/prompterdeck</div>
-  <div id="e4" style="margin-top:28px;font-size:32px;color:var(--dim)">Basic scrolling is free · Pro $19.95 once</div>
+  <div id="e4" style="margin-top:28px;font-size:32px;color:var(--dim)">Try it for 30 days · Pro $19.95 once</div>
 </div></div>
 
 <div id="cap"><span id="capt"></span></div>

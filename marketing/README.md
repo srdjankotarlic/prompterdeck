@@ -24,7 +24,7 @@ Style: PrompterDeck navy `#0b0f17`, white type, the yellow reading-line accent `
 
 - **What**: a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock, and you run it from the keyboard, a presentation clicker or your phone.
 - **Who**: anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
-- **Price** — Free includes basic scrolling for one local script. Pro costs $19.95 once on [itch.io](https://srdjankotarlic.itch.io/prompterdeck) and includes both Windows and Mac. Earlier buyers keep Pro. The full source stays open (MIT).
+- **Price** — The trial scrolls one local script of up to 250 words on one screen for 30 days. Pro costs $19.95 once on [itch.io](https://srdjankotarlic.itch.io/prompterdeck) and includes both Windows and Mac. Earlier buyers keep Pro. The full source stays open (MIT).
 - **Screen sharing** (say it exactly like this): hidden from screen sharing on Windows 10 (version 2004 or newer) and Windows 11. On a Mac, newer macOS versions let screen-sharing apps capture it, so share a single window there.
 
 ## itch.io
@@ -40,7 +40,7 @@ Description (HTML):
 <p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><img src="https://srdjankotarlic.github.io/prompterdeck/img/promo-play.jpg" alt="Watch the 1-minute demo of PrompterDeck"></a></p>
 <p><a href="https://srdjankotarlic.github.io/prompterdeck/#demo"><strong>Watch the 1-minute demo</strong></a>: paste a script, show it on a second screen, and watch it follow a speaker who skips a paragraph.</p>
 <p>By Srdjan Kotarlic, live event director and developer.</p>
-<p>PrompterDeck Free scrolls one local script. Type or paste text and adjust size and speed without a time limit.</p>
+<p>PrompterDeck Trial scrolls one local script of up to 250 words on one screen for 30 days. Type or paste text and adjust size and speed.</p>
 <p>PrompterDeck Pro is a teleprompter for Mac and Windows. It scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone.</p>
 <p>Made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.</p>
 <p><strong>Pro costs $19.95 once for Windows and Mac.</strong> Install the full app from your receipt. Earlier buyers already have Pro. The apps save data separately. Paste your Free script into Pro when switching.</p>
@@ -57,7 +57,7 @@ Description (HTML):
 </ul>
 <p><strong>Screen sharing:</strong> on Windows 10 (version 2004 or newer) and Windows 11 the floating strip is hidden from screen sharing and recordings. On a Mac, newer versions of macOS let screen-sharing apps capture it, so share a single window instead of the whole screen.</p>
 <h3>Requirements</h3>
-<p>Windows 10 or 11 (64-bit), or a Mac with macOS 12 or newer (Apple silicon and Intel, one download).</p>
+<p>Windows 10 or 11 (64-bit), or a Mac with macOS 13 or newer (Apple silicon and Intel, one download).</p>
 <p><strong>Follow my words</strong> needs a graphics card that can run it: any Apple silicon Mac and most Windows PCs from the last few years. Without one (Intel Macs, older or very basic PCs) it uses a lighter speech model, lags and can lose the place; everything else works the same.</p>
 <h3>Install</h3>
 <p><strong>Windows:</strong> open the PrompterDeck Windows Setup .exe. It installs for your user with no questions and starts PrompterDeck. The installer is not code-signed yet, so if SmartScreen appears, choose <em>More info → Run anyway</em>.<br>

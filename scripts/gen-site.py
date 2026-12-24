@@ -75,7 +75,7 @@ def buy():
 def cta():
     return f"""<p>Try one script of up to 250 words for 30 days. Choose Pro for voice following, PowerPoint notes, mirrored text, an OBS dock or a phone remote.</p>
 {buttons("footer")}
-<p class="terms">Both editions run on Windows 10/11 x64 and macOS 12 or newer. No subscription. <a href="./#install">Installation guide</a></p>
+<p class="terms">Both editions run on Windows 10/11 x64 and macOS 13 or newer. No subscription. <a href="./#install">Installation guide</a></p>
 <ul class="small"><li><b>Already bought PrompterDeck?</b> You have Pro. Use your original itch.io or Gumroad receipt, or your private GitHub Sponsors download invitation. No second payment is needed.</li>
 <li><b>Moving up from Trial?</b> After you pay, itch.io provides the full installer on the purchase page and by email. Install it and copy your script across. The apps keep separate data. No activation key is required.</li>
 <li><b>Voice following in Pro</b> needs a one-time model download of about 1.5 GB. It works best on Apple silicon or a recent PC with a compatible GPU. Older machines can lag and lose your place.</li>
@@ -96,7 +96,7 @@ def page(slug, title, desc, h1, body, faq):
     url = BASE + ("" if slug == "index.html" else slug)
     ld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PrompterDeck",
-         "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11, macOS 12+",
+         "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11, macOS 13+",
          "author": {"@type": "Person", "name": "Srdjan Kotarlic", "jobTitle": "Live Event Director", "url": "https://github.com/srdjankotarlic"},
          "offers": [{"@type": "Offer", "name": "PrompterDeck Trial", "price": "0", "priceCurrency": "USD", "url": ITCH},
                     {"@type": "Offer", "name": "PrompterDeck Pro", "price": PRICE_ITCH[1:], "priceCurrency": "USD", "url": ITCH + "/purchase"}],
@@ -146,7 +146,7 @@ INSTALL = """<h3>PrompterDeck Trial</h3>
 <p>Select <b>Download demo</b> on itch.io. On Windows, run the Trial .exe. On Mac, open the Trial .dmg and drag PrompterDeck Trial into Applications. Type or paste your script. Adjust speed and text size, then play full screen. No model download is needed.</p>
 <h3>PrompterDeck Pro</h3>
 <p>Use your purchase link to install the full app. The Pro and Trial editions can coexist. Copy your script into Pro when you switch.</p>
-<p>Windows 10 or 11 (64-bit), or a Mac with macOS 12 or newer: one download for Apple silicon and Intel.</p>
+<p>Windows 10 or 11 (64-bit), or a Mac with macOS 13 or newer: one download for Apple silicon and Intel.</p>
 <ul><li><b>Windows:</b> open <code>PrompterDeck-Windows-Setup.exe</code>. It installs for your user with no questions and no administrator password, adds desktop and Start menu shortcuts and starts PrompterDeck. The installer is not code-signed yet: if SmartScreen appears, choose <b>More info → Run anyway</b>. When Windows asks about network access, allow <b>Private networks</b> so the phone remote works.</li>
 <li><b>Mac:</b> open <code>PrompterDeck-Mac.dmg</code>, drag PrompterDeck to Applications and open it from there. It is not from the App Store: if macOS says it can't verify it, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. On macOS 14 and older you can also right-click PrompterDeck and choose <b>Open</b>.</li>
 <li><b>Speech recognition:</b> on the first start PrompterDeck downloads the speech model for Follow my words by itself, once (about 1.5 GB), and shows the progress at the bottom of its window. Everything else works meanwhile. If the connection breaks, it goes on where it stopped. After that it works offline.</li></ul>
@@ -197,7 +197,7 @@ pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
     f"Teleprompter for Mac · Mirrored, Phone Remote, OBS",
     "A teleprompter app for Mac (Apple silicon and Intel): fullscreen prompter on a second display, mirror for glass, phone remote, clicker and OBS support. One payment, no subscription.",
     "Teleprompter for Mac",
-    f"""<p class="lead">PrompterDeck runs natively on Macs with Apple silicon and Intel (macOS 12 or newer). Write on the MacBook, read on any connected display.</p>{buy()}
+    f"""<p class="lead">PrompterDeck runs natively on Macs with Apple silicon and Intel (macOS 13 or newer). Write on the MacBook, read on any connected display.</p>{buy()}
 {shot("prompterdeck-hero.png", "PrompterDeck on a Mac: script editor, live preview and phone remote", lazy=False)}
 <h2>Set up a Mac teleprompter in two minutes</h2><ol>
 <li>Connect the prompter screen (HDMI, USB-C or AirPlay display) and open PrompterDeck.</li>
@@ -211,7 +211,7 @@ pages["teleprompter-for-mac.html"] = page("teleprompter-for-mac.html",
 <tr><td>+ / −</td><td>Bigger / smaller text</td></tr><tr><td>Mouse wheel / trackpad</td><td>Nudge the position</td></tr></table>
 <h2>Features</h2>{FEATURES}
 <h2>Install on a Mac</h2>{INSTALL}""",
-    [("Does PrompterDeck run on Intel Macs?", "Yes. One download runs natively on Apple silicon and Intel Macs with macOS 12 or newer. Follow my words is made for Apple silicon and recent PCs: on an Intel Mac it uses a lighter speech model by itself and can lag behind the speaker. Everything else runs the same."),
+    [("Does PrompterDeck run on Intel Macs?", "Yes. One download runs natively on Apple silicon and Intel Macs with macOS 13 or newer. Follow my words is made for Apple silicon and recent PCs: on an Intel Mac it uses a lighter speech model by itself and can lag behind the speaker. Everything else runs the same."),
      ("Can I use an iPad as the prompter screen?", "Yes. Use the iPad as a Sidecar display and choose it under Prompter screen."),
      ("Is it a Mac App Store app?", f"No. You buy it once on itch.io and download it directly. There is no subscription."),
      ZOOM_FAQ])

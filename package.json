@@ -54,7 +54,7 @@
       "icon": "assets/icon.png",
       "identity": "-",
       "hardenedRuntime": false,
-      "minimumSystemVersion": "12.0",
+      "minimumSystemVersion": "13.0",
       "artifactName": "PrompterDeck-${version}-mac-universal.${ext}",
       "extendInfo": {
         "NSMicrophoneUsageDescription": "PrompterDeck listens to the microphone to scroll while you speak and to follow your words. Speech recognition runs on this computer; nothing is recorded or sent anywhere.",

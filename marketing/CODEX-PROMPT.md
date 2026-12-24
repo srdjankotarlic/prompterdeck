@@ -33,11 +33,11 @@ Features that set it apart:
 
 Price and terms:
 
-- PrompterDeck Free has one locally saved script, manual scrolling, speed and size controls. Voice, PowerPoint, OBS, second display, webcam overlay and remote features are in Pro.
-- Pro costs $19.95 once on itch.io for Windows and Mac. Existing buyers keep Pro via their original download. Free and Pro are separate apps.
+- PrompterDeck Trial runs for 30 days with one locally saved script of up to 250 words, one screen, manual scrolling, speed and size controls. Voice, PowerPoint, OBS, second display, webcam overlay and remote features are in Pro.
+- Pro costs $19.95 once on itch.io for Windows and Mac. Existing buyers keep Pro via their original download. Trial and Pro are separate apps.
 - The full source code remains open (MIT).
 - No subscription, no ads, no account in the app, works offline.
-- Windows 10/11 64-bit, and macOS 12 or newer on Apple silicon and Intel (one universal download).
+- Windows 10/11 64-bit, and macOS 13 or newer on Apple silicon and Intel (one universal download).
 - The installers are not code-signed yet:
   - Windows shows SmartScreen: More info → Run anyway.
   - macOS asks to confirm the first start: System Settings → Privacy & Security → Open Anyway.
