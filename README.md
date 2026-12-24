@@ -1,36 +1,32 @@
 # PrompterDeck — voice-following teleprompter for Mac and Windows
 
-[![Try for 30 days](docs/img/download-free.svg)](https://github.com/srdjankotarlic/prompterdeck/releases/tag/trial-v1.4.1)
+![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-app-3200.webp)
 
-[Windows x64 · EXE](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-Windows-x64.exe) · [Mac · Universal DMG](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-SHA256SUMS.txt)
+**Read your script. Keep your eyes on the camera.** PrompterDeck scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone.
 
-[Software license](https://srdjankotarlic.github.io/prompterdeck/license.html#license) · [Install](https://srdjankotarlic.github.io/prompterdeck/license.html#install) · [Uninstall](https://srdjankotarlic.github.io/prompterdeck/license.html#uninstall) · [Windows privacy notice](https://srdjankotarlic.github.io/prompterdeck/privacy.html)
+**[Try it for 30 days](https://github.com/srdjankotarlic/prompterdeck/releases/tag/trial-v1.4.1)** with one script of up to 250 words: [Windows x64](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-Windows-x64.exe) · [Mac](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-Mac-universal.dmg) · [SHA-256](https://github.com/srdjankotarlic/prompterdeck/releases/download/trial-v1.4.1/PrompterDeck-Trial-SHA256SUMS.txt)
 
-Built by [Srdjan Kotarlic](https://github.com/srdjankotarlic), live event director and software developer.
+**PrompterDeck Pro** follows your voice or PowerPoint slides, displays notes on a second screen and lets you control the script from a phone. One payment covers Windows and Mac: **[GitHub Sponsors, $20](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700555)** · **[itch.io, $19.95](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_pro)** · **[Gumroad, $19.95](https://kotagimna.gumroad.com/l/prompterdeck)**. Already bought it? [You have Pro](#pro).
 
-**[Download PrompterDeck Trial](https://github.com/srdjankotarlic/prompterdeck/releases/tag/trial-v1.4.1)** · Paste a script, adjust the text size and speed, then read full screen. Your current script stays on your computer. Up to 250 words on one screen for 30 days from first launch.
+[Website and guides](https://srdjankotarlic.github.io/prompterdeck/) · [Install](https://srdjankotarlic.github.io/prompterdeck/license.html#install) · [Uninstall](https://srdjankotarlic.github.io/prompterdeck/license.html#uninstall) · [Software license](https://srdjankotarlic.github.io/prompterdeck/license.html#license) · [Windows privacy notice](https://srdjankotarlic.github.io/prompterdeck/privacy.html)
 
-**PrompterDeck Pro** follows your voice or PowerPoint slides, displays notes on a second screen and lets you control the script from a phone. One payment includes Windows and Mac.
+I'm [Srdjan Kotarlic](https://github.com/srdjankotarlic), a live event director. I built PrompterDeck for speakers who pause for a question and need to pick up the next line quickly.
 
-1. **[GitHub Sponsors · $20 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=700555)** — use your personal GitHub account. Your download invitation may take some time to arrive.
-2. **[itch.io · Instant download · $19.95](https://srdjankotarlic.itch.io/prompterdeck/purchase?utm_source=github&utm_medium=referral&utm_campaign=prompterdeck&utm_content=readme_pro)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
-3. [Gumroad](https://kotagimna.gumroad.com/l/prompterdeck) — another option if neither checkout works for you.
-
-**Already bought PrompterDeck?** You already have Pro. Keep using the full app or redownload it from your original purchase link.
-
-[Rehearse with a free two-slide PowerPoint file](https://srdjankotarlic.github.io/prompterdeck/powerpoint-speaker-notes.html)
+## It follows your words, even when you skip a paragraph
 
 [![Watch PrompterDeck Pro follow your words in the one-minute demo](docs/img/promo-play.jpg)](https://srdjankotarlic.github.io/prompterdeck/#demo)
 
-PrompterDeck Pro scrolls your script on a second monitor, on teleprompter glass, in a see-through strip under your webcam, or in an OBS dock. You run it from the keyboard, a presentation clicker or your phone. It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events.
+The prompter listens on your own computer and keeps the next words on the reading line. When you stop, it waits. When you skip ahead or go back, it goes with you, in 26 languages. [Watch the 15-second demo and try skipping a paragraph](https://srdjankotarlic.github.io/prompterdeck/skip-a-paragraph.html), or read [how following works](#follow-my-words).
 
-[Website and guides](https://srdjankotarlic.github.io/prompterdeck/)
+It is made for anyone who speaks on camera or on stage: video calls and webinars, YouTube and live streams, churches, schools and events. There is no subscription, no ads and no account. Voice following works offline after the initial model download (about 1.5 GB). Windows 10/11 (64-bit) and Macs with macOS 13 or newer (Apple silicon and Intel).
 
-No subscription, ads or account. Voice following works offline after the initial model download (about 1.5 GB). Windows 10/11 (64-bit) and Macs with macOS 13 or newer (Apple silicon and Intel).
+## Your speaker notes turn with the slides
+
+![On the left the slide the room sees, on the right the speaker notes of the same slide in the prompter](docs/img/prompterdeck-slides-3200.webp)
+
+Open or drop a `.pptx` and each slide's notes become a section. During the show the prompter jumps to the notes of the slide on screen and waits at the end of each slide. [Rehearse with a free two-slide PowerPoint file](https://srdjankotarlic.github.io/prompterdeck/powerpoint-speaker-notes.html).
 
 ## What Pro adds
-
-![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-hero.png)
 
 - **PowerPoint speaker notes, automatically**: open or drop a `.pptx` and each slide's notes become a section. Turn on **Follow the slide show** and the prompter jumps to the notes of the slide on screen, waits at the end of each slide and loads the next presentation by itself, also when StageDeck runs the show. Save in PowerPoint and the notes update, with your PrompterDeck edits kept slide by slide.
 - **Big, clear text on any screen**: fullscreen on a second monitor, a TV or teleprompter glass, with mirror and vertical flip. Yellow arrows mark the line to read.
@@ -43,9 +39,10 @@ No subscription, ads or account. Voice following works offline after the initial
 - **Your script, your way**: paste text or open `.pptx`, `.docx`, `.txt` or `.md`. Headings become sections, `[notes]` become cues, `**bold**` stays bold, and you can edit while it runs.
 - Time left at the current speed, jump to the editor cursor (Ctrl/Cmd+J), countdown, reading line, five fonts, colours, margins, line spacing, uppercase and dimmed text already read.
 
-| | |
-|---|---|
+| Big, clear text on any screen | Notes under your webcam |
+| --- | --- |
 | ![Big, clear text on any screen](docs/img/prompterdeck-prompter.png) | ![The floating prompter under the webcam](docs/img/prompterdeck-floating.png) |
+| **Run it from your phone** | **Mirror for teleprompter glass** |
 | ![The phone remote](docs/img/prompterdeck-phone.png) | ![Mirror for teleprompter glass](docs/img/prompterdeck-mirror.png) |
 
 ## Install
@@ -93,7 +90,6 @@ Options: skip hidden slides, skip slides without notes, slide titles in the head
 
 PowerPoint must run on the same computer. PrompterDeck reads `.pptx` files (save older `.ppt` files as `.pptx`). Files in a personal OneDrive are read from the OneDrive folder on the computer; for a presentation opened from SharePoint or the web, open a copy saved on the computer. Password-protected presentations cannot be read.
 
-
 ## Follow my words
 
 Turn on **Follow my words** and press Play. PrompterDeck listens to the microphone, recognizes what you say with Whisper on this computer, and keeps the next words on the reading line. When you stop or ad-lib, it waits. When you skip ahead or go back, even several paragraphs, it follows with a smooth move and lights up the words to say next; it needs several clear words before it moves far, so a phrase that appears twice or sounds alike elsewhere never throws it off. Whisper is given the script just before your place, so it spells names and words as your script does and keeps its alphabet (Latin or Cyrillic). Digits and spoken numbers count as the same. The operator sees in Control what it hears, can click a word in the preview or move a line back or on, and following goes on from there.
@@ -140,10 +136,11 @@ npm run build:free:win
 Website and marketing images:
 
 ```bash
-npm run screenshots   # real app screenshots with demo scripts, windows kept invisible
-npm run graphics      # hero, gallery, itch.io cover, GitHub social preview, og:image
-npm run site          # regenerates docs/ from scripts/gen-site.py
+npm run screenshots   # real app screenshots with a made-up talk, windows kept invisible
+npm run graphics      # puts them on a plain background: website, README, itch.io cover, GitHub social preview, og:image
 ```
+
+The website is plain HTML. Edit `docs/*.html` and `docs/style.css`. [Picture credits](docs/CREDITS.md)
 
 ## License
 

@@ -4,21 +4,20 @@ Images and the exact text used outside this repo. Keep them in step with the app
 
 ## Images
 
-All images come from the real app with demo scripts: `npm run screenshots`, then `npm run graphics`.
+All images show the real app with one made-up talk (`scripts/sample-talk.cjs`): `npm run screenshots`, then `npm run graphics`.
 
 | File | Size | Where it goes |
 |---|---|---|
-| `marketing/itch-cover.png` | 630×500 | itch.io cover image |
-| `marketing/github-social-preview.png` | 1280×640 | GitHub repo → Settings → Social preview |
+| `docs/img/prompterdeck-app-*.webp` | 1600 and 3200 wide | Site opening, README |
+| `docs/img/prompterdeck-hero.png` | 1600×900 | Structured data, guides |
+| `docs/img/prompterdeck-*.png` and `.webp` | 1600×1000, 3200×2000 | Site and README |
 | `docs/img/og-image.png` | 1200×630 | `og:image` and `twitter:image` on every site page |
-| `docs/img/prompterdeck-hero.png` | 1600×900 | Site hero, README |
-| `docs/img/prompterdeck-prompter.png` | 1600×1000 | Site gallery, README, itch.io screenshot 1 |
-| `docs/img/prompterdeck-floating.png` | 1600×1000 | Site gallery, README, itch.io screenshot 2 |
-| `docs/img/prompterdeck-phone.png` | 1600×1000 | Site gallery, README, itch.io screenshot 3 |
-| `docs/img/prompterdeck-control.png` | 1600×1000 | itch.io screenshot 4 |
-| `docs/img/prompterdeck-mirror.png` | 1600×1000 | Site gallery, README, itch.io screenshot 5 |
+| `docs/img/promo-poster.jpg`, `promo-play.jpg` | 1600×900 | Video poster on the site, video link in the README and on itch.io |
+| `marketing/github-social-preview.png` | 1280×640 | GitHub repo → Settings → Social preview |
+| `marketing/itch-cover.png` | 630×500 | itch.io cover image |
+| `marketing/render/` (not in git) | 2560 wide | itch.io and Gumroad: `cover-16x9`, `cover-itch`, `thumb-square`, `app-*` |
 
-Style: PrompterDeck navy `#0b0f17`, white type, the yellow reading-line accent `#ffd84d`, system font (SF Pro on a Mac), real app screens in simple frames.
+Style: the app itself, large and sharp, on plain black (`#0c0c0c`, the page colour) with room around it. Drawn frames (window, display, laptop, phone), the system font, the name and one line. No glow, no badges, no text on top of the app.
 
 ## Positioning
 

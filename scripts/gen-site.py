@@ -1,3 +1,9 @@
+# The site is plain HTML now: edit docs/*.html and docs/style.css.
+# This was its first generator. It is kept for reference and would overwrite newer pages.
+import sys
+if "--old-layout" not in sys.argv:
+    sys.exit("The site is plain HTML now. Edit docs/*.html and docs/style.css.")
+
 # Generates the PrompterDeck website in docs/. Edit the text here, not the HTML.
 # Images come from `npm run screenshots` and `npm run graphics`.
 import json, html, os, sys

@@ -3,40 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
 <title>PrompterDeck | Software license, installation and removal</title>
 <meta name="description" content="Read the PrompterDeck software license, see what Trial and Pro install, and learn how to uninstall them on Windows and Mac.">
 <link rel="canonical" href="https://srdjankotarlic.github.io/prompterdeck/license.html">
 <link rel="icon" href="img/icon.png">
-<style>
-* { box-sizing:border-box }
-:root { --ink:#f5f7fc; --accent:#ffd84d; --line:#303a4b; color-scheme:dark }
-body { margin:0; background:#0e121b; color:#d4dbe7; font:17px/1.6 system-ui,sans-serif }
-main { max-width:790px; margin:auto; padding:28px clamp(20px,4vw,44px) 64px }
-a { color:var(--accent); text-underline-offset:.2em }
-a:focus-visible { outline:3px solid currentColor; outline-offset:4px }
-header,nav,footer { display:flex; align-items:center; flex-wrap:wrap; gap:10px 21px }
-header { justify-content:space-between; padding-bottom:20px; border-bottom:1px solid var(--line); font-size:.91rem }
-header a { display:flex; align-items:center; gap:10px; font-size:1.1rem; color:var(--ink); font-weight:700; text-decoration:none }
-h1,h2,h3,strong { color:var(--ink) }
-h1 { font-size:clamp(2rem,5vw,3.1rem); letter-spacing:-.04em; line-height:1.1; margin:36px 0 16px }
-h2 { margin:0 0 12px; font-size:1.6rem; letter-spacing:-.025em; line-height:1.25 }
-h3 { margin:23px 0 5px; font-size:1.09rem }
-p { margin:.5em 0 .85em }
-nav,footer { font-weight:600; font-size:.96rem }
-nav { padding:6px 0 10px }
-section,footer { margin-top:25px; padding-top:26px; border-top:1px solid var(--line) }
-section { scroll-margin-top:8px }
-code,pre { white-space:pre-wrap; overflow-wrap:anywhere; font: .92em/1.65 ui-monospace,monospace }
-code { color:var(--ink) }
-pre { padding:clamp(14px,3vw,24px); border-radius:12px; background:#171e2b; font-size:.87rem }
-li { margin:.55em 0 }
-</style>
+<meta name="theme-color" content="#0c0c0c">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
-<body><main>
-<header><a href="./"><img src="img/icon.png" alt="" width="30" height="30">PrompterDeck</a><span>Trial 1.4.1 &amp; Pro</span></header>
+<body><header class="bar wrap"><a class="brand" href="./"><img src="img/icon.png" width="28" height="28" alt="">PrompterDeck</a><nav aria-label="Main navigation"><a href="teleprompter-for-zoom.html">Zoom &amp; Teams</a><a href="teleprompter-for-mac.html">Mac</a><a href="teleprompter-for-pc.html">Windows PC</a><a href="obs-teleprompter.html">OBS</a><a href="church-teleprompter.html">Church</a><a class="keep" href="./#free">Trial</a><a class="keep" href="./#get">Buy, $19.95</a></nav></header>
+<main class="guide wrap">
 <h1>License and installation</h1>
-<p>The 30-day trial scrolls one local script of up to 250 words on one screen. Pro adds voice following, PowerPoint notes, a second display, phone control and OBS integration.</p>
+<p class="lead">The 30-day trial scrolls one local script of up to 250 words on one screen. Pro adds voice following, PowerPoint notes, a second display, phone control and OBS integration.</p>
 <nav aria-label="On this page"><a href="#license">MIT license</a><a href="#install">Install</a><a href="#uninstall">Uninstall</a><a href="privacy.html">Windows privacy notice</a></nav>
 <section id="license">
 <h2>Software license</h2>
@@ -77,13 +54,14 @@ SOFTWARE.</pre>
 <section id="uninstall">
 <h2>Uninstall PrompterDeck</h2>
 <p>Save your work and quit the app before you remove it. Select <strong>PrompterDeck Trial</strong> for Trial or <strong>PrompterDeck</strong> for Pro.</p>
-<ul><li><strong>Windows</strong> — Open Settings → Apps → Installed apps (Apps &amp; features on Windows 10). Select the app and choose Uninstall.</li>
-<li><strong>Mac</strong> — In Finder, open Applications and move the app to the Trash. Review its permissions in System Settings → Privacy &amp; Security.</li></ul>
+<ul><li><strong>Windows.</strong> Open Settings → Apps → Installed apps (Apps &amp; features on Windows 10). Select the app and choose Uninstall.</li>
+<li><strong>Mac.</strong> In Finder, open Applications and move the app to the Trash. Review its permissions in System Settings → Privacy &amp; Security.</li></ul>
 <p>Keep any exported scripts you need. If you previously used PromptLine, its separate data folder can be copied back into Pro on a later first launch.</p>
 <h3>Optional local data cleanup</h3>
 <p>Uninstalling can leave local files behind. Back up your work before removing anything. To clear saved data, remove only the folder for the edition you no longer use. This deletes the information stored in that folder.</p>
 <ul><li>Windows<br><code>%APPDATA%\PrompterDeck Trial</code><br><code>%APPDATA%\PrompterDeck</code></li>
 <li>Mac<br><code>~/Library/Application Support/PrompterDeck Trial</code><br><code>~/Library/Application Support/PrompterDeck</code></li></ul>
 </section>
-<footer><a href="./">Back to PrompterDeck</a><a href="https://github.com/srdjankotarlic/prompterdeck/issues">Get help on GitHub</a><span>Srdjan Kotarlic</span></footer>
-<p>The trial stores its start and most recent check locally for the 30-day limit. Pro is a separate installation and does not expire.</p></main></body></html>
+<section><p>The trial stores its start and most recent check locally for the 30-day limit. Pro is a separate installation and does not expire.</p><p><a href="./">Back to PrompterDeck</a>, <a href="https://github.com/srdjankotarlic/prompterdeck/issues">get help on GitHub</a></p></section>
+</main>
+<footer class="foot"><div class="wrap foot-inner"><p>PrompterDeck by <a href="https://github.com/srdjankotarlic">Srdjan Kotarlic</a>, live event director. <a href="https://github.com/srdjankotarlic/prompterdeck">Source on GitHub</a>, <a href="license.html">MIT license</a>.</p></div></footer></body></html>
