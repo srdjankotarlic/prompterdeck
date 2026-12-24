@@ -1,3 +1,5 @@
+<img src="docs/img/icon-512.png" width="160" height="160" alt="PrompterDeck logo">
+
 # PrompterDeck — voice-following teleprompter for Mac and Windows
 
 ![PrompterDeck: the script editor with a live preview of the prompter, and the phone remote](docs/img/prompterdeck-app-3200.webp)

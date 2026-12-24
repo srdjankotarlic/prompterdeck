@@ -42,3 +42,5 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 .part{padding-bottom:80px}.say{margin-top:24px}.row{padding-block:48px}.price{gap:44px}}
 @media(max-width:480px){th,td{padding-right:12px}.home .actions .button,.guide .btn,.guide .button{width:100%;justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* the mark */
+.brand img{width:32px;height:32px}.open .mark{width:176px;height:176px;margin:0 auto 40px}@media(max-width:860px){.open .mark{width:128px;height:128px;margin:0 0 28px -5px}}
